@@ -1,0 +1,192 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Calculator, TrendingUp, Download, Share2 } from 'lucide-react';
+import { ParameterInputs } from './ParameterInputs';
+import { ResultsVisualization } from './ResultsVisualization';
+import { ScenarioComparison } from './ScenarioComparison';
+import { ZenButton } from '../shared/ZenButton';
+import { useSimulationStore } from '../../stores/simulationStore';
+import { useUserStore } from '../../stores/userStore';
+import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
+import { PACSimulation } from '../../types/simulation.types';
+
+export const PACSimulator: React.FC = () => {
+  const { user } = useUserStore();
+  const { addSimulation, setCurrentSimulation, setCurrentResult, currentResult } = useSimulationStore();
+  
+  const [simulation, setSimulation] = useState<PACSimulation>({
+    id: '',
+    name: 'Nuova Simulazione',
+    monthlyAmount: 300,
+    duration: 20,
+    expectedReturn: 6,
+    inflationRate: 2,
+    initialAmount: 1000,
+    strategy: 'moderato',
+    createdAt: new Date(),
+    userId: user?.id || ''
+  });
+
+  const [showComparison, setShowComparison] = useState(false);
+  const [scenarios, setScenarios] = useState<any>(null);
+
+  useEffect(() => {
+    if (simulation.monthlyAmount && simulation.duration) {
+      const result = calculatePAC(simulation);
+      setCurrentResult(result);
+      
+      if (showComparison) {
+        const scenarioResults = generateScenarios(simulation);
+        setScenarios(scenarioResults);
+      }
+    }
+  }, [simulation, showComparison, setCurrentResult]);
+
+  const handleSaveSimulation = () => {
+    if (!user) return;
+    
+    const newSimulation = {
+      ...simulation,
+      id: crypto.randomUUID(),
+      userId: user.id,
+      createdAt: new Date()
+    };
+    
+    addSimulation(newSimulation);
+    setCurrentSimulation(newSimulation);
+  };
+
+  const handleExport = () => {
+    if (!currentResult) return;
+    
+    const data = {
+      simulation,
+      result: currentResult,
+      exportDate: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pac-simulation-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center"
+      >
+        <h1 className="text-3xl font-bold text-slate-800 mb-4">
+          Simulatore PAC - Piano di Accumulo del Capitale
+        </h1>
+        <p className="text-slate-600 max-w-2xl mx-auto">
+          Esplora il potere dell'interesse composto e scopri come piccoli investimenti costanti 
+          possono trasformarsi in grandi patrimoni nel tempo.
+        </p>
+      </motion.div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Input Parameters */}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          className="lg:col-span-1"
+        >
+          <div className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100">
+            <div className="flex items-center mb-6">
+              <Calculator className="w-6 h-6 text-emerald-600 mr-2" />
+              <h2 className="text-xl font-semibold text-slate-800">Parametri di Simulazione</h2>
+            </div>
+            
+            <ParameterInputs
+              simulation={simulation}
+              onUpdate={setSimulation}
+            />
+            
+            <div className="mt-6 space-y-3">
+              <ZenButton
+                onClick={handleSaveSimulation}
+                variant="primary"
+                className="w-full"
+                disabled={!user}
+              >
+                Salva Simulazione
+              </ZenButton>
+              
+              <div className="flex space-x-2">
+                <ZenButton
+                  onClick={() => setShowComparison(!showComparison)}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Confronta Scenari
+                </ZenButton>
+                
+                <ZenButton
+                  onClick={handleExport}
+                  variant="outline"
+                  disabled={!currentResult}
+                >
+                  <Download className="w-4 h-4" />
+                </ZenButton>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Results */}
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          className="lg:col-span-2"
+        >
+          {currentResult ? (
+            <ResultsVisualization result={currentResult} simulation={simulation} />
+          ) : (
+            <div className="bg-white rounded-xl p-8 shadow-lg border border-emerald-100 text-center">
+              <div className="text-slate-400 mb-4">
+                <Calculator className="w-16 h-16 mx-auto" />
+              </div>
+              <p className="text-slate-600">
+                Imposta i parametri per vedere la simulazione
+              </p>
+            </div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Scenario Comparison */}
+      {showComparison && scenarios && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          <ScenarioComparison scenarios={scenarios} />
+        </motion.div>
+      )}
+
+      {/* Zen Quote */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200 text-center"
+      >
+        <p className="text-slate-700 italic text-lg">
+          "L'interesse composto è l'ottava meraviglia del mondo. Chi lo capisce, lo guadagna; chi non lo capisce, lo paga."
+        </p>
+        <p className="text-slate-500 text-sm mt-2">- Albert Einstein</p>
+      </motion.div>
+    </div>
+  );
+};
