@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ZenQuote } from './components/shared/ZenQuote';
 import { useUserStore } from './stores/userStore';
 
 // Components
@@ -46,6 +47,11 @@ const LandingPage: React.FC = () => {
         
         {/* Disclaimer Italiano */}
         <div className="mt-16 max-w-4xl mx-auto">
+          {/* Citazione Ispiratrice */}
+          <div className="mb-8">
+            <ZenQuote variant="card" showRefresh={true} />
+          </div>
+          
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-amber-200">
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Leaf, User, Settings, LogOut } from 'lucide-react';
+import { ZenQuote } from './ZenQuote';
 import { useUserStore } from '../../stores/userStore';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -96,11 +97,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Zen Quote Footer */}
       <footer className="bg-white/60 backdrop-blur-sm border-t border-emerald-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="text-center">
-            <p className="text-slate-600 italic">
-              "La pazienza trasforma piccole somme in grandi patrimoni."
-            </p>
-            <p className="text-sm text-slate-500 mt-2">
+          <ZenQuote variant="footer" showRefresh={true} />
+          <div className="text-center mt-4">
+            <p className="text-sm text-slate-500">
               Pac-Zen - Investi con calma, cresci con costanza
             </p>
           </div>

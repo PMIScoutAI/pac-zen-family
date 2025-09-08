@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Compass, TrendingUp, Target } from 'lucide-react';
+import { ZenQuote } from '../shared/ZenQuote';
 import { InvestmentForm } from './InvestmentForm';
 import { InvestmentTimeline } from './InvestmentTimeline';
 import { InvestmentStats } from './InvestmentStats';
@@ -64,12 +65,8 @@ export const PACJourney: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
-        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200 text-center"
       >
-        <p className="text-slate-700 italic text-lg">
-          "Il sentiero più lungo inizia con un singolo passo. Ogni versamento è un passo verso la libertà finanziaria."
-        </p>
-        <p className="text-slate-500 text-sm mt-2">- Filosofia Pac-Zen</p>
+        <ZenQuote variant="card" showRefresh={true} />
       </motion.div>
     </div>
   );

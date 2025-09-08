@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Award, Filter, Trophy, Star, Target, Zap, Search, Eye } from 'lucide-react';
+import { ZenQuote } from '../shared/ZenQuote';
 import { useUserStore } from '../../stores/userStore';
 import { useAchievementStore } from '../../stores/achievementStore';
 import { AchievementCard } from './AchievementCard';
@@ -309,12 +310,8 @@ export const AchievementsPage: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
-        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200 text-center"
       >
-        <p className="text-slate-700 italic text-lg">
-          "Ogni traguardo raggiunto è un passo verso la maestria finanziaria. Celebra i piccoli successi, costruiscono grandi risultati."
-        </p>
-        <p className="text-slate-500 text-sm mt-2">- Filosofia Pac-Zen</p>
+        <ZenQuote variant="card" showRefresh={true} />
       </motion.div>
     </div>
   );

@@ -6,6 +6,7 @@ import { ParameterInputs } from './ParameterInputs';
 import { ResultsVisualization } from './ResultsVisualization';
 import { ScenarioComparison } from './ScenarioComparison';
 import { ZenButton } from '../shared/ZenButton';
+import { ZenQuote } from '../shared/ZenQuote';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useUserStore } from '../../stores/userStore';
 import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
@@ -209,12 +210,8 @@ export const PACSimulator: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
-        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200 text-center"
       >
-        <p className="text-slate-700 italic text-lg">
-          "L'interesse composto è l'ottava meraviglia del mondo. Chi lo capisce, lo guadagna; chi non lo capisce, lo paga."
-        </p>
-        <p className="text-slate-500 text-sm mt-2">- Albert Einstein</p>
+        <ZenQuote variant="card" showRefresh={true} />
       </motion.div>
     </div>
   );
