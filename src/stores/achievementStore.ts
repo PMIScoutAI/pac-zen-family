@@ -86,8 +86,10 @@ export const useAchievementStore = create<AchievementState>()(
               last_activity_date: updates.lastActivityDate?.toISOString().split('T')[0],
               updated_at: new Date().toISOString(),
             })
-          if (error) throw error;
             .eq('user_id', userId);
+          
+          if (error) throw error;
+          
           set(state => ({
             userStats: state.userStats && state.userStats.userId === userId
               ? { ...state.userStats, ...updates, updatedAt: new Date() }
