@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserProfile, UserPreferences, UserProgress } from '../types/user.types';
+import { useAchievementStore } from './achievementStore';
 
 interface UserState {
   user: UserProfile | null;
@@ -70,6 +71,11 @@ export const useUserStore = create<UserState>()(
           isAuthenticated: true
         }));
         
+        // Initialize achievement stats for new user
+        setTimeout(() => {
+          useAchievementStore.getState().initializeUserStats(newUser.id);
+        }, 100);
+        
         return newUser;
       },
       
@@ -84,6 +90,14 @@ export const useUserStore = create<UserState>()(
         
         if (user) {
           set({ user, isAuthenticated: true });
+          
+          // Initialize/update achievement stats
+          setTimeout(() => {
+            const achievementStore = useAchievementStore.getState();
+            achievementStore.initializeUserStats(user.id);
+            achievementStore.checkAndUpdateAchievements(user.id, { type: 'login' });
+          }, 100);
+          
           return user;
         }
         

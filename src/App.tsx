@@ -10,6 +10,7 @@ import { RegisterForm } from './components/auth/RegisterForm';
 import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
 import { PACJourney } from './components/journey/PACJourney';
+import { AchievementsPage } from './components/achievements/AchievementsPage';
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
@@ -186,14 +187,7 @@ function App() {
           path="/achievements" 
           element={
             <ProtectedRoute>
-              <div className="text-center py-16">
-                <h1 className="text-3xl font-bold text-slate-800 mb-4">
-                  Traguardi Zen 🏆
-                </h1>
-                <p className="text-slate-600">
-                  Sezione in arrivo - I tuoi traguardi di investimento sereno
-                </p>
-              </div>
+              <AchievementsPage />
             </ProtectedRoute>
           } 
         />

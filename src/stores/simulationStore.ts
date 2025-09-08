@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { PACSimulation, SimulationResult } from '../types/simulation.types';
+import { useAchievementStore } from './achievementStore';
 
 interface SimulationState {
   simulations: PACSimulation[];
