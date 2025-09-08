@@ -43,10 +43,13 @@ export const useInvestmentStore = create<InvestmentState>()(
               notes: investment.notes,
               receipt_photo: investment.receiptPhoto,
             })
-          if (error) throw error;
             .select()
+            .single();
+          
+          if (error) throw error;
+          
           const newInvestment: RealInvestment = {
-            id: data.id,
+            id: data[0].id,
             userId: data.user_id,
             simulationId: data.simulation_id,
             amount: data.amount,
@@ -57,7 +60,6 @@ export const useInvestmentStore = create<InvestmentState>()(
             createdAt: new Date(data.created_at),
             updatedAt: new Date(data.updated_at),
           };
-            .single();
           set(state => ({
             realInvestments: [...state.realInvestments, newInvestment]
           }));
@@ -134,8 +136,10 @@ export const useInvestmentStore = create<InvestmentState>()(
             .from('real_investments')
             .select('*')
             .eq('user_id', userId)
-          if (error) throw error;
             .order('investment_date', { ascending: false });
+          
+          if (error) throw error;
+          
           return data.map(inv => ({
             id: inv.id,
             userId: inv.user_id,

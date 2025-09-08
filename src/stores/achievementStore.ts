@@ -46,8 +46,10 @@ export const useAchievementStore = create<AchievementState>()(
             .from('user_stats')
             .select('*')
             .eq('user_id', userId)
-          if (error && error.code !== 'PGRST116') throw error;
             .single();
+          
+          if (error && error.code !== 'PGRST116') throw error;
+          
           if (data) {
             const userStats: UserStats = {
               userId: data.user_id,
@@ -160,8 +162,10 @@ export const useAchievementStore = create<AchievementState>()(
               *,
               achievements (*)
             `)
-          if (error) throw error;
             .eq('user_id', userId);
+          
+          if (error) throw error;
+          
           return data.map(ua => ({
             id: ua.id,
             userId: ua.user_id,
@@ -188,8 +192,10 @@ export const useAchievementStore = create<AchievementState>()(
           const { data, error } = await supabase
             .from('achievements')
             .select('*')
-          if (error) throw error;
             .eq('is_active', true);
+          
+          if (error) throw error;
+          
           return data.map(a => ({
             id: a.id,
             code: a.code,

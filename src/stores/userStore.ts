@@ -94,18 +94,23 @@ export const useUserStore = create<UserState>()(
       
       loginUser: async (email, password) => {
         try {
+          const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          
           if (authError) throw authError;
           if (!authData.user) throw new Error('Login failed');
-          const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+          
           // Get user profile
           const { data: profileData, error: profileError } = await supabase
             .from('users')
             .select('*')
             .eq('auth_user_id', authData.user.id)
             .single();
-            email,
+          
           if (profileError) throw profileError;
-            password,
+          
           const user: UserProfile = {
             id: profileData.id,
             username: profileData.username,
@@ -116,7 +121,7 @@ export const useUserStore = create<UserState>()(
             daysActive: profileData.days_active,
             totalSimulated: Number(profileData.total_simulated),
           };
-          });
+          
           set({ user, isAuthenticated: true });
           return user;
         } catch (error) {
@@ -126,6 +131,9 @@ export const useUserStore = create<UserState>()(
       },
       
       updateUser: async (updates) => {
+        const { user } = get();
+        if (!user) return;
+        
         try {
           const { error } = await supabase
             .from('users')
@@ -138,9 +146,9 @@ export const useUserStore = create<UserState>()(
               updated_at: new Date().toISOString(),
             })
             .eq('id', user.id);
-        const { user } = get();
+          
           if (error) throw error;
-        if (!user) return;
+          
           set((state) => ({
             user: state.user ? { ...state.user, ...updates } : null
           }));
@@ -175,6 +183,8 @@ export const useUserStore = create<UserState>()(
               .from('users')
               .select('*')
               .eq('auth_user_id', authUser.id)
+              .single();
+            
             if (!error && profileData) {
               const user: UserProfile = {
                 id: profileData.id,
@@ -186,7 +196,6 @@ export const useUserStore = create<UserState>()(
                 daysActive: profileData.days_active,
                 totalSimulated: Number(profileData.total_simulated),
               };
-              .single();
               set({ user, isAuthenticated: true });
             }
           }

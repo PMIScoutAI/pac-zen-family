@@ -40,8 +40,11 @@ export const useSimulationStore = create<SimulationState>()(
               initial_amount: simulation.initialAmount,
               strategy: simulation.strategy,
             })
-          if (error) throw error;
             .select()
+            .single();
+          
+          if (error) throw error;
+          
           const newSimulation: PACSimulation = {
             id: data.id,
             name: data.name,
@@ -54,7 +57,6 @@ export const useSimulationStore = create<SimulationState>()(
             createdAt: new Date(data.created_at),
             userId: data.user_id,
           };
-            .single();
           set((state) => ({
             simulations: [...state.simulations, newSimulation]
           }));
@@ -115,8 +117,11 @@ export const useSimulationStore = create<SimulationState>()(
           const { data, error } = await supabase
             .from('simulations')
             .select('*')
-          if (error) throw error;
             .eq('user_id', userId)
+            .order('created_at', { ascending: false });
+          
+          if (error) throw error;
+          
           return data.map(sim => ({
             id: sim.id,
             name: sim.name,
@@ -134,7 +139,6 @@ export const useSimulationStore = create<SimulationState>()(
           return [];
         }
       },
-            .order('created_at', { ascending: false });
       syncSimulations: async (userId) => {
         try {
           const simulations = await get().getUserSimulations(userId);
