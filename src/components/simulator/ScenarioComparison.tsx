@@ -58,9 +58,44 @@ export const ScenarioComparison: React.FC<ScenarioComparisonProps> = ({ scenario
         <h3 className="text-xl font-semibold text-slate-800 mb-2">
           Confronto Scenari di Mercato
         </h3>
-        <p className="text-slate-600 text-sm">
-          Analisi di come variazioni del rendimento potrebbero influenzare i risultati finali
+        <p className="text-slate-600 text-sm mb-4">
+          Vediamo cosa succederebbe ai tuoi investimenti in 3 situazioni diverse di mercato
         </p>
+        
+        {/* Spiegazione Semplice */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 mb-6 border border-blue-200">
+          <h4 className="font-semibold text-slate-800 mb-3 flex items-center">
+            💡 Come Funzionano i 3 Scenari
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <div className="flex items-start space-x-2">
+              <div className="w-3 h-3 bg-red-500 rounded-full mt-1 flex-shrink-0"></div>
+              <div>
+                <p className="font-medium text-slate-700">Pessimistico</p>
+                <p className="text-slate-600">Mercato difficile: -2% dal tuo rendimento</p>
+              </div>
+            </div>
+            <div className="flex items-start space-x-2">
+              <div className="w-3 h-3 bg-emerald-500 rounded-full mt-1 flex-shrink-0"></div>
+              <div>
+                <p className="font-medium text-slate-700">Realistico</p>
+                <p className="text-slate-600">La tua simulazione originale</p>
+              </div>
+            </div>
+            <div className="flex items-start space-x-2">
+              <div className="w-3 h-3 bg-blue-500 rounded-full mt-1 flex-shrink-0"></div>
+              <div>
+                <p className="font-medium text-slate-700">Ottimistico</p>
+                <p className="text-slate-600">Mercato favorevole: +2% dal tuo rendimento</p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 pt-3 border-t border-blue-200">
+            <p className="text-xs text-slate-600 italic">
+              🎯 <strong>Perché è utile:</strong> Ti prepara mentalmente a diverse possibilità e mostra che il PAC funziona sempre!
+            </p>
+          </div>
+        </div>
       </motion.div>
 
       {/* Scenario Cards */}
