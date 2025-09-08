@@ -72,7 +72,7 @@ const LandingPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="mb-2">
-                      <strong className="text-slate-700">Compliance italiana:</strong> Questo strumento è conforme alle normative italiane ed europee (MiFID II, CONSOB)
+                      <strong className="text-slate-700">Natura educativa:</strong> Strumento di simulazione a scopo puramente educativo e informativo
                     </p>
                     <p className="mb-2">
                       <strong className="text-slate-700">Dati personali:</strong> I tuoi dati rimangono sul tuo dispositivo e non vengono condivisi con terzi
