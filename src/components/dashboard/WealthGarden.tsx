@@ -187,6 +187,11 @@ export const WealthGarden: React.FC = () => {
                 Inizia una Nuova Simulazione
               </ZenButton>
             </Link>
+            <Link to="/journey">
+              <ZenButton variant="zen" size="lg">
+                Traccia i Tuoi Investimenti
+              </ZenButton>
+            </Link>
             <Link to="/achievements">
               <ZenButton variant="outline" size="lg">
                 Visualizza Traguardi

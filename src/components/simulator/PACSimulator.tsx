@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calculator, TrendingUp, Download, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { ParameterInputs } from './ParameterInputs';
 import { ResultsVisualization } from './ResultsVisualization';
 import { ScenarioComparison } from './ScenarioComparison';

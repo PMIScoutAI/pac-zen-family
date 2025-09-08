@@ -9,6 +9,7 @@ import { LoginForm } from './components/auth/LoginForm';
 import { RegisterForm } from './components/auth/RegisterForm';
 import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
+import { PACJourney } from './components/journey/PACJourney';
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
@@ -168,6 +169,15 @@ function App() {
           element={
             <ProtectedRoute>
               <PACSimulator />
+            </ProtectedRoute>
+          } 
+        />
+        
+        <Route 
+          path="/journey" 
+          element={
+            <ProtectedRoute>
+              <PACJourney />
             </ProtectedRoute>
           } 
         />
