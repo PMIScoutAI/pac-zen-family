@@ -49,6 +49,12 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 Simulatore
               </Link>
               <Link 
+                to="/journey" 
+                className="text-slate-600 hover:text-emerald-600 transition-colors duration-200"
+              >
+                Traccia Investimenti
+              </Link>
+              <Link 
                 to="/achievements" 
                 className="text-slate-600 hover:text-emerald-600 transition-colors duration-200"
               >
