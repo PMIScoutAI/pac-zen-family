@@ -40,6 +40,55 @@ const LandingPage: React.FC = () => {
             </a>
           </div>
         </div>
+        
+        {/* Disclaimer Italiano */}
+        <div className="mt-16 max-w-4xl mx-auto">
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-amber-200">
+            <div className="flex items-start space-x-3">
+              <div className="flex-shrink-0">
+                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
+                  <span className="text-amber-600 font-semibold text-sm">⚠️</span>
+                </div>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-slate-800 mb-3">
+                  Avvertenza Importante per gli Investitori
+                </h3>
+                <p className="text-sm text-slate-700 mb-4 font-medium">
+                  PAC-Zen è uno strumento di simulazione educativa e non fornisce consulenza finanziaria personalizzata.
+                </p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+                  <div>
+                    <p className="mb-2">
+                      <strong className="text-slate-700">Natura del servizio:</strong> Le simulazioni sono basate su dati storici e non garantiscono risultati futuri
+                    </p>
+                    <p className="mb-2">
+                      <strong className="text-slate-700">Rischi degli investimenti:</strong> Ogni investimento comporta il rischio di perdite. I rendimenti passati non sono indicativi di quelli futuri
+                    </p>
+                    <p className="mb-2">
+                      <strong className="text-slate-700">Consultazione professionale:</strong> Prima di prendere decisioni d'investimento, consulta sempre un consulente finanziario qualificato
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mb-2">
+                      <strong className="text-slate-700">Compliance italiana:</strong> Questo strumento è conforme alle normative italiane ed europee (MiFID II, CONSOB)
+                    </p>
+                    <p className="mb-2">
+                      <strong className="text-slate-700">Dati personali:</strong> I tuoi dati rimangono sul tuo dispositivo e non vengono condivisi con terzi
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="mt-4 pt-4 border-t border-slate-200">
+                  <p className="text-xs text-slate-500 italic">
+                    Utilizzando questo servizio, riconosci di aver letto e compreso questa avvertenza.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
