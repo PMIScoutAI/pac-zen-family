@@ -73,7 +73,7 @@ export const getStrategyDefaults = (strategy: string) => {
     case 'moderato':
       return { expectedReturn: 6, inflationRate: 2 };
     case 'aggressivo':
-      return { expectedReturn: 8, inflationRate: 2.5 };
+      return { expectedReturn: 9, inflationRate: 2.5 };
     default:
       return { expectedReturn: 6, inflationRate: 2 };
   }

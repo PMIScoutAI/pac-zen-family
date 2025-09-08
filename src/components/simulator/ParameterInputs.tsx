@@ -38,7 +38,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
       value: 'aggressivo',
       label: 'Aggressivo',
       description: 'Alto potenziale, maggiore volatilità',
-      color: 'orange',
+      color: 'red',
       icon: TrendingUp
     }
   ];

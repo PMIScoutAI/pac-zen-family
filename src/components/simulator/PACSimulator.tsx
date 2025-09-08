@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator, TrendingUp, Download, Share2 } from 'lucide-react';
+import { Calculator, TrendingUp, Download, FileText } from 'lucide-react';
 import { ParameterInputs } from './ParameterInputs';
 import { ResultsVisualization } from './ResultsVisualization';
 import { ScenarioComparison } from './ScenarioComparison';
@@ -8,6 +8,7 @@ import { ZenButton } from '../shared/ZenButton';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useUserStore } from '../../stores/userStore';
 import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
+import { exportToPDF } from '../../utils/pdfExport';
 import { PACSimulation } from '../../types/simulation.types';
 
 export const PACSimulator: React.FC = () => {
@@ -29,6 +30,7 @@ export const PACSimulator: React.FC = () => {
 
   const [showComparison, setShowComparison] = useState(false);
   const [scenarios, setScenarios] = useState<any>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (simulation.monthlyAmount && simulation.duration) {
@@ -72,6 +74,20 @@ export const PACSimulator: React.FC = () => {
     a.download = `pac-simulation-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportPDF = async () => {
+    if (!currentResult) return;
+    
+    try {
+      setIsExporting(true);
+      await exportToPDF(simulation, currentResult);
+    } catch (error) {
+      console.error('Errore export PDF:', error);
+      // Qui potresti aggiungere un toast di errore
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -130,13 +146,25 @@ export const PACSimulator: React.FC = () => {
                   Confronta Scenari
                 </ZenButton>
                 
-                <ZenButton
-                  onClick={handleExport}
-                  variant="outline"
-                  disabled={!currentResult}
-                >
-                  <Download className="w-4 h-4" />
-                </ZenButton>
+                <div className="flex space-x-1">
+                  <ZenButton
+                    onClick={handleExportPDF}
+                    variant="outline"
+                    disabled={!currentResult || isExporting}
+                    className="px-3"
+                  >
+                    <FileText className="w-4 h-4" />
+                  </ZenButton>
+                  
+                  <ZenButton
+                    onClick={handleExport}
+                    variant="outline"
+                    disabled={!currentResult}
+                    className="px-3"
+                  >
+                    <Download className="w-4 h-4" />
+                  </ZenButton>
+                </div>
               </div>
             </div>
           </div>
