@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useUserStore } from './stores/userStore';
-import { ZenVideoBackground } from './components/shared/ZenVideoBackground';
 
 // Components
 import { Layout } from './components/shared/Layout';
@@ -15,13 +14,6 @@ import { PACSimulator } from './components/simulator/PACSimulator';
 const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 relative overflow-hidden">
-      {/* Video Background */}
-      <ZenVideoBackground
-        videoSrc="/zen-garden.mp4"
-        fallbackImage="https://images.pexels.com/photos/1051838/pexels-photo-1051838.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop"
-        className="opacity-40"
-      />
-      
       {/* Content Overlay */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center relative z-10">
