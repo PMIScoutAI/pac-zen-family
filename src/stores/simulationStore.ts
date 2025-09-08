@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { PACSimulation, SimulationResult } from '../types/simulation.types';
-import { useAchievementStore } from './achievementStore';
+import { supabase } from '../lib/supabase';
+import type { Database } from '../lib/supabase';
 
 interface SimulationState {
   simulations: PACSimulation[];
@@ -9,12 +10,13 @@ interface SimulationState {
   currentResult: SimulationResult | null;
   
   // Actions
-  addSimulation: (simulation: PACSimulation) => void;
-  updateSimulation: (id: string, updates: Partial<PACSimulation>) => void;
-  deleteSimulation: (id: string) => void;
+  addSimulation: (simulation: PACSimulation) => Promise<void>;
+  updateSimulation: (id: string, updates: Partial<PACSimulation>) => Promise<void>;
+  deleteSimulation: (id: string) => Promise<void>;
   setCurrentSimulation: (simulation: PACSimulation | null) => void;
   setCurrentResult: (result: SimulationResult | null) => void;
-  getUserSimulations: (userId: string) => PACSimulation[];
+  getUserSimulations: (userId: string) => Promise<PACSimulation[]>;
+  syncSimulations: (userId: string) => Promise<void>;
 }
 
 export const useSimulationStore = create<SimulationState>()(
@@ -24,25 +26,123 @@ export const useSimulationStore = create<SimulationState>()(
       currentSimulation: null,
       currentResult: null,
       
-      addSimulation: (simulation) => set((state) => ({
-        simulations: [...state.simulations, simulation]
-      })),
+      addSimulation: async (simulation) => {
+        try {
+          const { data, error } = await supabase
+            .from('simulations')
+            .insert({
+              user_id: simulation.userId,
+              name: simulation.name,
+              monthly_amount: simulation.monthlyAmount,
+              duration: simulation.duration,
+              expected_return: simulation.expectedReturn,
+              inflation_rate: simulation.inflationRate,
+              initial_amount: simulation.initialAmount,
+              strategy: simulation.strategy,
+            })
+          if (error) throw error;
+            .select()
+          const newSimulation: PACSimulation = {
+            id: data.id,
+            name: data.name,
+            monthlyAmount: data.monthly_amount,
+            duration: data.duration,
+            expectedReturn: data.expected_return,
+            inflationRate: data.inflation_rate,
+            initialAmount: data.initial_amount,
+            strategy: data.strategy as PACSimulation['strategy'],
+            createdAt: new Date(data.created_at),
+            userId: data.user_id,
+          };
+            .single();
+          set((state) => ({
+            simulations: [...state.simulations, newSimulation]
+          }));
+        } catch (error) {
+          console.error('Add simulation error:', error);
+          throw error;
+        }
+      },
       
-      updateSimulation: (id, updates) => set((state) => ({
-        simulations: state.simulations.map(sim => 
-          sim.id === id ? { ...sim, ...updates } : sim
-        )
-      })),
+      updateSimulation: async (id, updates) => {
+        try {
+          const { error } = await supabase
+            .from('simulations')
+            .update({
+              name: updates.name,
+              monthly_amount: updates.monthlyAmount,
+              duration: updates.duration,
+              expected_return: updates.expectedReturn,
+              inflation_rate: updates.inflationRate,
+              initial_amount: updates.initialAmount,
+              strategy: updates.strategy,
+            })
+          if (error) throw error;
+            .eq('id', id);
+          set((state) => ({
+            simulations: state.simulations.map(sim => 
+              sim.id === id ? { ...sim, ...updates } : sim
+            )
+          }));
+        } catch (error) {
+          console.error('Update simulation error:', error);
+          throw error;
+        }
+      },
       
-      deleteSimulation: (id) => set((state) => ({
-        simulations: state.simulations.filter(sim => sim.id !== id)
-      })),
+      deleteSimulation: async (id) => {
+        try {
+          const { error } = await supabase
+            .from('simulations')
+            .delete()
+          if (error) throw error;
+            .eq('id', id);
+          set((state) => ({
+            simulations: state.simulations.filter(sim => sim.id !== id)
+          }));
+        } catch (error) {
+          console.error('Delete simulation error:', error);
+          throw error;
+        }
+      },
       
       setCurrentSimulation: (simulation) => set({ currentSimulation: simulation }),
       
       setCurrentResult: (result) => set({ currentResult: result }),
       
-      getUserSimulations: (userId) => get().simulations.filter(sim => sim.userId === userId)
+      getUserSimulations: async (userId) => {
+        try {
+          const { data, error } = await supabase
+            .from('simulations')
+            .select('*')
+          if (error) throw error;
+            .eq('user_id', userId)
+          return data.map(sim => ({
+            id: sim.id,
+            name: sim.name,
+            monthlyAmount: sim.monthly_amount,
+            duration: sim.duration,
+            expectedReturn: sim.expected_return,
+            inflationRate: sim.inflation_rate,
+            initialAmount: sim.initial_amount,
+            strategy: sim.strategy as PACSimulation['strategy'],
+            createdAt: new Date(sim.created_at),
+            userId: sim.user_id,
+          }));
+        } catch (error) {
+          console.error('Get user simulations error:', error);
+          return [];
+        }
+      },
+            .order('created_at', { ascending: false });
+      syncSimulations: async (userId) => {
+        try {
+          const simulations = await get().getUserSimulations(userId);
+          set({ simulations });
+        } catch (error) {
+          console.error('Sync simulations error:', error);
+        }
+      },
     }),
     {
       name: 'pac-zen-simulation-storage'

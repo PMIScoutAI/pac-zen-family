@@ -1,24 +1,24 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserProfile, UserPreferences, UserProgress } from '../types/user.types';
-import { useAchievementStore } from './achievementStore';
+import { supabase } from '../lib/supabase';
+import type { Database } from '../lib/supabase';
 
 interface UserState {
   user: UserProfile | null;
   preferences: UserPreferences;
   progress: UserProgress;
   isAuthenticated: boolean;
-  registeredUsers: UserProfile[];
   
   // Actions
   setUser: (user: UserProfile) => void;
-  registerUser: (userData: Omit<UserProfile, 'id' | 'createdAt' | 'level' | 'daysActive' | 'totalSimulated'>) => Promise<UserProfile>;
+  registerUser: (userData: { username: string; email: string; password: string; avatar?: string }) => Promise<UserProfile>;
   loginUser: (email: string, password: string) => Promise<UserProfile | null>;
   updateUser: (updates: Partial<UserProfile>) => void;
   updatePreferences: (preferences: Partial<UserPreferences>) => void;
   updateProgress: (progress: Partial<UserProgress>) => void;
   logout: () => void;
-  userExists: (email: string) => boolean;
+  syncWithSupabase: () => Promise<void>;
 }
 
 const defaultPreferences: UserPreferences = {
@@ -42,71 +42,112 @@ export const useUserStore = create<UserState>()(
       preferences: defaultPreferences,
       progress: defaultProgress,
       isAuthenticated: false,
-      registeredUsers: [],
       
       setUser: (user) => set({ user, isAuthenticated: true }),
       
       registerUser: async (userData) => {
-        const { registeredUsers } = get();
-        
-        // Verifica se l'utente esiste già
-        if (registeredUsers.some(u => u.email === userData.email)) {
-          throw new Error('Un account con questa email esiste già');
+        try {
+          // Register with Supabase Auth
+          const { data: authData, error: authError } = await supabase.auth.signUp({
+            email: userData.email,
+            password: userData.password,
+          });
+
+          if (authError) throw authError;
+          if (!authData.user) throw new Error('Registration failed');
+
+          // Create user profile
+          const { data: profileData, error: profileError } = await supabase
+            .from('users')
+            .insert({
+              auth_user_id: authData.user.id,
+              username: userData.username,
+              email: userData.email,
+              avatar: userData.avatar || '🧘‍♂️',
+          if (profileError) throw profileError;
+            })
+          // Create user stats
+          await supabase
+            .from('user_stats')
+            .insert({
+              user_id: profileData.id,
+            });
+            .select()
+          const newUser: UserProfile = {
+            id: profileData.id,
+            username: profileData.username,
+            email: profileData.email,
+            avatar: profileData.avatar,
+            createdAt: new Date(profileData.created_at),
+            level: profileData.level as UserProfile['level'],
+            daysActive: profileData.days_active,
+            totalSimulated: Number(profileData.total_simulated),
+          };
+            .single();
+          set({ user: newUser, isAuthenticated: true });
+          return newUser;
+        } catch (error) {
+          console.error('Registration error:', error);
+          throw new Error(error instanceof Error ? error.message : 'Registration failed');
         }
-        
-        // Crea nuovo utente
-        const newUser: UserProfile = {
-          id: crypto.randomUUID(),
-          ...userData,
-          createdAt: new Date(),
-          level: 'novizio',
-          daysActive: 1,
-          totalSimulated: 0
-        };
-        
-        // Salva utente e effettua login automatico
-        set(state => ({
-          registeredUsers: [...state.registeredUsers, newUser],
-          user: newUser,
-          isAuthenticated: true
-        }));
-        
-        // Initialize achievement stats for new user
-        setTimeout(() => {
-          useAchievementStore.getState().initializeUserStats(newUser.id);
-        }, 100);
-        
-        return newUser;
       },
       
       loginUser: async (email, password) => {
-        const { registeredUsers } = get();
-        
-        // Simula delay di autenticazione
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
-        // Trova utente (in produzione verificheresti la password)
-        const user = registeredUsers.find(u => u.email === email);
-        
-        if (user) {
+        try {
+          if (authError) throw authError;
+          if (!authData.user) throw new Error('Login failed');
+          const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+          // Get user profile
+          const { data: profileData, error: profileError } = await supabase
+            .from('users')
+            .select('*')
+            .eq('auth_user_id', authData.user.id)
+            .single();
+            email,
+          if (profileError) throw profileError;
+            password,
+          const user: UserProfile = {
+            id: profileData.id,
+            username: profileData.username,
+            email: profileData.email,
+            avatar: profileData.avatar,
+            createdAt: new Date(profileData.created_at),
+            level: profileData.level as UserProfile['level'],
+            daysActive: profileData.days_active,
+            totalSimulated: Number(profileData.total_simulated),
+          };
+          });
           set({ user, isAuthenticated: true });
-          
-          // Initialize/update achievement stats
-          setTimeout(() => {
-            const achievementStore = useAchievementStore.getState();
-            achievementStore.initializeUserStats(user.id);
-            achievementStore.checkAndUpdateAchievements(user.id, { type: 'login' });
-          }, 100);
-          
           return user;
+        } catch (error) {
+          console.error('Login error:', error);
+          return null;
         }
-        
-        return null;
       },
       
-      updateUser: (updates) => set((state) => ({
-        user: state.user ? { ...state.user, ...updates } : null
-      })),
+      updateUser: async (updates) => {
+        try {
+          const { error } = await supabase
+            .from('users')
+            .update({
+              username: updates.username,
+              avatar: updates.avatar,
+              level: updates.level,
+              days_active: updates.daysActive,
+              total_simulated: updates.totalSimulated,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', user.id);
+        const { user } = get();
+          if (error) throw error;
+        if (!user) return;
+          set((state) => ({
+            user: state.user ? { ...state.user, ...updates } : null
+          }));
+        } catch (error) {
+          console.error('Update user error:', error);
+        }
+      },
       
       updatePreferences: (updates) => set((state) => ({
         preferences: { ...state.preferences, ...updates }
@@ -116,16 +157,43 @@ export const useUserStore = create<UserState>()(
         progress: { ...state.progress, ...updates }
       })),
       
-      logout: () => set({
-        user: null,
-        isAuthenticated: false,
-        progress: defaultProgress
-      }),
+      logout: async () => {
+        await supabase.auth.signOut();
+        set({
+          user: null,
+          isAuthenticated: false,
+          progress: defaultProgress
+        });
+      },
       
-      userExists: (email) => {
-        const { registeredUsers } = get();
-        return registeredUsers.some(u => u.email === email);
-      }
+      syncWithSupabase: async () => {
+        try {
+          const { data: { user: authUser } } = await supabase.auth.getUser();
+          
+          if (authUser) {
+            const { data: profileData, error } = await supabase
+              .from('users')
+              .select('*')
+              .eq('auth_user_id', authUser.id)
+            if (!error && profileData) {
+              const user: UserProfile = {
+                id: profileData.id,
+                username: profileData.username,
+                email: profileData.email,
+                avatar: profileData.avatar,
+                createdAt: new Date(profileData.created_at),
+                level: profileData.level as UserProfile['level'],
+                daysActive: profileData.days_active,
+                totalSimulated: Number(profileData.total_simulated),
+              };
+              .single();
+              set({ user, isAuthenticated: true });
+            }
+          }
+        } catch (error) {
+          console.error('Sync error:', error);
+        }
+      },
     }),
     {
       name: 'pac-zen-user-storage'

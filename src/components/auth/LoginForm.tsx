@@ -101,15 +101,17 @@ export const LoginForm: React.FC = () => {
       </div>
 
       {/* Demo Notice */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"
-      >
-        <p className="text-sm text-emerald-700">
-          <strong>Demo:</strong> Usa qualsiasi email e password per accedere
-        </p>
-      </motion.div>
+      {loginError && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 border border-red-200 rounded-lg p-3"
+        >
+          <p className="text-sm text-red-700">
+            {loginError}
+          </p>
+        </motion.div>
+      )}
 
       {/* Submit */}
       <ZenButton

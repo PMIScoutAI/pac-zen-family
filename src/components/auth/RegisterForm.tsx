@@ -60,12 +60,13 @@ export const RegisterForm: React.FC = () => {
       setRegistrationError(null);
       
       await registerUser({
-      username: data.username,
-      email: data.email,
+        username: data.username,
+        email: data.email,
+        password: data.password,
         avatar: '🧘‍♂️'
       });
       
-    navigate('/dashboard');
+      navigate('/dashboard');
     } catch (error) {
       setRegistrationError(error instanceof Error ? error.message : 'Errore durante la registrazione');
     }

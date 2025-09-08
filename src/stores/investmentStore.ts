@@ -1,24 +1,27 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { RealInvestment, InvestmentGoal, InvestmentStats, InvestmentInsight } from '../types/investment.types';
+import { supabase } from '../lib/supabase';
+import type { Database } from '../lib/supabase';
 
 interface InvestmentState {
   realInvestments: RealInvestment[];
   investmentGoals: InvestmentGoal[];
   
   // Actions
-  addRealInvestment: (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  updateRealInvestment: (id: string, updates: Partial<RealInvestment>) => void;
-  deleteRealInvestment: (id: string) => void;
+  addRealInvestment: (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  updateRealInvestment: (id: string, updates: Partial<RealInvestment>) => Promise<void>;
+  deleteRealInvestment: (id: string) => Promise<void>;
   
   addInvestmentGoal: (goal: Omit<InvestmentGoal, 'id' | 'createdAt'>) => void;
   updateInvestmentGoal: (id: string, updates: Partial<InvestmentGoal>) => void;
   
   // Getters
-  getUserInvestments: (userId: string) => RealInvestment[];
+  getUserInvestments: (userId: string) => Promise<RealInvestment[]>;
   getUserGoals: (userId: string) => InvestmentGoal[];
-  getInvestmentStats: (userId: string) => InvestmentStats;
-  getInvestmentInsights: (userId: string) => InvestmentInsight[];
+  getInvestmentStats: (userId: string) => Promise<InvestmentStats>;
+  getInvestmentInsights: (userId: string) => Promise<InvestmentInsight[]>;
+  syncInvestments: (userId: string) => Promise<void>;
 }
 
 export const useInvestmentStore = create<InvestmentState>()(
@@ -27,31 +30,82 @@ export const useInvestmentStore = create<InvestmentState>()(
       realInvestments: [],
       investmentGoals: [],
       
-      addRealInvestment: (investment) => {
-        const newInvestment: RealInvestment = {
-          ...investment,
-          id: crypto.randomUUID(),
-          createdAt: new Date(),
-          updatedAt: new Date()
-        };
-        
-        set(state => ({
-          realInvestments: [...state.realInvestments, newInvestment]
-        }));
+      addRealInvestment: async (investment) => {
+        try {
+          const { data, error } = await supabase
+            .from('real_investments')
+            .insert({
+              user_id: investment.userId,
+              simulation_id: investment.simulationId,
+              amount: investment.amount,
+              investment_date: investment.investmentDate.toISOString().split('T')[0],
+              investment_tool: investment.investmentTool,
+              notes: investment.notes,
+              receipt_photo: investment.receiptPhoto,
+            })
+          if (error) throw error;
+            .select()
+          const newInvestment: RealInvestment = {
+            id: data.id,
+            userId: data.user_id,
+            simulationId: data.simulation_id,
+            amount: data.amount,
+            investmentDate: new Date(data.investment_date),
+            investmentTool: data.investment_tool as RealInvestment['investmentTool'],
+            notes: data.notes,
+            receiptPhoto: data.receipt_photo,
+            createdAt: new Date(data.created_at),
+            updatedAt: new Date(data.updated_at),
+          };
+            .single();
+          set(state => ({
+            realInvestments: [...state.realInvestments, newInvestment]
+          }));
+        } catch (error) {
+          console.error('Add investment error:', error);
+          throw error;
+        }
       },
       
-      updateRealInvestment: (id, updates) => {
-        set(state => ({
-          realInvestments: state.realInvestments.map(inv =>
-            inv.id === id ? { ...inv, ...updates, updatedAt: new Date() } : inv
-          )
-        }));
+      updateRealInvestment: async (id, updates) => {
+        try {
+          const { error } = await supabase
+            .from('real_investments')
+            .update({
+              amount: updates.amount,
+              investment_date: updates.investmentDate?.toISOString().split('T')[0],
+              investment_tool: updates.investmentTool,
+              notes: updates.notes,
+              receipt_photo: updates.receiptPhoto,
+              updated_at: new Date().toISOString(),
+            })
+          if (error) throw error;
+            .eq('id', id);
+          set(state => ({
+            realInvestments: state.realInvestments.map(inv =>
+              inv.id === id ? { ...inv, ...updates, updatedAt: new Date() } : inv
+            )
+          }));
+        } catch (error) {
+          console.error('Update investment error:', error);
+          throw error;
+        }
       },
       
-      deleteRealInvestment: (id) => {
-        set(state => ({
-          realInvestments: state.realInvestments.filter(inv => inv.id !== id)
-        }));
+      deleteRealInvestment: async (id) => {
+        try {
+          const { error } = await supabase
+            .from('real_investments')
+            .delete()
+          if (error) throw error;
+            .eq('id', id);
+          set(state => ({
+            realInvestments: state.realInvestments.filter(inv => inv.id !== id)
+          }));
+        } catch (error) {
+          console.error('Delete investment error:', error);
+          throw error;
+        }
       },
       
       addInvestmentGoal: (goal) => {
@@ -74,18 +128,38 @@ export const useInvestmentStore = create<InvestmentState>()(
         }));
       },
       
-      getUserInvestments: (userId) => {
-        return get().realInvestments
-          .filter(inv => inv.userId === userId)
-          .sort((a, b) => new Date(b.investmentDate).getTime() - new Date(a.investmentDate).getTime());
+      getUserInvestments: async (userId) => {
+        try {
+          const { data, error } = await supabase
+            .from('real_investments')
+            .select('*')
+            .eq('user_id', userId)
+          if (error) throw error;
+            .order('investment_date', { ascending: false });
+          return data.map(inv => ({
+            id: inv.id,
+            userId: inv.user_id,
+            simulationId: inv.simulation_id,
+            amount: inv.amount,
+            investmentDate: new Date(inv.investment_date),
+            investmentTool: inv.investment_tool as RealInvestment['investmentTool'],
+            notes: inv.notes,
+            receiptPhoto: inv.receipt_photo,
+            createdAt: new Date(inv.created_at),
+            updatedAt: new Date(inv.updated_at),
+          }));
+        } catch (error) {
+          console.error('Get user investments error:', error);
+          return [];
+        }
       },
       
       getUserGoals: (userId) => {
         return get().investmentGoals.filter(goal => goal.userId === userId);
       },
       
-      getInvestmentStats: (userId) => {
-        const investments = get().getUserInvestments(userId);
+      getInvestmentStats: async (userId) => {
+        const investments = await get().getUserInvestments(userId);
         const currentYear = new Date().getFullYear();
         const currentMonth = new Date().getMonth();
         
@@ -138,8 +212,8 @@ export const useInvestmentStore = create<InvestmentState>()(
         };
       },
       
-      getInvestmentInsights: (userId) => {
-        const stats = get().getInvestmentStats(userId);
+      getInvestmentInsights: async (userId) => {
+        const stats = await get().getInvestmentStats(userId);
         const insights: InvestmentInsight[] = [];
         
         if (stats.currentStreak >= 3) {
@@ -176,7 +250,15 @@ export const useInvestmentStore = create<InvestmentState>()(
         }
         
         return insights;
-      }
+      },
+      syncInvestments: async (userId) => {
+        try {
+          const investments = await get().getUserInvestments(userId);
+          set({ realInvestments: investments });
+        } catch (error) {
+          console.error('Sync investments error:', error);
+        }
+      },
     }),
     {
       name: 'pac-zen-investment-storage'

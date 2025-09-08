@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ZenQuote } from './components/shared/ZenQuote';
 import { useUserStore } from './stores/userStore';
+import { supabase } from './lib/supabase';
 
 // Components
 import { Layout } from './components/shared/Layout';
@@ -126,6 +127,24 @@ const AuthRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 function App() {
+  const { syncWithSupabase } = useUserStore();
+
+  useEffect(() => {
+    // Check for existing session on app load
+    syncWithSupabase();
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        await syncWithSupabase();
+      } else if (event === 'SIGNED_OUT') {
+        // Handle sign out
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [syncWithSupabase]);
+
   return (
     <Router>
       <Routes>
