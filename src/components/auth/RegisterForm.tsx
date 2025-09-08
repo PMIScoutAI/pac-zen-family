@@ -57,22 +57,6 @@ export const RegisterForm: React.FC = () => {
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      const newUser = await setUser({
-        username: data.username,
-        email: data.email,
-        avatar: '🧘‍♂️'
-      });
-      
-      navigate('/dashboard');
-    } catch (error) {
-      // Gestisci errore di registrazione
-      console.error('Errore durante la registrazione:', error);
-      // Potresti aggiungere uno stato per mostrare l'errore all'utente
-    }
-  };
-
-  const onSubmit = async (data: RegisterFormData) => {
-    try {
       setRegistrationError(null);
       
       await registerUser({
