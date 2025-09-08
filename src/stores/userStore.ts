@@ -64,26 +64,33 @@ export const useUserStore = create<UserState>()(
               username: userData.username,
               email: userData.email,
               avatar: userData.avatar || '🧘‍♂️',
-          if (profileError) throw profileError;
             })
+            .select()
+            .single();
+
+          if (profileError) throw profileError;
+
           // Create user stats
-          await supabase
+          const { error: statsError } = await supabase
             .from('user_stats')
             .insert({
-              user_id: profileData.id,
-            });
+              user_id: profileData[0].id,
+            })
             .select()
-          const newUser: UserProfile = {
-            id: profileData.id,
-            username: profileData.username,
-            email: profileData.email,
-            avatar: profileData.avatar,
-            createdAt: new Date(profileData.created_at),
-            level: profileData.level as UserProfile['level'],
-            daysActive: profileData.days_active,
-            totalSimulated: Number(profileData.total_simulated),
-          };
             .single();
+
+          if (statsError) throw statsError;
+
+          const newUser: UserProfile = {
+            id: profileData[0].id,
+            username: profileData[0].username,
+            email: profileData[0].email,
+            avatar: profileData[0].avatar,
+            createdAt: new Date(profileData[0].created_at),
+            level: profileData[0].level as UserProfile['level'],
+            daysActive: profileData[0].days_active,
+            totalSimulated: Number(profileData[0].total_simulated),
+          };
           set({ user: newUser, isAuthenticated: true });
           return newUser;
         } catch (error) {
