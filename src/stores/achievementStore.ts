@@ -122,8 +122,10 @@ export const useAchievementStore = create<AchievementState>()(
               progress_target: userAchievement.progressTarget,
               completed_at: userAchievement.completedAt?.toISOString(),
               unlocked_at: userAchievement.unlockedAt.toISOString(),
-          if (error) throw error;
             });
+          
+          if (error) throw error;
+          
           set(state => ({
             userAchievements: [...state.userAchievements, userAchievement]
           }));
@@ -245,7 +247,7 @@ export const useAchievementStore = create<AchievementState>()(
         const percentage = Math.round((current / target) * 100);
         
         return { current, target, percentage };
-      }
+      },
 
       syncAchievements: async (userId) => {
         try {
