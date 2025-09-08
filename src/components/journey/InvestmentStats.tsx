@@ -38,7 +38,7 @@ export const InvestmentStats: React.FC = () => {
       bgGradient: 'from-emerald-500 to-teal-600'
     },
     {
-      title: 'Streak Corrente',
+      title: 'Serie Consecutiva',
       value: `${stats.currentStreak} mesi`,
       icon: Zap,
       color: 'orange',
