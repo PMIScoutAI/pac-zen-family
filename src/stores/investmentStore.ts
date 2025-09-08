@@ -101,8 +101,10 @@ export const useInvestmentStore = create<InvestmentState>()(
           const { error } = await supabase
             .from('real_investments')
             .delete()
-          if (error) throw error;
             .eq('id', id);
+          
+          if (error) throw error;
+          
           set(state => ({
             realInvestments: state.realInvestments.filter(inv => inv.id !== id)
           }));
