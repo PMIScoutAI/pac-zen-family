@@ -81,8 +81,10 @@ export const useInvestmentStore = create<InvestmentState>()(
               receipt_photo: updates.receiptPhoto,
               updated_at: new Date().toISOString(),
             })
-          if (error) throw error;
             .eq('id', id);
+          
+          if (error) throw error;
+          
           set(state => ({
             realInvestments: state.realInvestments.map(inv =>
               inv.id === id ? { ...inv, ...updates, updatedAt: new Date() } : inv
