@@ -28,7 +28,8 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export const RegisterForm: React.FC = () => {
   const [showPassword, setShowPassword] = React.useState(false);
-  const { setUser } = useUserStore();
+  const [registrationError, setRegistrationError] = React.useState<string | null>(null);
+  const { registerUser } = useUserStore();
   const navigate = useNavigate();
 
   const {
@@ -55,22 +56,35 @@ export const RegisterForm: React.FC = () => {
   const passwordStrength = getPasswordStrength(password);
 
   const onSubmit = async (data: RegisterFormData) => {
-    // Simula registrazione
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const newUser = await setUser({
+        username: data.username,
+        email: data.email,
+        avatar: '🧘‍♂️'
+      });
+      
+      navigate('/dashboard');
+    } catch (error) {
+      // Gestisci errore di registrazione
+      console.error('Errore durante la registrazione:', error);
+      // Potresti aggiungere uno stato per mostrare l'errore all'utente
+    }
+  };
 
-    const newUser = {
-      id: crypto.randomUUID(),
+  const onSubmit = async (data: RegisterFormData) => {
+    try {
+      setRegistrationError(null);
+      
+      await registerUser({
       username: data.username,
       email: data.email,
-      avatar: '🧘‍♂️',
-      createdAt: new Date(),
-      level: 'novizio' as const,
-      daysActive: 1,
-      totalSimulated: 0
-    };
-
-    setUser(newUser);
+        avatar: '🧘‍♂️'
+      });
+      
     navigate('/dashboard');
+    } catch (error) {
+      setRegistrationError(error instanceof Error ? error.message : 'Errore durante la registrazione');
+    }
   };
 
   return (
@@ -197,6 +211,19 @@ export const RegisterForm: React.FC = () => {
           <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
         )}
       </div>
+
+      {/* Registration Error */}
+      {registrationError && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 border border-red-200 rounded-lg p-3"
+        >
+          <p className="text-sm text-red-700">
+            {registrationError}
+          </p>
+        </motion.div>
+      )}
 
       {/* Submit */}
       <ZenButton

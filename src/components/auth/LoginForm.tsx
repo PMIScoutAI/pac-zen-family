@@ -17,7 +17,8 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm: React.FC = () => {
   const [showPassword, setShowPassword] = React.useState(false);
-  const { setUser } = useUserStore();
+  const [loginError, setLoginError] = React.useState<string | null>(null);
+  const { loginUser } = useUserStore();
   const navigate = useNavigate();
 
   const {
@@ -29,23 +30,19 @@ export const LoginForm: React.FC = () => {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    // Simula login
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    // Per demo, accetta qualsiasi credenziale
-    const demoUser = {
-      id: crypto.randomUUID(),
-      username: 'Zen Master',
-      email: data.email,
-      avatar: '🧘‍♂️',
-      createdAt: new Date(),
-      level: 'praticante' as const,
-      daysActive: 15,
-      totalSimulated: 25000
-    };
-
-    setUser(demoUser);
-    navigate('/dashboard');
+    try {
+      setLoginError(null);
+      
+      const user = await loginUser(data.email, data.password);
+      
+      if (user) {
+        navigate('/dashboard');
+      } else {
+        setLoginError('Email o password non corretti');
+      }
+    } catch (error) {
+      setLoginError('Errore durante il login. Riprova più tardi.');
+    }
   };
 
   return (
@@ -133,7 +130,7 @@ export const LoginForm: React.FC = () => {
             to="/register" 
             className="font-medium text-emerald-600 hover:text-emerald-500 transition-colors duration-200"
           >
-            Trova il Tuo Equilibrio Finanziario
+            Registrati ora
           </Link>
         </p>
       </div>

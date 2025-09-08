@@ -7,13 +7,17 @@ interface UserState {
   preferences: UserPreferences;
   progress: UserProgress;
   isAuthenticated: boolean;
+  registeredUsers: UserProfile[];
   
   // Actions
   setUser: (user: UserProfile) => void;
+  registerUser: (userData: Omit<UserProfile, 'id' | 'createdAt' | 'level' | 'daysActive' | 'totalSimulated'>) => Promise<UserProfile>;
+  loginUser: (email: string, password: string) => Promise<UserProfile | null>;
   updateUser: (updates: Partial<UserProfile>) => void;
   updatePreferences: (preferences: Partial<UserPreferences>) => void;
   updateProgress: (progress: Partial<UserProgress>) => void;
   logout: () => void;
+  userExists: (email: string) => boolean;
 }
 
 const defaultPreferences: UserPreferences = {
@@ -37,8 +41,54 @@ export const useUserStore = create<UserState>()(
       preferences: defaultPreferences,
       progress: defaultProgress,
       isAuthenticated: false,
+      registeredUsers: [],
       
       setUser: (user) => set({ user, isAuthenticated: true }),
+      
+      registerUser: async (userData) => {
+        const { registeredUsers } = get();
+        
+        // Verifica se l'utente esiste già
+        if (registeredUsers.some(u => u.email === userData.email)) {
+          throw new Error('Un account con questa email esiste già');
+        }
+        
+        // Crea nuovo utente
+        const newUser: UserProfile = {
+          id: crypto.randomUUID(),
+          ...userData,
+          createdAt: new Date(),
+          level: 'novizio',
+          daysActive: 1,
+          totalSimulated: 0
+        };
+        
+        // Salva utente e effettua login automatico
+        set(state => ({
+          registeredUsers: [...state.registeredUsers, newUser],
+          user: newUser,
+          isAuthenticated: true
+        }));
+        
+        return newUser;
+      },
+      
+      loginUser: async (email, password) => {
+        const { registeredUsers } = get();
+        
+        // Simula delay di autenticazione
+        await new Promise(resolve => setTimeout(resolve, 800));
+        
+        // Trova utente (in produzione verificheresti la password)
+        const user = registeredUsers.find(u => u.email === email);
+        
+        if (user) {
+          set({ user, isAuthenticated: true });
+          return user;
+        }
+        
+        return null;
+      },
       
       updateUser: (updates) => set((state) => ({
         user: state.user ? { ...state.user, ...updates } : null
@@ -56,7 +106,12 @@ export const useUserStore = create<UserState>()(
         user: null,
         isAuthenticated: false,
         progress: defaultProgress
-      })
+      }),
+      
+      userExists: (email) => {
+        const { registeredUsers } = get();
+        return registeredUsers.some(u => u.email === email);
+      }
     }),
     {
       name: 'pac-zen-user-storage'
