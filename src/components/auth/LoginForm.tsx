@@ -33,6 +33,13 @@ export const LoginForm: React.FC = () => {
     try {
       setLoginError(null);
       
+      // 🔍 DEBUG - AGGIUNGI QUESTE RIGHE
+      console.log('🔍 DEBUG LOGIN - Environment check:');
+      console.log('🔑 VITE_SUPABASE_URL:', import.meta.env.VITE_SUPABASE_URL);
+      console.log('🔑 VITE_SUPABASE_ANON_KEY:', import.meta.env.VITE_SUPABASE_ANON_KEY ? 'Presente' : 'Mancante');
+      console.log('🔑 KEY primi 20 caratteri:', import.meta.env.VITE_SUPABASE_ANON_KEY?.substring(0, 20));
+      console.log('🔑 Tentativo login per:', data.email);
+      
       const user = await loginUser(data.email, data.password);
       
       if (user) {
@@ -41,6 +48,7 @@ export const LoginForm: React.FC = () => {
         setLoginError('Email o password non corretti');
       }
     } catch (error) {
+      console.log('🔴 Login error:', error); // Debug aggiuntivo
       setLoginError('Errore durante il login. Riprova più tardi.');
     }
   };
