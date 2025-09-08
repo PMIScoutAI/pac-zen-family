@@ -79,8 +79,10 @@ export const useSimulationStore = create<SimulationState>()(
               initial_amount: updates.initialAmount,
               strategy: updates.strategy,
             })
-          if (error) throw error;
             .eq('id', id);
+          
+          if (error) throw error;
+          
           set((state) => ({
             simulations: state.simulations.map(sim => 
               sim.id === id ? { ...sim, ...updates } : sim
@@ -97,8 +99,10 @@ export const useSimulationStore = create<SimulationState>()(
           const { error } = await supabase
             .from('simulations')
             .delete()
-          if (error) throw error;
             .eq('id', id);
+          
+          if (error) throw error;
+          
           set((state) => ({
             simulations: state.simulations.filter(sim => sim.id !== id)
           }));
