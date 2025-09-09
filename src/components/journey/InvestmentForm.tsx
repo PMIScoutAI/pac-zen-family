@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
-import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
+import { supabase } from '../../lib/supabase';
 import type { RealInvestment } from '../../types/investment.types';
 
 interface InvestmentFormData {
@@ -15,7 +15,6 @@ interface InvestmentFormData {
 }
 
 export const InvestmentForm: React.FC = () => {
-  const { addRealInvestment } = useInvestmentStore();
   const { user } = useUserStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -27,13 +26,60 @@ export const InvestmentForm: React.FC = () => {
     receiptPhoto: ''
   });
 
+  // Direct database insertion to avoid Zustand issues
+  const addRealInvestment = async (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    console.log('🔍 Direct addRealInvestment called with:', investment);
+    
+    try {
+      const { data, error } = await supabase
+        .from('real_investments')
+        .insert({
+          user_id: investment.userId,
+          simulation_id: investment.simulationId || null,
+          amount: investment.amount,
+          investment_date: investment.investmentDate.toISOString().split('T')[0],
+          investment_tool: investment.investmentTool,
+          notes: investment.notes || null,
+          receipt_photo: investment.receiptPhoto || null,
+        })
+        .select()
+        .single();
+      
+      if (error) {
+        console.error('❌ Supabase error:', error);
+        throw new Error(`Database error: ${error.message}`);
+      }
+      
+      if (!data) {
+        throw new Error('No data returned from database');
+      }
+      
+      console.log('✅ Supabase response:', data);
+      
+      const newInvestment: RealInvestment = {
+        id: data.id,
+        userId: data.user_id,
+        simulationId: data.simulation_id || undefined,
+        amount: Number(data.amount),
+        investmentDate: new Date(data.investment_date),
+        investmentTool: data.investment_tool as RealInvestment['investmentTool'],
+        notes: data.notes || undefined,
+        receiptPhoto: data.receipt_photo || undefined,
+        createdAt: new Date(data.created_at),
+        updatedAt: new Date(data.updated_at),
+      };
+      
+      console.log('✅ New investment object created:', newInvestment);
+      return newInvestment;
+      
+    } catch (error) {
+      console.error('❌ Direct addRealInvestment error:', error);
+      throw error;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Debug store
-    console.log('🔍 Store object:', useInvestmentStore.getState());
-    console.log('🔍 addRealInvestment function:', addRealInvestment);
-    console.log('🔍 typeof addRealInvestment:', typeof addRealInvestment);
     
     setSubmitMessage(null);
     
@@ -56,12 +102,6 @@ export const InvestmentForm: React.FC = () => {
       return;
     }
 
-    if (typeof addRealInvestment !== 'function') {
-      console.error('❌ addRealInvestment is not a function:', addRealInvestment);
-      setSubmitMessage({ type: 'error', text: 'Store function not available. Please refresh the page.' });
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       console.log('🔍 Creating investment object...');
@@ -75,7 +115,7 @@ export const InvestmentForm: React.FC = () => {
       };
 
       console.log('🔍 Investment object created:', investment);
-      console.log('🔍 Calling addRealInvestment...');
+      console.log('🔍 Calling direct addRealInvestment...');
       
       const savedInvestment = await addRealInvestment(investment);
       
@@ -94,7 +134,7 @@ export const InvestmentForm: React.FC = () => {
       console.error('❌ Error adding investment:', error);
       setSubmitMessage({ 
         type: 'error', 
-        text: error instanceof Error ? error.message : 'Errore sconosciuto durante il salvataggio' 
+        text: error instanceof Error ? error.message : 'Errore durante il salvataggio' 
       });
     } finally {
       setIsSubmitting(false);
