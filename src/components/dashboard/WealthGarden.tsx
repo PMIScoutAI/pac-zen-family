@@ -123,21 +123,6 @@ export const WealthGarden: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-emerald-500"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-slate-600 text-sm">Simulazioni Attive</p>
-              <p className="text-2xl font-bold text-slate-800">{userStats.totalSimulations}</p>
-            </div>
-            <TrendingUp className="w-8 h-8 text-emerald-500" />
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
           className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-teal-500"
         >
           <div className="flex items-center justify-between">
@@ -152,7 +137,7 @@ export const WealthGarden: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.4 }}
           className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-cyan-500"
         >
           <div className="flex items-center justify-between">
@@ -169,7 +154,7 @@ export const WealthGarden: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.5 }}
           className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-blue-500"
         >
           <div className="flex items-center justify-between">
@@ -188,7 +173,7 @@ export const WealthGarden: React.FC = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
+        transition={{ delay: 0.6 }}
         className="bg-gradient-to-r from-slate-50 to-emerald-50 rounded-xl p-8 border border-emerald-200"
       >
         <div className="text-center">
