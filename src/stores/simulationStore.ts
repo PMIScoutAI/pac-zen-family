@@ -126,7 +126,7 @@ export const useSimulationStore = create<SimulationState>()(
           
           if (error) throw error;
           
-          return data.map(sim => ({
+          return (data || []).map(sim => ({
             id: sim.id,
             name: sim.name,
             monthlyAmount: sim.monthly_amount,

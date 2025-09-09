@@ -8,9 +8,15 @@ import { Link } from 'react-router-dom';
 
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
-  const { simulations } = useSimulationStore();
+  const { simulations, syncSimulations } = useSimulationStore();
+  
+  React.useEffect(() => {
+    if (user) {
+      syncSimulations(user.id);
+    }
+  }, [user, syncSimulations]);
 
-  const userSimulations = user ? simulations.filter(sim => sim.userId === user.id) : [];
+  const userSimulations = user ? (simulations || []).filter(sim => sim.userId === user.id) : [];
   const totalSimulated = userSimulations.reduce((sum, sim) => sum + (sim.finalValue || 0), 0);
 
   const getLevelColor = (level: string) => {

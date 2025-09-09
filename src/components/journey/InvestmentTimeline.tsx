@@ -7,10 +7,18 @@ import { RealInvestment } from '../../types/investment.types';
 
 export const InvestmentTimeline: React.FC = () => {
   const { user } = useUserStore();
-  const { getUserInvestments, deleteRealInvestment } = useInvestmentStore();
+  const { realInvestments, deleteRealInvestment, syncInvestments } = useInvestmentStore();
   const [filter, setFilter] = useState<'all' | 'thisMonth' | 'thisYear'>('all');
   
-  const investments = user ? getUserInvestments(user.id) : [];
+  const [investments, setInvestments] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    if (user) {
+      syncInvestments(user.id).then(() => {
+        setInvestments(realInvestments || []);
+      });
+    }
+  }, [user, syncInvestments, realInvestments]);
   
   const getFilteredInvestments = () => {
     const now = new Date();

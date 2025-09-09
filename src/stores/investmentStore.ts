@@ -144,7 +144,7 @@ export const useInvestmentStore = create<InvestmentState>()(
           
           if (error) throw error;
           
-          return data.map(inv => ({
+          return (data || []).map(inv => ({
             id: inv.id,
             userId: inv.user_id,
             simulationId: inv.simulation_id,

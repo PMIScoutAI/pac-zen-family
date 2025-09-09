@@ -7,10 +7,18 @@ import { useUserStore } from '../../stores/userStore';
 
 export const InvestmentChart: React.FC = () => {
   const { user } = useUserStore();
-  const { getUserInvestments } = useInvestmentStore();
+  const { realInvestments, syncInvestments } = useInvestmentStore();
   const [chartType, setChartType] = useState<'cumulative' | 'monthly'>('cumulative');
   
-  const investments = user ? getUserInvestments(user.id) : [];
+  const [investments, setInvestments] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    if (user) {
+      syncInvestments(user.id).then(() => {
+        setInvestments(realInvestments || []);
+      });
+    }
+  }, [user, syncInvestments, realInvestments]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('it-IT', {

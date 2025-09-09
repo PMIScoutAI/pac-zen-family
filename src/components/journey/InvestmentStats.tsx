@@ -6,10 +6,36 @@ import { useUserStore } from '../../stores/userStore';
 
 export const InvestmentStats: React.FC = () => {
   const { user } = useUserStore();
-  const { getInvestmentStats, getInvestmentInsights } = useInvestmentStore();
+  const { realInvestments, syncInvestments } = useInvestmentStore();
+  const [stats, setStats] = React.useState<any>(null);
+  const [insights, setInsights] = React.useState<any[]>([]);
   
-  const stats = user ? getInvestmentStats(user.id) : null;
-  const insights = user ? getInvestmentInsights(user.id) : [];
+  React.useEffect(() => {
+    if (user) {
+      syncInvestments(user.id).then(() => {
+        // Calculate stats from realInvestments
+        const investments = realInvestments || [];
+        const totalInvestedAllTime = investments.reduce((sum: number, inv: any) => sum + inv.amount, 0);
+        const currentYear = new Date().getFullYear();
+        const thisYearInvestments = investments.filter((inv: any) => 
+          new Date(inv.investmentDate).getFullYear() === currentYear
+        );
+        const totalInvestedThisYear = thisYearInvestments.reduce((sum: number, inv: any) => sum + inv.amount, 0);
+        
+        setStats({
+          totalInvestedThisYear,
+          totalInvestedAllTime,
+          averageMonthlyAmount: investments.length > 0 ? totalInvestedAllTime / investments.length : 0,
+          currentStreak: 0, // Simplified for now
+          lastInvestmentDate: investments[0]?.investmentDate,
+          investmentsThisMonth: 0, // Simplified for now
+          targetThisMonth: 1
+        });
+        
+        setInsights([]);
+      });
+    }
+  }, [user, syncInvestments, realInvestments]);
 
   if (!stats) return null;
 
