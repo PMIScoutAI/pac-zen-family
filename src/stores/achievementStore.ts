@@ -170,7 +170,7 @@ export const useAchievementStore = create<AchievementState>()(
           
           if (error) throw error;
           
-          return data.map(ua => ({
+          return (data || []).map(ua => ({
             id: ua.id,
             userId: ua.user_id,
             achievementId: ua.achievement_id,

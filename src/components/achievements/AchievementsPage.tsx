@@ -56,7 +56,7 @@ export const AchievementsPage: React.FC = () => {
         !achievement.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     
     // Filter by completion status
- const userAchievement = (userAchievements || []).find(ua => ua.achievementId === achievement.id);
+    const userAchievement = Array.isArray(userAchievements) ? userAchievements.find(ua => ua.achievementId === achievement.id) : undefined;
     const isCompleted = !!userAchievement?.completedAt;
     
     if (!showCompleted && isCompleted) return false;
@@ -269,7 +269,7 @@ export const AchievementsPage: React.FC = () => {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
 {filteredAchievements.map((achievement, index) => {
-  const userAchievement = (userAchievements || []).find(ua => ua.achievementId === achievement.id);
+          const userAchievement = Array.isArray(userAchievements) ? userAchievements.find(ua => ua.achievementId === achievement.id) : undefined;
           
           return (
             <motion.div
