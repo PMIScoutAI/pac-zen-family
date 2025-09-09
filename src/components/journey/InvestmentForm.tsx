@@ -111,11 +111,51 @@ export const InvestmentForm: React.FC = () => {
       }
       
       console.log('✅ Investment saved successfully with ID:', data.id);
+      const insertData = {
+        user_id: user.id,
+        amount: amountNumber,
+        investment_date: investmentDate,
+        investment_tool: investmentTool,
+        notes: notes.trim() || null,
+        receipt_photo: receiptPhoto.trim() || null,
+      };
+      
+      console.log('📝 Inserting data:', {
+        ...insertData,
+        user_id: '***' // Hide sensitive data in logs
+      });
+      
+      // Insert data
+      const { data, error } = await supabase
+        .from('real_investments')
+        .insert(insertData)
+        .select()
+        .single();
+      
+      if (error) {
+        console.error('❌ Supabase insertion error:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        throw new Error(`Errore database: ${error.message}`);
+      }
+      
+      if (!data) {
+        console.error('❌ No data returned from Supabase');
+        throw new Error('Nessun dato restituito dal database');
+      }
+      
+      console.log('✅ Investment saved successfully with ID:', data.id);
       
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       resetForm();
       
       // Optional: Trigger a custom event for other components to refresh
+      window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
+      
+      // Refresh page after 1.5 seconds to show new data
       window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
       
     } catch (error) {
