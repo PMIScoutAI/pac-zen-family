@@ -56,7 +56,7 @@ export const AchievementsPage: React.FC = () => {
         !achievement.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     
     // Filter by completion status
-    const userAchievement = userAchievements.find(ua => ua.achievementId === achievement.id);
+ const userAchievement = (userAchievements || []).find(ua => ua.achievementId === achievement.id);
     const isCompleted = !!userAchievement?.completedAt;
     
     if (!showCompleted && isCompleted) return false;
