@@ -268,8 +268,8 @@ export const AchievementsPage: React.FC = () => {
         transition={{ delay: 0.6 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
-        {filteredAchievements.map((achievement, index) => {
-      const userAchievement = (userAchievements || []).find(ua => ua.achievementId === achievement.id);
+{filteredAchievements.map((achievement, index) => {
+  const userAchievement = (userAchievements || []).find(ua => ua.achievementId === achievement.id);
           
           return (
             <motion.div
