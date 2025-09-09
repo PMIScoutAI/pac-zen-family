@@ -59,16 +59,23 @@ export const InvestmentForm: React.FC = () => {
     
     try {
       console.log('📡 Testing Supabase connection...');
+      console.log('🔑 Environment check:');
+      console.log('- VITE_SUPABASE_URL:', import.meta.env.VITE_SUPABASE_URL ? 'Present' : 'Missing');
+      console.log('- VITE_SUPABASE_ANON_KEY:', import.meta.env.VITE_SUPABASE_ANON_KEY ? 'Present' : 'Missing');
       
       // Test Supabase connection first
-      const { error: testError } = await supabase
+      console.log('🔍 Attempting connection test...');
+      const testResult = await supabase
         .from('real_investments')
         .select('count')
-        .limit(1);
+        .limit(1)
+        .timeout(5000); // 5 second timeout
       
-      if (testError) {
-        console.error('❌ Supabase connection error:', testError);
-        throw new Error(`Errore di connessione al database: ${testError.message}`);
+      console.log('🔍 Test result:', testResult);
+      
+      if (testResult.error) {
+        console.error('❌ Supabase connection error:', testResult.error);
+        throw new Error(`Errore di connessione al database: ${testResult.error.message}`);
       }
       
       console.log('✅ Supabase connection OK');
