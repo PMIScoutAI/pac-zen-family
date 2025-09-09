@@ -118,6 +118,12 @@ export const useSimulationStore = create<SimulationState>()(
       
       getUserSimulations: async (userId) => {
         try {
+          // Check if Supabase client is properly configured
+          if (!supabase) {
+            console.error('Supabase client not initialized');
+            return [];
+          }
+
           const { data, error } = await supabase
             .from('simulations')
             .select('*')
@@ -140,15 +146,27 @@ export const useSimulationStore = create<SimulationState>()(
           }));
         } catch (error) {
           console.error('Get user simulations error:', error);
+          
+          // More specific error handling
+          if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+            console.error('Network error: Unable to connect to Supabase. Check your internet connection and Supabase configuration.');
+          }
+          
           return [];
         }
       },
       syncSimulations: async (userId) => {
         try {
+          if (!userId) {
+            console.warn('No userId provided for sync');
+            return;
+          }
+          
           const simulations = await get().getUserSimulations(userId);
           set({ simulations });
         } catch (error) {
           console.error('Sync simulations error:', error);
+          // Don't throw error, just log it to prevent app crashes
         }
       },
     }),
