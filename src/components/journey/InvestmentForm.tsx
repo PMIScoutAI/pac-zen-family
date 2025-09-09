@@ -89,7 +89,7 @@ export const InvestmentForm: React.FC = () => {
         .single();
       
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Insert timeout dopo 10 secondi')), 10000)
+        setTimeout(() => reject(new Error('Insert timeout dopo 30 secondi')), 30000)
       );
 
       let data, error;
