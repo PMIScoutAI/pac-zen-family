@@ -85,8 +85,13 @@ export const InvestmentForm: React.FC = () => {
         .select()
         .single();
       
+      // ADD COMPREHENSIVE LOGGING
+      console.log('🔍 Insert completed');
+      console.log('🔍 Data returned:', data);
+      console.log('🔍 Error returned:', error);
+      
       if (error) {
-        console.error('❌ Supabase insertion error:', {
+        console.error('❌ Detailed error:', {
           message: error.message,
           details: error.details,
           hint: error.hint,
