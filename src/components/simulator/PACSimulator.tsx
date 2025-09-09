@@ -255,14 +255,6 @@ export const PACSimulator: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Zen Quote */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-      >
-        <ZenQuote variant="card" showRefresh={true} />
-      </motion.div>
     </div>
   );
 };

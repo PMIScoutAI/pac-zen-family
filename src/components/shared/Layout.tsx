@@ -94,11 +94,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </motion.div>
       </main>
 
-      {/* Zen Quote Footer */}
+      {/* Simple Footer */}
       <footer className="bg-white/60 backdrop-blur-sm border-t border-emerald-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <ZenQuote variant="footer" showRefresh={true} />
-          <div className="text-center mt-4">
+          <div className="text-center">
             <p className="text-sm text-slate-500">
               Pac-Zen - Investi con calma, cresci con costanza
             </p>

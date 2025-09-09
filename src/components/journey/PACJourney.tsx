@@ -60,14 +60,6 @@ export const PACJourney: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Zen Quote */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-      >
-        <ZenQuote variant="card" showRefresh={true} />
-      </motion.div>
     </div>
   );
 };
