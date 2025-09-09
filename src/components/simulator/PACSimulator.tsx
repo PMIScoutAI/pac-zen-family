@@ -17,7 +17,7 @@ import { PACSimulation } from '../../types/simulation.types';
 export const PACSimulator: React.FC = () => {
   const { user } = useUserStore();
   const { addSimulation, setCurrentSimulation, setCurrentResult, currentResult } = useSimulationStore();
-  const { checkAchievements, updateUserStats } = useLocalAchievementStore();
+  const { checkAchievements, updateUserStats, userStats } = useLocalAchievementStore();
   
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
@@ -62,13 +62,14 @@ export const PACSimulator: React.FC = () => {
     setCurrentSimulation(newSimulation);
     
     // Update user stats and check achievements
+    const currentStats = useLocalAchievementStore.getState().userStats;
     updateUserStats({
-      totalSimulations: useSimulationStore.getState().simulations.length + 1,
+      totalSimulations: currentStats.totalSimulations + 1,
       lastActivityDate: new Date()
     });
     
     // Check for achievements
-    checkAchievements({
+    const newAchievements = checkAchievements({
       type: 'simulation_created',
       data: {
         duration: simulation.duration,
@@ -78,13 +79,17 @@ export const PACSimulator: React.FC = () => {
     });
     
     // Check for strategy-specific achievements
-    checkAchievements({
+    console.log('🏆 Simulation achievements checked:', newAchievements);
+    
+    const strategyAchievements = checkAchievements({
       type: 'strategy_used',
       data: {
         strategy: simulation.strategy,
         time: new Date()
       }
     });
+    
+    console.log('🎯 Strategy achievements checked:', strategyAchievements);
   };
 
   const handleExport = () => {

@@ -94,6 +94,9 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
         const { achievements: userAchievements, userStats } = get();
         const newlyCompleted: LocalAchievement[] = [];
         
+        console.log('🔍 Checking achievements for context:', context);
+        console.log('📊 Current user stats:', userStats);
+        
         userAchievements.forEach(achievement => {
           if (achievement.completedAt) return; // Already completed
           
@@ -103,6 +106,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
           switch (achievement.code) {
             case 'first_simulation':
               if (context.type === 'simulation_created') {
+                console.log('🎯 Checking first_simulation achievement');
                 newProgress = userStats.totalSimulations + 1;
                 shouldComplete = newProgress >= 1;
               }
@@ -110,6 +114,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'try_all_strategies':
               if (context.type === 'strategy_used') {
+                console.log('🎯 Checking try_all_strategies achievement');
                 // Track unique strategies used (simplified)
                 newProgress = Math.min(newProgress + 1, 3);
                 shouldComplete = newProgress >= 3;
@@ -118,6 +123,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'long_term_vision':
               if (context.type === 'simulation_created' && context.data?.duration && context.data.duration >= 20) {
+                console.log('🎯 Checking long_term_vision achievement');
                 newProgress = 1;
                 shouldComplete = true;
               }
@@ -125,6 +131,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'first_real_step':
               if (context.type === 'real_investment') {
+                console.log('🎯 Checking first_real_step achievement');
                 newProgress = userStats.totalRealInvestments + 1;
                 shouldComplete = newProgress >= 1;
               }
@@ -132,6 +139,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'first_hundred':
               if (context.type === 'real_investment' && context.data?.amount) {
+                console.log('🎯 Checking first_hundred achievement');
                 newProgress += context.data.amount;
                 shouldComplete = newProgress >= 100;
               }
@@ -139,6 +147,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'first_thousand':
               if (context.type === 'real_investment' && context.data?.amount) {
+                console.log('🎯 Checking first_thousand achievement');
                 newProgress += context.data.amount;
                 shouldComplete = newProgress >= 1000;
               }
@@ -146,6 +155,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'night_owl':
               if (context.type === 'simulation_created' && context.data?.time) {
+                console.log('🎯 Checking night_owl achievement');
                 const hour = context.data.time.getHours();
                 if (hour >= 23 || hour <= 5) {
                   newProgress = 1;
@@ -156,6 +166,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'weekend_warrior':
               if (context.data?.time) {
+                console.log('🎯 Checking weekend_warrior achievement');
                 const day = context.data.time.getDay();
                 if (day === 0 || day === 6) { // Sunday or Saturday
                   newProgress = 1;
@@ -166,6 +177,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
               
             case 'data_analyst':
               if (context.type === 'export') {
+                console.log('🎯 Checking data_analyst achievement');
                 newProgress = Math.min(newProgress + 1, 5);
                 shouldComplete = newProgress >= 5;
               }
@@ -173,6 +185,8 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
           }
           
           if (newProgress !== achievement.progressCurrent || shouldComplete) {
+            console.log(`🔄 Updating achievement ${achievement.code}: ${achievement.progressCurrent} -> ${newProgress}, completed: ${shouldComplete}`);
+            
             const updatedAchievement = {
               ...achievement,
               progressCurrent: newProgress,
@@ -181,6 +195,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
             
             if (shouldComplete && !achievement.completedAt) {
               newlyCompleted.push(updatedAchievement);
+              console.log('🎉 Achievement completed!', updatedAchievement.name);
               get().addNotification(updatedAchievement);
               
               // Add points to user stats
@@ -198,6 +213,7 @@ export const useLocalAchievementStore = create<LocalAchievementState>()(
           }
         });
         
+        console.log('✅ Achievements check completed. New achievements:', newlyCompleted.length);
         return newlyCompleted;
       },
       

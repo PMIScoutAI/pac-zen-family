@@ -9,7 +9,7 @@ import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
   const addInvestment = useLocalInvestmentStore((state) => state.addInvestment);
-  const { checkAchievements, updateUserStats } = useLocalAchievementStore();
+  const { checkAchievements, updateUserStats, userStats } = useLocalAchievementStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
@@ -68,19 +68,22 @@ export const InvestmentForm: React.FC = () => {
       console.log('✅ Investment saved successfully to local storage');
       
       // Update user stats and check achievements
+      const currentStats = useLocalAchievementStore.getState().userStats;
       updateUserStats({
-        totalRealInvestments: useLocalInvestmentStore.getState().investments.length,
+        totalRealInvestments: currentStats.totalRealInvestments + 1,
         lastActivityDate: new Date()
       });
       
       // Check for achievements
-      checkAchievements({
+      const newAchievements = checkAchievements({
         type: 'real_investment',
         data: {
           amount: amountNumber,
           time: new Date()
         }
       });
+      
+      console.log('🏆 Achievements checked:', newAchievements);
       
       setSubmitMessage({ type: 'success', text: 'Investimento salvato localmente con successo!' });
       resetForm();
