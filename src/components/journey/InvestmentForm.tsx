@@ -79,16 +79,30 @@ export const InvestmentForm: React.FC = () => {
       });
       
       console.log('🔍 INSERT ATTEMPT STARTED');
-      // Insert data
-      const { data, error } = await supabase
+      
+      // Aggiungi timeout di 10 secondi
+      const insertPromise = supabase
         .from('real_investments')
         .insert(insertData)
         .select()
         .single();
       
-      console.log('🔍 INSERT COMPLETED');
-      console.log('🔍 Supabase response data:', data);
-      console.log('🔍 Supabase response error:', error);
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Insert timeout dopo 10 secondi')), 10000)
+      );
+
+      let data, error;
+      try {
+        const result = await Promise.race([insertPromise, timeoutPromise]);
+        data = result.data;
+        error = result.error;
+        console.log('🔍 INSERT COMPLETED');
+        console.log('🔍 Data:', data);
+        console.log('🔍 Error:', error);
+      } catch (timeoutError) {
+        console.error('❌ INSERT TIMEOUT:', timeoutError);
+        throw new Error('Operazione di salvataggio in timeout. Riprova più tardi.');
+      }
       
       if (error) {
         console.error('❌ FULL ERROR DETAILS:', JSON.stringify(error, null, 2));
