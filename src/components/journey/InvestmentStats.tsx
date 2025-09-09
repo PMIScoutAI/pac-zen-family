@@ -59,6 +59,7 @@ export const InvestmentStats: React.FC = () => {
       
       loadStats();
     }
+  }, [user]);
 
   if (!stats) return null;
 
