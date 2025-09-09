@@ -63,21 +63,6 @@ export const InvestmentForm: React.FC = () => {
       console.log('- VITE_SUPABASE_URL:', import.meta.env.VITE_SUPABASE_URL ? 'Present' : 'Missing');
       console.log('- VITE_SUPABASE_ANON_KEY:', import.meta.env.VITE_SUPABASE_ANON_KEY ? 'Present' : 'Missing');
       
-      // Verifica che l'utente esista nel database
-      console.log('🔍 Checking if user exists in database...');
-      const { data: userCheck, error: userCheckError } = await supabase
-        .from('users')
-        .select('id')
-        .eq('id', user.id)
-        .single();
-      
-      if (userCheckError || !userCheck) {
-        console.error('❌ User not found in database:', userCheckError);
-        throw new Error('Utente non trovato nel database. Prova a disconnetterti e riconnetterti.');
-      }
-      
-      console.log('✅ User exists in database:', userCheck.id);
-      
       // Prepare data for insertion
       const insertData = {
         id: crypto.randomUUID(),
