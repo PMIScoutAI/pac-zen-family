@@ -68,8 +68,7 @@ export const InvestmentForm: React.FC = () => {
       const testResult = await supabase
         .from('users')
         .select('id')
-        .limit(1)
-        .timeout(15000); // 15 second timeout
+        .limit(1);
       
       console.log('🔍 Test result:', testResult);
       
