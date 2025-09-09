@@ -1,67 +1,23 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, Target, Calendar, Zap, Award, Clock } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useInvestmentStore } from '../../stores/investmentStore';
+import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { useUserStore } from '../../stores/userStore';
 
 export const InvestmentStats: React.FC = () => {
   const { user } = useUserStore();
-  const realInvestments = useInvestmentStore((state) => state.realInvestments);
-  const syncInvestments = useInvestmentStore((state) => state.syncInvestments);
-  const [stats, setStats] = React.useState<any>(null);
-  const [insights, setInsights] = React.useState<any[]>([]);
+  const { investments, getStats } = useLocalInvestmentStore();
+  const stats = getStats();
   
+  // Listen for new investments
   React.useEffect(() => {
-    if (user) {
-      console.log('🔍 STATS: Loading investments for user:', user.id);
-      
-      // Carica direttamente da Supabase e calcola le statistiche
-      const loadStats = async () => {
-        try {
-          const { data, error } = await supabase
-            .from('real_investments')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('investment_date', { ascending: false });
-          
-          if (error) {
-            console.error('❌ STATS: Error loading investments:', error);
-            return;
-          }
-          
-          console.log('✅ STATS: Loaded investments from real_investments:', data);
-          
-          const investments = data || [];
-          const totalInvestedAllTime = investments.reduce((sum: number, inv: any) => sum + Number(inv.amount), 0);
-          const currentYear = new Date().getFullYear();
-          const thisYearInvestments = investments.filter((inv: any) => 
-            new Date(inv.investment_date).getFullYear() === currentYear
-          );
-          const totalInvestedThisYear = thisYearInvestments.reduce((sum: number, inv: any) => sum + Number(inv.amount), 0);
-          
-          setStats({
-            totalInvestedThisYear,
-            totalInvestedAllTime,
-            averageMonthlyAmount: investments.length > 0 ? totalInvestedAllTime / investments.length : 0,
-            currentStreak: 0, // Simplified for now
-            lastInvestmentDate: investments[0]?.investment_date,
-            investmentsThisMonth: 0, // Simplified for now
-            targetThisMonth: 1
-          });
-          
-          setInsights([]);
-          
-        } catch (error) {
-          console.error('❌ STATS: Error in loadStats:', error);
-        }
-      };
-      
-      loadStats();
+    const handleInvestmentAdded = () => {
+      // Stats will automatically update due to Zustand reactivity
     }
-  }, [user]);
 
-  if (!stats) return null;
+    window.addEventListener('investmentAdded', handleInvestmentAdded);
+    return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
+  }, []);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('it-IT', {
@@ -82,21 +38,21 @@ export const InvestmentStats: React.FC = () => {
   const statsCards = [
     {
       title: 'Investito Quest\'Anno',
-      value: formatCurrency(stats.totalInvestedThisYear),
+      value: formatCurrency(stats.thisYear),
       icon: TrendingUp,
       color: 'emerald',
       bgGradient: 'from-emerald-500 to-teal-600'
     },
     {
       title: 'Serie Consecutiva',
-      value: `${stats.currentStreak} mesi`,
+      value: `${Math.floor(stats.count / 12)} anni`, // Simplified
       icon: Zap,
       color: 'orange',
       bgGradient: 'from-orange-500 to-red-600'
     },
     {
       title: 'Media Mensile',
-      value: formatCurrency(stats.averageMonthlyAmount),
+      value: formatCurrency(stats.average),
       icon: Target,
       color: 'blue',
       bgGradient: 'from-blue-500 to-indigo-600'
@@ -147,7 +103,7 @@ export const InvestmentStats: React.FC = () => {
           <div>
             <h3 className="text-lg font-semibold text-slate-800">Progresso Mensile</h3>
             <p className="text-sm text-slate-600">
-              {stats.investmentsThisMonth} di {stats.targetThisMonth} versamenti completati
+              {stats.thisMonth > 0 ? '1' : '0'} di 1 versamenti completati questo mese
             </p>
           </div>
           <Award className="w-8 h-8 text-emerald-500" />
@@ -156,7 +112,7 @@ export const InvestmentStats: React.FC = () => {
         <div className="w-full bg-slate-200 rounded-full h-3 mb-2">
           <motion.div
             initial={{ width: 0 }}
-            animate={{ width: `${Math.min((stats.investmentsThisMonth / stats.targetThisMonth) * 100, 100)}%` }}
+            animate={{ width: `${stats.thisMonth > 0 ? 100 : 0}%` }}
             transition={{ delay: 0.6, duration: 1 }}
             className="h-3 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full"
           />
@@ -165,50 +121,27 @@ export const InvestmentStats: React.FC = () => {
         <div className="flex justify-between text-sm text-slate-600">
           <span>0</span>
           <span className="font-medium text-emerald-600">
-            {Math.round((stats.investmentsThisMonth / stats.targetThisMonth) * 100)}%
+            {stats.thisMonth > 0 ? 100 : 0}%
           </span>
-          <span>{stats.targetThisMonth}</span>
+          <span>1</span>
         </div>
       </motion.div>
 
-      {/* Insights */}
-      {insights.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="space-y-3"
-        >
-          <h3 className="text-lg font-semibold text-slate-800">💡 I Tuoi Insights</h3>
-          {insights.map((insight, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.7 + index * 0.1 }}
-              className={`p-4 rounded-lg border-l-4 ${
-                insight.type === 'success' 
-                  ? 'bg-emerald-50 border-emerald-500' 
-                  : insight.type === 'warning'
-                  ? 'bg-amber-50 border-amber-500'
-                  : 'bg-blue-50 border-blue-500'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-medium text-slate-800">{insight.title}</h4>
-                  <p className="text-sm text-slate-600">{insight.description}</p>
-                </div>
-                {insight.value && (
-                  <div className="text-right">
-                    <p className="font-bold text-slate-800">{insight.value}</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      )}
+      {/* Local Storage Info */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6 }}
+        className="bg-blue-50 border border-blue-200 rounded-lg p-4"
+      >
+        <h3 className="text-lg font-semibold text-slate-800 mb-2">💾 Archiviazione Locale</h3>
+        <p className="text-sm text-slate-600 mb-2">
+          I tuoi investimenti sono salvati localmente nel browser. Usa l'export CSV per fare backup.
+        </p>
+        <p className="text-xs text-slate-500">
+          Totale investimenti salvati: <strong>{stats.count}</strong> • Valore totale: <strong>{formatCurrency(stats.total)}</strong>
+        </p>
+      </motion.div>
     </div>
   );
 };

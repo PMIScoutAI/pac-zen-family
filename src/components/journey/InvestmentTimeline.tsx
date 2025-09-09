@@ -1,63 +1,62 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Euro, Edit3, Trash2, FileText, Camera } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useInvestmentStore } from '../../stores/investmentStore';
+import { Calendar, Euro, Edit3, Trash2, FileText, Camera, Download, Upload } from 'lucide-react';
+import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { useUserStore } from '../../stores/userStore';
-import { RealInvestment } from '../../types/investment.types';
+import { ZenButton } from '../shared/ZenButton';
 
 export const InvestmentTimeline: React.FC = () => {
   const { user } = useUserStore();
-  const realInvestments = useInvestmentStore((state) => state.realInvestments);
-  const deleteRealInvestment = useInvestmentStore((state) => state.deleteRealInvestment);
-  const syncInvestments = useInvestmentStore((state) => state.syncInvestments);
+  const { 
+    investments, 
+    deleteInvestment, 
+    exportToCSV, 
+    importFromCSV,
+    getStats 
+  } = useLocalInvestmentStore();
   const [filter, setFilter] = useState<'all' | 'thisMonth' | 'thisYear'>('all');
-  
-  const [investments, setInvestments] = React.useState<any[]>([]);
+  const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const stats = getStats();
+
+  // Listen for new investments
   React.useEffect(() => {
-    if (user) {
-      console.log('🔍 TIMELINE: Loading investments for user:', user.id);
-      
-      // Carica direttamente da Supabase per essere sicuri
-      const loadInvestments = async () => {
-        try {
-          const { data, error } = await supabase
-            .from('real_investments')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('investment_date', { ascending: false });
-          
-          if (error) {
-            console.error('❌ TIMELINE: Error loading investments:', error);
-            return;
-          }
-          
-          console.log('✅ TIMELINE: Loaded investments from real_investments:', data);
-          
-          const formattedInvestments = (data || []).map(inv => ({
-            id: inv.id,
-            userId: inv.user_id,
-            simulationId: inv.simulation_id || undefined,
-            amount: Number(inv.amount),
-            investmentDate: inv.investment_date, // Keep as string for display
-            investmentTool: inv.investment_tool,
-            notes: inv.notes || undefined,
-            receiptPhoto: inv.receipt_photo || undefined,
-            createdAt: new Date(inv.created_at),
-            updatedAt: new Date(inv.updated_at),
-          }));
-          
-          setInvestments(formattedInvestments);
-          
-        } catch (error) {
-          console.error('❌ TIMELINE: Error in loadInvestments:', error);
-        }
-      };
-      
-      loadInvestments();
+    const handleInvestmentAdded = () => {
+      // Force re-render by updating a dummy state
+      setFilter(prev => prev);
+    };
+
+    window.addEventListener('investmentAdded', handleInvestmentAdded);
+    return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
+  }, []);
+
+  const handleExportCSV = () => {
+    try {
+      exportToCSV();
+    } catch (error) {
+      console.error('Export error:', error);
+      setImportMessage({ type: 'error', text: error instanceof Error ? error.message : 'Errore durante l\'export' });
     }
-  }, [user]);
+  };
+
+  const handleImportCSV = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const csvData = e.target?.result as string;
+        importFromCSV(csvData);
+        setImportMessage({ type: 'success', text: 'CSV importato con successo!' });
+        event.target.value = ''; // Reset file input
+      } catch (error) {
+        console.error('Import error:', error);
+        setImportMessage({ type: 'error', text: error instanceof Error ? error.message : 'Errore durante l\'import' });
+      }
+    };
+    reader.readAsText(file);
+  };
   
   const getFilteredInvestments = () => {
     const now = new Date();
@@ -97,7 +96,7 @@ export const InvestmentTimeline: React.FC = () => {
     }).format(amount);
   };
 
-  const getToolIcon = (tool: RealInvestment['investmentTool']) => {
+  const getToolIcon = (tool: string) => {
     const icons = {
       'ETF': '📊',
       'Fondo': '🏦',
@@ -111,17 +110,24 @@ export const InvestmentTimeline: React.FC = () => {
 
   const handleDelete = (id: string) => {
     if (window.confirm('Sei sicuro di voler eliminare questo versamento?')) {
-      deleteRealInvestment(id);
+      deleteInvestment(id);
     }
   };
 
+  // Clear import message after 5 seconds
+  React.useEffect(() => {
+    if (importMessage) {
+      const timer = setTimeout(() => setImportMessage(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [importMessage]);
   return (
     <div className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-semibold text-slate-800">Cronologia Versamenti</h2>
           <p className="text-sm text-slate-600">
-            {filteredInvestments.length} versamenti registrati
+            {filteredInvestments.length} versamenti registrati • {formatCurrency(stats.total)} totale
           </p>
         </div>
         
@@ -147,6 +153,53 @@ export const InvestmentTimeline: React.FC = () => {
         </div>
       </div>
 
+      {/* Import/Export Controls */}
+      <div className="mb-6 p-4 bg-slate-50 rounded-lg">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-3 sm:space-y-0">
+          <div>
+            <h3 className="font-medium text-slate-800">Gestione Dati</h3>
+            <p className="text-sm text-slate-600">Esporta o importa i tuoi investimenti</p>
+          </div>
+          <div className="flex space-x-2">
+            <ZenButton
+              onClick={handleExportCSV}
+              variant="outline"
+              size="sm"
+              disabled={investments.length === 0}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Esporta CSV
+            </ZenButton>
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleImportCSV}
+                className="hidden"
+              />
+              <div className="inline-flex items-center px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+                <Upload className="w-4 h-4 mr-2" />
+                Importa CSV
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        {/* Import/Export Message */}
+        {importMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`mt-3 p-2 rounded text-sm ${
+              importMessage.type === 'success' 
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                : 'bg-red-50 text-red-700 border border-red-200'
+            }`}
+          >
+            {importMessage.text}
+          </motion.div>
+        )}
+      </div>
       {filteredInvestments.length === 0 ? (
         <div className="text-center py-8">
           <div className="text-slate-400 mb-4">
@@ -188,7 +241,7 @@ export const InvestmentTimeline: React.FC = () => {
                       {formatCurrency(investment.amount)}
                     </h3>
                     <span className="text-sm text-slate-600">
-                      {formatDate(investment.investmentDate)}
+                      {formatDate(new Date(investment.investmentDate))}
                     </span>
                   </div>
                   

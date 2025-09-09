@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
-import { supabase } from '../../lib/supabase';
+import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
+  const addInvestment = useLocalInvestmentStore((state) => state.addInvestment);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
@@ -28,93 +29,45 @@ export const InvestmentForm: React.FC = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    console.log('🚀 Form submission started');
-    console.log('👤 User:', user?.id ? `${user.id} (${user.email || 'no email'})` : 'Not logged in');
+    console.log('🚀 Local storage submission started');
     
     setSubmitMessage(null);
     setIsSubmitting(true);
     
     // Validation
-    if (!user?.id) {
-      console.error('❌ No user found or user missing ID');
-      setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
-      setIsSubmitting(false);
-      return;
-    }
 
     const amountNumber = parseFloat(amount);
     if (!amount || isNaN(amountNumber) || amountNumber <= 0) {
-      console.error('❌ Invalid amount:', amount);
       setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
       setIsSubmitting(false);
       return;
     }
 
     if (!investmentDate) {
-      console.error('❌ Invalid date:', investmentDate);
       setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
       setIsSubmitting(false);
       return;
     }
     
     try {
-      console.log('💾 Saving investment directly to database...');
-      console.log('🔑 Environment check:');
-      console.log('- VITE_SUPABASE_URL:', import.meta.env.VITE_SUPABASE_URL ? 'Present' : 'Missing');
-      console.log('- VITE_SUPABASE_ANON_KEY:', import.meta.env.VITE_SUPABASE_ANON_KEY ? 'Present' : 'Missing');
+      console.log('💾 Saving investment to local storage...');
       
-      // Check current user session
-      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
-      console.log('🔍 Auth user:', authUser?.id);
-      console.log('🔍 Auth error:', authError);
-      
-      // Prepare data for insertion
-      const insertData = {
-        id: crypto.randomUUID(),
-        user_id: user.id,
+      // Save to local storage
+      addInvestment({
         amount: amountNumber,
-        investment_date: investmentDate,
-        investment_tool: investmentTool,
+        investmentDate,
+        investmentTool,
         notes: notes.trim() || null,
-        receipt_photo: receiptPhoto.trim() || null,
-      };
-      
-      console.log('📝 Inserting data:', {
-        ...insertData,
-        user_id: user.id // Show user_id for debugging
+        receiptPhoto: receiptPhoto.trim() || null,
       });
       
-      console.log('🔍 INSERT ATTEMPT STARTED');
+      console.log('✅ Investment saved successfully to local storage');
       
-      // Direct insert without timeout
-      console.log('🔍 Attempting direct insert...');
-      const { data, error } = await supabase
-        .from('real_investments')
-        .insert(insertData)
-        .select()
-        .single();
-      
-      console.log('🔍 INSERT COMPLETED');
-      console.log('🔍 Data:', data);
-      console.log('🔍 Error:', error);
-      
-      if (error) {
-        console.error('❌ FULL ERROR DETAILS:', JSON.stringify(error, null, 2));
-        throw new Error(`Errore database: ${error.message}`);
-      }
-      
-      if (!data) {
-        console.error('❌ No data returned from Supabase');
-        throw new Error('Nessun dato restituito dal database');
-      }
-      
-      console.log('✅ Investment saved successfully with ID:', data.id);
-      
-      setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
+      setSubmitMessage({ type: 'success', text: 'Investimento salvato localmente con successo!' });
       resetForm();
       
       // Optional: Trigger a custom event for other components to refresh
-      window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
+      window.dispatchEvent(new CustomEvent('investmentAdded'));
       
     } catch (error) {
       console.error('❌ Error saving investment:', error);
@@ -134,7 +87,7 @@ export const InvestmentForm: React.FC = () => {
   }, [submitMessage]);
 
   // Check if form is valid
-  const isFormValid = amount && parseFloat(amount) > 0 && investmentDate && user?.id;
+  const isFormValid = amount && parseFloat(amount) > 0 && investmentDate;
 
   return (
     <motion.div
@@ -156,7 +109,7 @@ export const InvestmentForm: React.FC = () => {
       {process.env.NODE_ENV === 'development' && (
         <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs">
           <p><strong>Debug Info:</strong></p>
-          <p>User: {user?.id ? `✅ ${user.id}` : '❌ Not logged in'}</p>
+          <p>Storage: ✅ Local Storage</p>
           <p>Form valid: {isFormValid ? '✅ Valid' : '❌ Invalid'}</p>
           <p>Amount: {amount || 'Empty'} (Valid: {amount && parseFloat(amount) > 0 ? '✅' : '❌'})</p>
         </div>
@@ -289,12 +242,6 @@ export const InvestmentForm: React.FC = () => {
           >
             {isSubmitting ? 'Salvando...' : 'Registra Investimento'}
           </ZenButton>
-          
-          {!user && (
-            <p className="text-sm text-red-600 text-center mt-2">
-              Effettua il login per salvare i tuoi investimenti
-            </p>
-          )}
         </div>
       </form>
     </motion.div>
