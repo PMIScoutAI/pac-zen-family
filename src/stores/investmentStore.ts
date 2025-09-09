@@ -49,7 +49,7 @@ export const useInvestmentStore = create<InvestmentState>()(
           if (error) throw error;
           
           const newInvestment: RealInvestment = {
-            id: data[0].id,
+            id: data.id,
             userId: data.user_id,
             simulationId: data.simulation_id,
             amount: data.amount,
