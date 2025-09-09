@@ -32,7 +32,7 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
               <div className="bg-slate-50 p-3 rounded-lg text-sm">
                 <p><strong>Antonio Zennaro</strong></p>
                 <p>Via Enzo Ferrari, 51 - 64018 Tortoreto (TE)</p>
-                <p>Email: info@paczen.it</p>
+                <p>Email: info@antoniozennaro.it</p>
               </div>
             </div>
 
@@ -61,14 +61,14 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
             <div>
               <h4 className="font-semibold text-slate-800 mb-2">Conservazione:</h4>
               <p className="text-sm text-slate-600">
-                I dati saranno conservati per 5 anni dalla cessazione del servizio o fino a richiesta di cancellazione
+                I dati saranno conservati per 3 anni dalla cessazione del servizio o fino a richiesta di cancellazione
               </p>
             </div>
 
             <div>
               <h4 className="font-semibold text-slate-800 mb-2">Diritti dell'interessato:</h4>
               <p className="text-sm text-slate-600">
-                Accesso, rettifica, cancellazione, limitazione del trattamento (contattare: info@paczen.it)
+                Accesso, rettifica, cancellazione, limitazione del trattamento (contattare: info@antoniozennaro.it)
               </p>
             </div>
           </div>
