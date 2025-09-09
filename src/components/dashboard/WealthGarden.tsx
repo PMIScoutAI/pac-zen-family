@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
   const { simulations, syncSimulations } = useSimulationStore();
-  const { userStats, getCurrentLevel, getNextLevelProgress } = useLocalAchievementStore();
+  const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats } = useLocalAchievementStore();
   const { getStats } = useLocalInvestmentStore();
   
   React.useEffect(() => {
@@ -19,6 +19,18 @@ export const WealthGarden: React.FC = () => {
       syncSimulations(user.id);
     }
   }, [user, syncSimulations]);
+
+  // Sync simulation count with achievements when simulations change
+  React.useEffect(() => {
+    if (user && simulations.length > 0) {
+      const userSimulationsCount = simulations.filter(sim => sim.userId === user.id).length;
+      if (userSimulationsCount !== userStats.totalSimulations) {
+        updateUserStats({
+          totalSimulations: userSimulationsCount
+        });
+      }
+    }
+  }, [simulations, user, userStats.totalSimulations, updateUserStats]);
 
   const userSimulations = user ? (simulations || []).filter(sim => sim.userId === user.id) : [];
   const investmentStats = getStats();
@@ -58,7 +70,7 @@ export const WealthGarden: React.FC = () => {
               <div className="text-emerald-200">Investito Realmente</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold">{userSimulations.length}</div>
+              <div className="text-3xl font-bold">{userStats.totalSimulations}</div>
               <div className="text-emerald-200">Simulazioni Create</div>
             </div>
             <div className="text-center">
@@ -116,7 +128,7 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Simulazioni Attive</p>
-              <p className="text-2xl font-bold text-slate-800">{userSimulations.length}</p>
+              <p className="text-2xl font-bold text-slate-800">{userStats.totalSimulations}</p>
             </div>
             <TrendingUp className="w-8 h-8 text-emerald-500" />
           </div>
@@ -147,7 +159,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Tempo Investimento</p>
               <p className="text-2xl font-bold text-slate-800">
-                {userSimulations.length > 0 ? Math.max(...userSimulations.map(s => s.duration), 0) : 0} anni
+                {userSimulations.length > 0 ? Math.max(...userSimulations.map(s => s.duration)) : 0} anni
               </p>
             </div>
             <Calendar className="w-8 h-8 text-cyan-500" />
@@ -164,7 +176,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Strategia Preferita</p>
               <p className="text-lg font-semibold text-slate-800 capitalize">
-                {userSimulations.length > 0 ? userSimulations[0].strategy : 'Nessuna'}
+                {userSimulations.length > 0 ? userSimulations[0]?.strategy || 'Nessuna' : 'Nessuna'}
               </p>
             </div>
             <Seedling className="w-8 h-8 text-blue-500" />
