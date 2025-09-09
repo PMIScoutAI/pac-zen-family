@@ -10,29 +10,9 @@ import { Link } from 'react-router-dom';
 
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
-  const { simulations, syncSimulations } = useSimulationStore();
   const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats } = useLocalAchievementStore();
   const { getStats } = useLocalInvestmentStore();
   
-  React.useEffect(() => {
-    if (user) {
-      syncSimulations(user.id);
-    }
-  }, [user, syncSimulations]);
-
-  // Sync simulation count with achievements when simulations change
-  React.useEffect(() => {
-    if (user && simulations.length > 0) {
-      const userSimulationsCount = simulations.filter(sim => sim.userId === user.id).length;
-      if (userSimulationsCount !== userStats.totalSimulations) {
-        updateUserStats({
-          totalSimulations: userSimulationsCount
-        });
-      }
-    }
-  }, [simulations, user, userStats.totalSimulations, updateUserStats]);
-
-  const userSimulations = user ? (simulations || []).filter(sim => sim.userId === user.id) : [];
   const investmentStats = getStats();
   const currentLevel = getCurrentLevel();
   const nextLevelProgress = getNextLevelProgress();
@@ -142,10 +122,8 @@ export const WealthGarden: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm">Tempo Investimento</p>
-              <p className="text-2xl font-bold text-slate-800">
-                {userSimulations.length > 0 ? Math.max(...userSimulations.map(s => s.duration)) : 0} anni
-              </p>
+              <p className="text-slate-600 text-sm">Giorni Attivi</p>
+              <p className="text-2xl font-bold text-slate-800">{userStats.currentStreakDays}</p>
             </div>
             <Calendar className="w-8 h-8 text-cyan-500" />
           </div>
@@ -159,10 +137,8 @@ export const WealthGarden: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm">Strategia Preferita</p>
-              <p className="text-lg font-semibold text-slate-800 capitalize">
-                {userSimulations.length > 0 ? userSimulations[0]?.strategy || 'Nessuna' : 'Nessuna'}
-              </p>
+              <p className="text-slate-600 text-sm">Investimenti Reali</p>
+              <p className="text-2xl font-bold text-slate-800">{investmentStats.count}</p>
             </div>
             <Seedling className="w-8 h-8 text-blue-500" />
           </div>
