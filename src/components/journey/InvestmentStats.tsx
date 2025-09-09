@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, Target, Calendar, Zap, Award, Clock } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
 
