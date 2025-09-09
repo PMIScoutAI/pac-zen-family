@@ -66,10 +66,10 @@ export const InvestmentForm: React.FC = () => {
       // Test Supabase connection first
       console.log('🔍 Attempting connection test...');
       const testResult = await supabase
-        .from('real_investments')
-        .select('count')
+        .from('users')
+        .select('id')
         .limit(1)
-        .timeout(5000); // 5 second timeout
+        .timeout(15000); // 15 second timeout
       
       console.log('🔍 Test result:', testResult);
       
@@ -123,9 +123,6 @@ export const InvestmentForm: React.FC = () => {
       resetForm();
       
       // Optional: Trigger a custom event for other components to refresh
-      window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
-      
-      // Refresh page after 1.5 seconds to show new data
       window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
       
     } catch (error) {
