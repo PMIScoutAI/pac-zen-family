@@ -7,6 +7,8 @@ import { Eye, EyeOff, User, Mail, Lock } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { Link, useNavigate } from 'react-router-dom';
+import { LegalCheckboxes } from './LegalCheckboxes';
+import { LegalDocuments } from './LegalDocuments';
 
 const registerSchema = z.object({
   username: z.string()
@@ -18,7 +20,12 @@ const registerSchema = z.object({
   password: z.string()
     .min(6, 'Password deve essere almeno 6 caratteri')
     .max(50, 'Password troppo lunga'),
-  confirmPassword: z.string()
+  confirmPassword: z.string(),
+  // Legal consents
+  terms: z.boolean().refine(val => val === true, 'Devi accettare i Termini e Condizioni'),
+  privacy: z.boolean().refine(val => val === true, 'Devi accettare l\'Informativa Privacy'),
+  educational: z.boolean().refine(val => val === true, 'Devi confermare la natura educativa del servizio'),
+  localData: z.boolean().refine(val => val === true, 'Devi essere consapevole dell\'archiviazione locale')
 }).refine(data => data.password === data.confirmPassword, {
   message: 'Le password non coincidono',
   path: ['confirmPassword']
@@ -29,6 +36,10 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export const RegisterForm: React.FC = () => {
   const [showPassword, setShowPassword] = React.useState(false);
   const [registrationError, setRegistrationError] = React.useState<string | null>(null);
+  const [legalModal, setLegalModal] = React.useState<{ isOpen: boolean; type: 'privacy' | 'terms' }>({
+    isOpen: false,
+    type: 'privacy'
+  });
   const { registerUser } = useUserStore();
   const navigate = useNavigate();
 
@@ -36,12 +47,26 @@ export const RegisterForm: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    watch
+    watch,
+    setValue,
+    getValues
   } = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema)
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      terms: false,
+      privacy: false,
+      educational: false,
+      localData: false
+    }
   });
 
   const password = watch('password', '');
+  const legalValues = {
+    terms: watch('terms', false),
+    privacy: watch('privacy', false),
+    educational: watch('educational', false),
+    localData: watch('localData', false)
+  };
 
   const getPasswordStrength = (password: string) => {
     let strength = 0;
@@ -54,7 +79,19 @@ export const RegisterForm: React.FC = () => {
   };
 
   const passwordStrength = getPasswordStrength(password);
+  const allLegalAccepted = Object.values(legalValues).every(Boolean);
 
+  const handleLegalChange = (field: keyof typeof legalValues, value: boolean) => {
+    setValue(field, value);
+  };
+
+  const openLegalDocument = (type: 'privacy' | 'terms') => {
+    setLegalModal({ isOpen: true, type });
+  };
+
+  const closeLegalDocument = () => {
+    setLegalModal({ isOpen: false, type: 'privacy' });
+  };
   const onSubmit = async (data: RegisterFormData) => {
     try {
       setRegistrationError(null);
@@ -73,7 +110,8 @@ export const RegisterForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {/* Username */}
       <div>
         <label htmlFor="username" className="block text-sm font-medium text-slate-700">
@@ -197,6 +235,29 @@ export const RegisterForm: React.FC = () => {
         )}
       </div>
 
+      {/* Legal Checkboxes */}
+      <LegalCheckboxes
+        values={legalValues}
+        onChange={handleLegalChange}
+        onOpenDocument={openLegalDocument}
+      />
+
+      {/* Legal Validation Errors */}
+      {(errors.terms || errors.privacy || errors.educational || errors.localData) && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 border border-red-200 rounded-lg p-3"
+        >
+          <div className="space-y-1">
+            {errors.terms && <p className="text-sm text-red-700">{errors.terms.message}</p>}
+            {errors.privacy && <p className="text-sm text-red-700">{errors.privacy.message}</p>}
+            {errors.educational && <p className="text-sm text-red-700">{errors.educational.message}</p>}
+            {errors.localData && <p className="text-sm text-red-700">{errors.localData.message}</p>}
+          </div>
+        </motion.div>
+      )}
+
       {/* Registration Error */}
       {registrationError && (
         <motion.div
@@ -215,7 +276,7 @@ export const RegisterForm: React.FC = () => {
         type="submit"
         variant="primary"
         size="lg"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !allLegalAccepted}
         className="w-full"
       >
         {isSubmitting ? 'Creando il tuo spazio zen...' : 'Inizia il Tuo Percorso di Equilibrio'}
@@ -233,6 +294,14 @@ export const RegisterForm: React.FC = () => {
           </Link>
         </p>
       </div>
-    </form>
+      </form>
+
+      {/* Legal Documents Modal */}
+      <LegalDocuments
+        isOpen={legalModal.isOpen}
+        onClose={closeLegalDocument}
+        type={legalModal.type}
+      />
+    </>
   );
 };
