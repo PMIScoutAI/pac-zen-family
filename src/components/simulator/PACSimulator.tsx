@@ -9,6 +9,7 @@ import { ZenButton } from '../shared/ZenButton';
 import { ZenQuote } from '../shared/ZenQuote';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useUserStore } from '../../stores/userStore';
+import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
 import { exportToPDF } from '../../utils/pdfExport';
 import { PACSimulation } from '../../types/simulation.types';
@@ -16,6 +17,7 @@ import { PACSimulation } from '../../types/simulation.types';
 export const PACSimulator: React.FC = () => {
   const { user } = useUserStore();
   const { addSimulation, setCurrentSimulation, setCurrentResult, currentResult } = useSimulationStore();
+  const { checkAchievements, updateUserStats } = useLocalAchievementStore();
   
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
@@ -58,6 +60,31 @@ export const PACSimulator: React.FC = () => {
     
     addSimulation(newSimulation);
     setCurrentSimulation(newSimulation);
+    
+    // Update user stats and check achievements
+    updateUserStats({
+      totalSimulations: useSimulationStore.getState().simulations.length + 1,
+      lastActivityDate: new Date()
+    });
+    
+    // Check for achievements
+    checkAchievements({
+      type: 'simulation_created',
+      data: {
+        duration: simulation.duration,
+        strategy: simulation.strategy,
+        time: new Date()
+      }
+    });
+    
+    // Check for strategy-specific achievements
+    checkAchievements({
+      type: 'strategy_used',
+      data: {
+        strategy: simulation.strategy,
+        time: new Date()
+      }
+    });
   };
 
   const handleExport = () => {
@@ -76,6 +103,15 @@ export const PACSimulator: React.FC = () => {
     a.download = `pac-simulation-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    
+    // Check for export achievement
+    checkAchievements({
+      type: 'export',
+      data: {
+        exportType: 'json',
+        time: new Date()
+      }
+    });
   };
 
   const handleExportPDF = async () => {
@@ -84,6 +120,15 @@ export const PACSimulator: React.FC = () => {
     try {
       setIsExporting(true);
       await exportToPDF(simulation, currentResult);
+      
+      // Check for export achievement
+      checkAchievements({
+        type: 'export',
+        data: {
+          exportType: 'pdf',
+          time: new Date()
+        }
+      });
     } catch (error) {
       console.error('Errore export PDF:', error);
       // Qui potresti aggiungere un toast di errore

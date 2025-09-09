@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Euro, Edit3, Trash2, FileText, Camera, Download, Upload } from 'lucide-react';
 import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { useUserStore } from '../../stores/userStore';
+import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { ZenButton } from '../shared/ZenButton';
 
 export const InvestmentTimeline: React.FC = () => {
@@ -14,6 +15,7 @@ export const InvestmentTimeline: React.FC = () => {
     importFromCSV,
     getStats 
   } = useLocalInvestmentStore();
+  const { checkAchievements } = useLocalAchievementStore();
   const [filter, setFilter] = useState<'all' | 'thisMonth' | 'thisYear'>('all');
   const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -33,6 +35,15 @@ export const InvestmentTimeline: React.FC = () => {
   const handleExportCSV = () => {
     try {
       exportToCSV();
+      
+      // Check for export achievement
+      checkAchievements({
+        type: 'export',
+        data: {
+          exportType: 'csv',
+          time: new Date()
+        }
+      });
     } catch (error) {
       console.error('Export error:', error);
       setImportMessage({ type: 'error', text: error instanceof Error ? error.message : 'Errore durante l\'export' });

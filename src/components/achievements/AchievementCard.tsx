@@ -1,24 +1,22 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Lock, CheckCircle, Clock } from 'lucide-react';
-import { Achievement, UserAchievement } from '../../types/achievement.types';
+import { LocalAchievement } from '../../stores/localAchievementStore';
 
 interface AchievementCardProps {
-  achievement: Achievement;
-  userAchievement?: UserAchievement;
+  achievement: LocalAchievement;
   userLevel: number;
 }
 
 export const AchievementCard: React.FC<AchievementCardProps> = ({
   achievement,
-  userAchievement,
   userLevel
 }) => {
-  const isLocked = userLevel < achievement.unlockLevel && !userAchievement;
-  const isCompleted = !!userAchievement?.completedAt;
-  const isInProgress = userAchievement && !isCompleted;
+  const isLocked = userLevel < achievement.unlockLevel && !achievement.completedAt;
+  const isCompleted = !!achievement.completedAt;
+  const isInProgress = achievement.progressCurrent > 0 && !isCompleted;
   
-  const progress = userAchievement ? userAchievement.progressCurrent : 0;
+  const progress = achievement.progressCurrent;
   const progressPercentage = Math.min((progress / achievement.progressTarget) * 100, 100);
 
   const getCategoryColor = (category: string) => {
@@ -138,9 +136,9 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
       )}
 
       {/* Completion Date */}
-      {isCompleted && userAchievement?.completedAt && (
+      {isCompleted && achievement.completedAt && (
         <div className="text-xs text-white/80">
-          Completato il {new Date(userAchievement.completedAt).toLocaleDateString('it-IT')}
+          Completato il {new Date(achievement.completedAt).toLocaleDateString('it-IT')}
         </div>
       )}
 

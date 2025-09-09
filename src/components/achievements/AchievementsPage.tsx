@@ -3,49 +3,40 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Award, Filter, Trophy, Star, Target, Zap, Search, Eye } from 'lucide-react';
 import { ZenQuote } from '../shared/ZenQuote';
 import { useUserStore } from '../../stores/userStore';
-import { useAchievementStore } from '../../stores/achievementStore';
+import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { AchievementCard } from './AchievementCard';
 import { AchievementNotification } from './AchievementNotification';
-import { achievements } from '../../data/achievements';
 
 export const AchievementsPage: React.FC = () => {
   const { user } = useUserStore();
   const { 
-    userStats, 
-    getUserAchievements, 
+    achievements,
+    userStats,
     getCompletedAchievements,
-    getUserLevel,
+    getCurrentLevel,
     getNextLevelProgress,
     notifications,
-    dismissNotification,
-    initializeUserStats
-  } = useAchievementStore();
+    dismissNotification
+  } = useLocalAchievementStore();
 
   const [filter, setFilter] = useState<'all' | 'knowledge' | 'consistency' | 'exploration' | 'real_investment' | 'secret'>('all');
   const [showCompleted, setShowCompleted] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    if (user) {
-      initializeUserStats(user.id);
-    }
-  }, [user, initializeUserStats]);
-
-  if (!user || !userStats) {
+  if (!user) {
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="text-center">
           <Award className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-          <p className="text-slate-600">Caricamento traguardi...</p>
+          <p className="text-slate-600">Effettua il login per vedere i tuoi traguardi</p>
         </div>
       </div>
     );
   }
 
-  const userAchievements = getUserAchievements(user.id);
-  const completedAchievements = getCompletedAchievements(user.id);
-  const currentLevel = getUserLevel(user.id);
-  const nextLevelProgress = getNextLevelProgress(user.id);
+  const completedAchievements = getCompletedAchievements();
+  const currentLevel = getCurrentLevel();
+  const nextLevelProgress = getNextLevelProgress();
 
   const filteredAchievements = achievements.filter(achievement => {
     // Filter by category
@@ -56,8 +47,7 @@ export const AchievementsPage: React.FC = () => {
         !achievement.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     
     // Filter by completion status
-    const userAchievement = Array.isArray(userAchievements) ? userAchievements.find(ua => ua.achievementId === achievement.id) : undefined;
-    const isCompleted = !!userAchievement?.completedAt;
+    const isCompleted = !!achievement.completedAt;
     
     if (!showCompleted && isCompleted) return false;
     
@@ -269,8 +259,6 @@ export const AchievementsPage: React.FC = () => {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
 {filteredAchievements.map((achievement, index) => {
-          const userAchievement = Array.isArray(userAchievements) ? userAchievements.find(ua => ua.achievementId === achievement.id) : undefined;
-          
           return (
             <motion.div
               key={achievement.id}
@@ -280,7 +268,6 @@ export const AchievementsPage: React.FC = () => {
             >
               <AchievementCard
                 achievement={achievement}
-                userAchievement={userAchievement}
                 userLevel={currentLevel.level}
               />
             </motion.div>

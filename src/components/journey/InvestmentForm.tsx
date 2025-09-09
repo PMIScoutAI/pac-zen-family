@@ -4,10 +4,12 @@ import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
+import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
   const addInvestment = useLocalInvestmentStore((state) => state.addInvestment);
+  const { checkAchievements, updateUserStats } = useLocalAchievementStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
@@ -53,15 +55,32 @@ export const InvestmentForm: React.FC = () => {
       console.log('💾 Saving investment to local storage...');
       
       // Save to local storage
-      addInvestment({
+      const newInvestment = {
         amount: amountNumber,
         investmentDate,
         investmentTool,
         notes: notes.trim() || null,
         receiptPhoto: receiptPhoto.trim() || null,
-      });
+      };
+      
+      addInvestment(newInvestment);
       
       console.log('✅ Investment saved successfully to local storage');
+      
+      // Update user stats and check achievements
+      updateUserStats({
+        totalRealInvestments: useLocalInvestmentStore.getState().investments.length,
+        lastActivityDate: new Date()
+      });
+      
+      // Check for achievements
+      checkAchievements({
+        type: 'real_investment',
+        data: {
+          amount: amountNumber,
+          time: new Date()
+        }
+      });
       
       setSubmitMessage({ type: 'success', text: 'Investimento salvato localmente con successo!' });
       resetForm();

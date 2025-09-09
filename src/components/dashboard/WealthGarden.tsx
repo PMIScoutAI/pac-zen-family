@@ -3,12 +3,16 @@ import { motion } from 'framer-motion';
 import { TrendingUp, Target, Calendar, Scaling as Seedling } from 'lucide-react';
 import { useUserStore } from '../../stores/userStore';
 import { useSimulationStore } from '../../stores/simulationStore';
+import { useLocalAchievementStore } from '../../stores/localAchievementStore';
+import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { ZenButton } from '../shared/ZenButton';
 import { Link } from 'react-router-dom';
 
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
   const { simulations, syncSimulations } = useSimulationStore();
+  const { userStats, getCurrentLevel, getNextLevelProgress } = useLocalAchievementStore();
+  const { getStats } = useLocalInvestmentStore();
   
   React.useEffect(() => {
     if (user) {
@@ -17,26 +21,17 @@ export const WealthGarden: React.FC = () => {
   }, [user, syncSimulations]);
 
   const userSimulations = user ? (simulations || []).filter(sim => sim.userId === user.id) : [];
-  const totalSimulated = userSimulations.reduce((sum, sim) => sum + (sim.finalValue || 0), 0);
+  const investmentStats = getStats();
+  const currentLevel = getCurrentLevel();
+  const nextLevelProgress = getNextLevelProgress();
 
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'novizio': return 'from-green-400 to-emerald-500';
-      case 'praticante': return 'from-emerald-500 to-teal-600';
-      case 'equilibrato': return 'from-teal-600 to-cyan-700';
-      case 'maestro': return 'from-cyan-700 to-blue-800';
-      default: return 'from-green-400 to-emerald-500';
-    }
-  };
-
-  const getLevelTitle = (level: string) => {
-    switch (level) {
-      case 'novizio': return 'Primo Respiro';
-      case 'praticante': return 'Costanza Quotidiana';
-      case 'equilibrato': return 'Equilibrio Trovato';
-      case 'maestro': return 'Saggezza Finanziaria';
-      default: return 'Primo Respiro';
-    }
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('it-IT', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
   };
 
   if (!user) return null;
@@ -59,16 +54,16 @@ export const WealthGarden: React.FC = () => {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
-              <div className="text-3xl font-bold">€{totalSimulated.toLocaleString()}</div>
-              <div className="text-emerald-200">Crescita Simulata</div>
+              <div className="text-3xl font-bold">{formatCurrency(investmentStats.total)}</div>
+              <div className="text-emerald-200">Investito Realmente</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">{userSimulations.length}</div>
-              <div className="text-emerald-200">Semi Piantati</div>
+              <div className="text-emerald-200">Simulazioni Create</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold">{user.daysActive}</div>
-              <div className="text-emerald-200">Giorni di Pratica</div>
+              <div className="text-3xl font-bold">{userStats.totalZenPoints}</div>
+              <div className="text-emerald-200">Punti Zen</div>
             </div>
           </div>
         </div>
@@ -84,25 +79,28 @@ export const WealthGarden: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-semibold text-slate-800">Livello di Consapevolezza</h2>
-            <p className="text-slate-600">{getLevelTitle(user.level)}</p>
+            <p className="text-slate-600">{currentLevel.name}</p>
           </div>
-          <div className={`w-16 h-16 bg-gradient-to-r ${getLevelColor(user.level)} rounded-full flex items-center justify-center`}>
-            <Seedling className="w-8 h-8 text-white" />
+          <div className={`w-16 h-16 bg-gradient-to-r ${currentLevel.color} rounded-full flex items-center justify-center text-2xl`}>
+            {currentLevel.icon}
           </div>
         </div>
         
         <div className="space-y-2">
           <div className="flex justify-between text-sm text-slate-600">
             <span>Progresso verso il prossimo livello</span>
-            <span>75%</span>
+            <span>{nextLevelProgress.percentage}%</span>
           </div>
           <div className="w-full bg-slate-200 rounded-full h-2">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: '75%' }}
+              animate={{ width: `${nextLevelProgress.percentage}%` }}
               transition={{ delay: 0.5, duration: 1 }}
-              className={`h-2 bg-gradient-to-r ${getLevelColor(user.level)} rounded-full`}
+              className={`h-2 bg-gradient-to-r ${currentLevel.color} rounded-full`}
             ></motion.div>
+          </div>
+          <div className="text-xs text-slate-500">
+            {nextLevelProgress.current}/{nextLevelProgress.target} punti
           </div>
         </div>
       </motion.div>
@@ -133,7 +131,7 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Patrimonio Virtuale</p>
-              <p className="text-2xl font-bold text-slate-800">€{totalSimulated.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-slate-800">{formatCurrency(investmentStats.total)}</p>
             </div>
             <Target className="w-8 h-8 text-teal-500" />
           </div>
@@ -149,7 +147,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Tempo Investimento</p>
               <p className="text-2xl font-bold text-slate-800">
-                {Math.max(...userSimulations.map(s => s.duration), 0)} anni
+                {userSimulations.length > 0 ? Math.max(...userSimulations.map(s => s.duration), 0) : 0} anni
               </p>
             </div>
             <Calendar className="w-8 h-8 text-cyan-500" />
@@ -165,7 +163,9 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Strategia Preferita</p>
-              <p className="text-lg font-semibold text-slate-800 capitalize">Moderata</p>
+              <p className="text-lg font-semibold text-slate-800 capitalize">
+                {userSimulations.length > 0 ? userSimulations[0].strategy : 'Nessuna'}
+              </p>
             </div>
             <Seedling className="w-8 h-8 text-blue-500" />
           </div>
