@@ -4,6 +4,7 @@ import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { supabase } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
@@ -57,7 +58,13 @@ export const InvestmentForm: React.FC = () => {
       return;
     }
     
+    console.log('🔍 INSIDE addRealInvestment function - START');
+    console.log('🔍 Supabase client:', supabase);
+    console.log('🔍 Investment data received:', investmentData);
+    
     try {
+      console.log('🔍 Starting Supabase insertion...');
+      
       console.log('🔍 STARTING SUPABASE INSERTION...');
       
       // Test Supabase connection first
@@ -90,11 +97,16 @@ export const InvestmentForm: React.FC = () => {
         .select()
         .single();
       
+      console.log('🔍 Supabase response received');
+      console.log('🔍 Data:', data);
+      console.log('🔍 Error:', error);
+      
       console.log('🔍 SUPABASE RESPONSE:');
       console.log('🔍 Data:', data);
       console.log('🔍 Error:', error);
       
       if (error) {
+        console.error('❌ Supabase error:', error);
         console.error('❌ SUPABASE ERROR DETAILS:', {
           message: error.message,
           details: error.details,
@@ -105,13 +117,16 @@ export const InvestmentForm: React.FC = () => {
       }
       
       if (!data) {
+        console.error('❌ No data returned from Supabase');
         console.error('❌ NESSUN DATO RESTITUITO DA SUPABASE');
         throw new Error('Nessun dato restituito dal database');
       }
       
+      console.log('✅ Investment saved successfully:', data);
       console.log('✅ INVESTIMENTO SALVATO CON SUCCESSO nella tabella real_investments:');
       console.log('✅ ID investimento:', data.id);
       console.log('✅ Dati completi:', data);
+      console.log('✅ addRealInvestment completed successfully:', result);
       
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       resetForm();
@@ -122,7 +137,7 @@ export const InvestmentForm: React.FC = () => {
       }, 1500);
       
     } catch (error) {
-      console.error('❌ ERRORE DURANTE IL SALVATAGGIO:', error);
+      console.error('❌ Error in addRealInvestment:', error);
       const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
       setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
