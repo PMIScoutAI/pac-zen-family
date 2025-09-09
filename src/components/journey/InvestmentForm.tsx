@@ -63,6 +63,11 @@ export const InvestmentForm: React.FC = () => {
       console.log('- VITE_SUPABASE_URL:', import.meta.env.VITE_SUPABASE_URL ? 'Present' : 'Missing');
       console.log('- VITE_SUPABASE_ANON_KEY:', import.meta.env.VITE_SUPABASE_ANON_KEY ? 'Present' : 'Missing');
       
+      // Check current user session
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+      console.log('🔍 Auth user:', authUser?.id);
+      console.log('🔍 Auth error:', authError);
+      
       // Prepare data for insertion
       const insertData = {
         id: crypto.randomUUID(),
