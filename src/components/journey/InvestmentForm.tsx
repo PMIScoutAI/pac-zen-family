@@ -80,8 +80,7 @@ export const InvestmentForm: React.FC = () => {
       
       // Prepare data for insertion
       const insertData = {
-        id: crypto.randomUUID(), // Add this line
-        id: crypto.randomUUID(), // Add this line
+        id: crypto.randomUUID(),
         user_id: user.id,
         amount: amountNumber,
         investment_date: investmentDate,
