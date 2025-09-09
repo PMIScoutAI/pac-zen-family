@@ -28,22 +28,22 @@ export const InvestmentForm: React.FC = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    console.log('🔍 FORM SUBMISSION STARTED');
-    console.log('🔍 User object:', user);
-    console.log('🔍 User ID:', user?.id);
+    console.log('🚀 Form submission started');
+    console.log('👤 User:', user?.id ? `${user.id} (${user.email || 'no email'})` : 'Not logged in');
     
     setSubmitMessage(null);
     setIsSubmitting(true);
     
     // Validation
-    if (!user) {
-      console.error('❌ No user found');
+    if (!user?.id) {
+      console.error('❌ No user found or user missing ID');
       setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
       setIsSubmitting(false);
       return;
     }
 
-    if (!amount || parseFloat(amount) <= 0) {
+    const amountNumber = parseFloat(amount);
+    if (!amount || isNaN(amountNumber) || amountNumber <= 0) {
       console.error('❌ Invalid amount:', amount);
       setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
       setIsSubmitting(false);
@@ -57,56 +57,46 @@ export const InvestmentForm: React.FC = () => {
       return;
     }
     
-    console.log('🔍 INSIDE addRealInvestment function - START');
-    console.log('🔍 Supabase client:', supabase);
-    console.log('🔍 Investment data received:', investmentData);
-    
     try {
-      console.log('🔍 Starting Supabase insertion...');
-      
-      console.log('🔍 STARTING SUPABASE INSERTION...');
+      console.log('📡 Testing Supabase connection...');
       
       // Test Supabase connection first
-      const { data: testData, error: testError } = await supabase
+      const { error: testError } = await supabase
         .from('real_investments')
         .select('count')
         .limit(1);
       
       if (testError) {
-        console.error('❌ SUPABASE CONNECTION ERROR:', testError);
+        console.error('❌ Supabase connection error:', testError);
         throw new Error(`Errore di connessione al database: ${testError.message}`);
       }
       
-      console.log('✅ SUPABASE CONNECTION OK');
+      console.log('✅ Supabase connection OK');
       
+      // Prepare data for insertion
       const insertData = {
         user_id: user.id,
-        amount: parseFloat(amount),
+        amount: amountNumber,
         investment_date: investmentDate,
         investment_tool: investmentTool,
         notes: notes.trim() || null,
         receipt_photo: receiptPhoto.trim() || null,
       };
       
-      console.log('🔍 INSERT DATA FOR real_investments TABLE:', insertData);
+      console.log('📝 Inserting data:', {
+        ...insertData,
+        user_id: '***' // Hide sensitive data in logs
+      });
       
+      // Insert data
       const { data, error } = await supabase
         .from('real_investments')
         .insert(insertData)
         .select()
         .single();
       
-      console.log('🔍 Supabase response received');
-      console.log('🔍 Data:', data);
-      console.log('🔍 Error:', error);
-      
-      console.log('🔍 SUPABASE RESPONSE:');
-      console.log('🔍 Data:', data);
-      console.log('🔍 Error:', error);
-      
       if (error) {
-        console.error('❌ Supabase error:', error);
-        console.error('❌ SUPABASE ERROR DETAILS:', {
+        console.error('❌ Supabase insertion error:', {
           message: error.message,
           details: error.details,
           hint: error.hint,
@@ -117,30 +107,22 @@ export const InvestmentForm: React.FC = () => {
       
       if (!data) {
         console.error('❌ No data returned from Supabase');
-        console.error('❌ NESSUN DATO RESTITUITO DA SUPABASE');
         throw new Error('Nessun dato restituito dal database');
       }
       
-      console.log('✅ Investment saved successfully:', data);
-      console.log('✅ INVESTIMENTO SALVATO CON SUCCESSO nella tabella real_investments:');
-      console.log('✅ ID investimento:', data.id);
-      console.log('✅ Dati completi:', data);
-      console.log('✅ addRealInvestment completed successfully:', result);
+      console.log('✅ Investment saved successfully with ID:', data.id);
       
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       resetForm();
       
-      // Refresh della pagina per vedere i nuovi dati dopo un breve delay
-      setTimeout(() => {
-        window.location.reload();
-      }, 1500);
+      // Optional: Trigger a custom event for other components to refresh
+      window.dispatchEvent(new CustomEvent('investmentAdded', { detail: data }));
       
     } catch (error) {
-      console.error('❌ Error in addRealInvestment:', error);
+      console.error('❌ Error saving investment:', error);
       const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
       setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
-      console.log('🔍 SETTING isSubmitting to false');
       setIsSubmitting(false);
     }
   };
@@ -152,6 +134,9 @@ export const InvestmentForm: React.FC = () => {
       return () => clearTimeout(timer);
     }
   }, [submitMessage]);
+
+  // Check if form is valid
+  const isFormValid = amount && parseFloat(amount) > 0 && investmentDate && user?.id;
 
   return (
     <motion.div
@@ -168,6 +153,16 @@ export const InvestmentForm: React.FC = () => {
           <p className="text-sm text-slate-600">Registra il tuo ultimo investimento</p>
         </div>
       </div>
+
+      {/* Debug info in development */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs">
+          <p><strong>Debug Info:</strong></p>
+          <p>User: {user?.id ? `✅ ${user.id}` : '❌ Not logged in'}</p>
+          <p>Form valid: {isFormValid ? '✅ Valid' : '❌ Invalid'}</p>
+          <p>Amount: {amount || 'Empty'} (Valid: {amount && parseFloat(amount) > 0 ? '✅' : '❌'})</p>
+        </div>
+      )}
 
       {/* Success/Error Message */}
       {submitMessage && (
@@ -194,7 +189,7 @@ export const InvestmentForm: React.FC = () => {
           <input
             type="number"
             step="0.01"
-            min="0"
+            min="0.01"
             value={amount}
             onChange={(e) => {
               setAmount(e.target.value);
@@ -215,6 +210,7 @@ export const InvestmentForm: React.FC = () => {
           <input
             type="date"
             value={investmentDate}
+            max={new Date().toISOString().split('T')[0]} // Prevent future dates
             onChange={(e) => {
               setInvestmentDate(e.target.value);
               if (submitMessage?.type === 'error') setSubmitMessage(null);
@@ -238,12 +234,12 @@ export const InvestmentForm: React.FC = () => {
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             required
           >
-            <option value="ETF">ETF</option>
-            <option value="Fondo">Fondo</option>
-            <option value="Azioni">Azioni</option>
-            <option value="Obbligazioni">Obbligazioni</option>
-            <option value="Crypto">Crypto</option>
-            <option value="Altro">Altro</option>
+            <option value="ETF">📊 ETF</option>
+            <option value="Fondo">🏦 Fondo</option>
+            <option value="Azioni">📈 Azioni</option>
+            <option value="Obbligazioni">📋 Obbligazioni</option>
+            <option value="Crypto">₿ Crypto</option>
+            <option value="Altro">🔧 Altro</option>
           </select>
         </div>
 
@@ -259,7 +255,13 @@ export const InvestmentForm: React.FC = () => {
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             rows={3}
             placeholder="Aggiungi dettagli sul tuo investimento..."
+            maxLength={500}
           />
+          {notes.length > 400 && (
+            <p className="text-xs text-slate-500 mt-1">
+              {500 - notes.length} caratteri rimanenti
+            </p>
+          )}
         </div>
 
         {/* Receipt Photo */}
@@ -273,19 +275,28 @@ export const InvestmentForm: React.FC = () => {
             value={receiptPhoto}
             onChange={(e) => setReceiptPhoto(e.target.value)}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            placeholder="URL dell'immagine della ricevuta"
+            placeholder="https://esempio.com/ricevuta.jpg"
           />
+          <p className="text-xs text-slate-500 mt-1">
+            Inserisci l'URL di un'immagine della ricevuta
+          </p>
         </div>
 
         {/* Submit Button */}
         <div className="pt-4">
           <ZenButton
             type="submit"
-            disabled={isSubmitting || !amount || !user}
+            disabled={isSubmitting || !isFormValid}
             className="w-full"
           >
             {isSubmitting ? 'Salvando...' : 'Registra Investimento'}
           </ZenButton>
+          
+          {!user && (
+            <p className="text-sm text-red-600 text-center mt-2">
+              Effettua il login per salvare i tuoi investimenti
+            </p>
+          )}
         </div>
       </form>
     </motion.div>
