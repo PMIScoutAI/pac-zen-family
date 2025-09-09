@@ -31,41 +31,47 @@ export const InvestmentForm: React.FC = () => {
     console.log('🔍 FORM SUBMISSION STARTED');
     console.log('🔍 User object:', user);
     console.log('🔍 User ID:', user?.id);
-    console.log('🔍 Form data:', { 
-      amount: parseFloat(amount), 
-      investmentDate, 
-      investmentTool, 
-      notes: notes.trim() || null, 
-      receiptPhoto: receiptPhoto.trim() || null 
-    });
     
     setSubmitMessage(null);
+    setIsSubmitting(true);
     
     // Validation
     if (!user) {
       console.error('❌ No user found');
       setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
+      setIsSubmitting(false);
       return;
     }
 
     if (!amount || parseFloat(amount) <= 0) {
       console.error('❌ Invalid amount:', amount);
       setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
+      setIsSubmitting(false);
       return;
     }
 
     if (!investmentDate) {
       console.error('❌ Invalid date:', investmentDate);
       setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
+      setIsSubmitting(false);
       return;
     }
-
-    setIsSubmitting(true);
     
     try {
       console.log('🔍 STARTING SUPABASE INSERTION...');
-      console.log('🔍 Supabase URL:', import.meta.env.VITE_SUPABASE_URL);
-      console.log('🔍 Supabase Key exists:', !!import.meta.env.VITE_SUPABASE_ANON_KEY);
+      
+      // Test Supabase connection first
+      const { data: testData, error: testError } = await supabase
+        .from('real_investments')
+        .select('count')
+        .limit(1);
+      
+      if (testError) {
+        console.error('❌ SUPABASE CONNECTION ERROR:', testError);
+        throw new Error(`Errore di connessione al database: ${testError.message}`);
+      }
+      
+      console.log('✅ SUPABASE CONNECTION OK');
       
       const insertData = {
         user_id: user.id,
@@ -110,16 +116,17 @@ export const InvestmentForm: React.FC = () => {
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       resetForm();
       
-      // Refresh della pagina per vedere i nuovi dati
+      // Refresh della pagina per vedere i nuovi dati dopo un breve delay
       setTimeout(() => {
         window.location.reload();
-      }, 2000);
+      }, 1500);
       
     } catch (error) {
       console.error('❌ ERRORE DURANTE IL SALVATAGGIO:', error);
       const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
       setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
+      console.log('🔍 SETTING isSubmitting to false');
       setIsSubmitting(false);
     }
   };
