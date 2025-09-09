@@ -7,7 +7,8 @@ import { useUserStore } from '../../stores/userStore';
 
 export const InvestmentChart: React.FC = () => {
   const { user } = useUserStore();
-  const { realInvestments, syncInvestments } = useInvestmentStore();
+  const realInvestments = useInvestmentStore((state) => state.realInvestments);
+  const syncInvestments = useInvestmentStore((state) => state.syncInvestments);
   const [chartType, setChartType] = useState<'cumulative' | 'monthly'>('cumulative');
   
   const [investments, setInvestments] = React.useState<any[]>([]);

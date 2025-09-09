@@ -6,7 +6,8 @@ import { useUserStore } from '../../stores/userStore';
 
 export const InvestmentStats: React.FC = () => {
   const { user } = useUserStore();
-  const { realInvestments, syncInvestments } = useInvestmentStore();
+  const realInvestments = useInvestmentStore((state) => state.realInvestments);
+  const syncInvestments = useInvestmentStore((state) => state.syncInvestments);
   const [stats, setStats] = React.useState<any>(null);
   const [insights, setInsights] = React.useState<any[]>([]);
   

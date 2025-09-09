@@ -15,7 +15,7 @@ interface InvestmentFormData {
 }
 
 export const InvestmentForm: React.FC = () => {
-  const { addRealInvestment } = useInvestmentStore();
+  const addRealInvestment = useInvestmentStore((state) => state.addRealInvestment);
   const { user } = useUserStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -30,10 +30,10 @@ export const InvestmentForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    setSubmitMessage(null);
+    
     console.log('🔍 Form submitted with data:', formData);
     console.log('🔍 User object:', user);
-    
-    setSubmitMessage(null);
     
     if (!user) {
       console.error('❌ No user found');
@@ -46,6 +46,11 @@ export const InvestmentForm: React.FC = () => {
       return;
     }
 
+    if (!formData.investmentDate) {
+      setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       console.log('🔍 Creating investment object...');
@@ -54,16 +59,16 @@ export const InvestmentForm: React.FC = () => {
         amount: parseFloat(formData.amount),
         investmentDate: new Date(formData.investmentDate),
         investmentTool: formData.investmentTool,
-        notes: formData.notes || undefined,
-        receiptPhoto: formData.receiptPhoto || undefined
+        notes: formData.notes.trim() || undefined,
+        receiptPhoto: formData.receiptPhoto.trim() || undefined
       };
 
       console.log('🔍 Investment object created:', investment);
       console.log('🔍 Calling addRealInvestment...');
       
-      await addRealInvestment(investment);
+      const savedInvestment = await addRealInvestment(investment);
       
-      console.log('✅ Investment saved successfully');
+      console.log('✅ Investment saved successfully:', savedInvestment);
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       
       // Reset form
@@ -78,7 +83,7 @@ export const InvestmentForm: React.FC = () => {
       console.error('❌ Error adding investment:', error);
       setSubmitMessage({ 
         type: 'error', 
-        text: error instanceof Error ? error.message : 'Errore durante il salvataggio dell\'investimento' 
+        text: error instanceof Error ? error.message : 'Errore sconosciuto durante il salvataggio' 
       });
     } finally {
       setIsSubmitting(false);
@@ -87,6 +92,10 @@ export const InvestmentForm: React.FC = () => {
 
   const handleInputChange = (field: keyof InvestmentFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    // Clear any existing error messages when user starts typing
+    if (submitMessage?.type === 'error') {
+      setSubmitMessage(null);
+    }
   };
 
   // Clear message after 5 seconds

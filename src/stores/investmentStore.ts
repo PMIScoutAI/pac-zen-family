@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { RealInvestment, InvestmentGoal, InvestmentStats, InvestmentInsight } from '../types/investment.types';
+import { RealInvestment, InvestmentGoal, InvestmentStats, InvestmentInsight, InvestmentFormData } from '../types/investment.types';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/supabase';
 
@@ -9,7 +9,7 @@ interface InvestmentState {
   investmentGoals: InvestmentGoal[];
   
   // Actions
-  addRealInvestment: (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  addRealInvestment: (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => Promise<RealInvestment>;
   updateRealInvestment: (id: string, updates: Partial<RealInvestment>) => Promise<void>;
   deleteRealInvestment: (id: string) => Promise<void>;
   
@@ -34,23 +34,35 @@ export const useInvestmentStore = create<InvestmentState>()(
         try {
           console.log('🔍 Store: Adding investment to Supabase...', investment);
           
+          // Validate input
+          if (!investment.userId) {
+            throw new Error('User ID is required');
+          }
+          if (!investment.amount || investment.amount <= 0) {
+            throw new Error('Valid amount is required');
+          }
+          
           const { data, error } = await supabase
             .from('real_investments')
             .insert({
               user_id: investment.userId,
-              simulation_id: investment.simulationId,
+              simulation_id: investment.simulationId || null,
               amount: investment.amount,
               investment_date: investment.investmentDate.toISOString().split('T')[0],
               investment_tool: investment.investmentTool,
-              notes: investment.notes,
-              receipt_photo: investment.receiptPhoto,
+              notes: investment.notes || null,
+              receipt_photo: investment.receiptPhoto || null,
             })
             .select()
             .single();
           
           if (error) {
             console.error('❌ Supabase error:', error);
-            throw error;
+            throw new Error(`Database error: ${error.message}`);
+          }
+          
+          if (!data) {
+            throw new Error('No data returned from database');
           }
           
           console.log('✅ Supabase response:', data);
@@ -58,26 +70,27 @@ export const useInvestmentStore = create<InvestmentState>()(
           const newInvestment: RealInvestment = {
             id: data.id,
             userId: data.user_id,
-            simulationId: data.simulation_id,
+            simulationId: data.simulation_id || undefined,
             amount: data.amount,
             investmentDate: new Date(data.investment_date),
             investmentTool: data.investment_tool as RealInvestment['investmentTool'],
-            notes: data.notes,
-            receiptPhoto: data.receipt_photo,
+            notes: data.notes || undefined,
+            receiptPhoto: data.receipt_photo || undefined,
             createdAt: new Date(data.created_at),
             updatedAt: new Date(data.updated_at),
           };
           
           console.log('✅ New investment object:', newInvestment);
           
-          set(state => ({
+          set((state) => ({
             realInvestments: [...state.realInvestments, newInvestment]
           }));
           
           console.log('✅ Investment added to store');
+          return newInvestment;
         } catch (error) {
           console.error('❌ Store: Add investment error:', error);
-          throw error;
+          throw new Error(error instanceof Error ? error.message : 'Failed to add investment');
         }
       },
       

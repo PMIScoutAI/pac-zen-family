@@ -7,7 +7,9 @@ import { RealInvestment } from '../../types/investment.types';
 
 export const InvestmentTimeline: React.FC = () => {
   const { user } = useUserStore();
-  const { realInvestments, deleteRealInvestment, syncInvestments } = useInvestmentStore();
+  const realInvestments = useInvestmentStore((state) => state.realInvestments);
+  const deleteRealInvestment = useInvestmentStore((state) => state.deleteRealInvestment);
+  const syncInvestments = useInvestmentStore((state) => state.syncInvestments);
   const [filter, setFilter] = useState<'all' | 'thisMonth' | 'thisYear'>('all');
   
   const [investments, setInvestments] = React.useState<any[]>([]);
