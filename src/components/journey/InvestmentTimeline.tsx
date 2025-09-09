@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Euro, Edit3, Trash2, FileText, Camera } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
 import { RealInvestment } from '../../types/investment.types';
