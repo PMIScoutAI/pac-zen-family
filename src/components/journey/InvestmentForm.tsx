@@ -4,7 +4,6 @@ import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { supabase } from '../../lib/supabase';
-import { supabase } from '../../lib/supabase';
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
