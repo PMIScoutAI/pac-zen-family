@@ -15,7 +15,7 @@ interface InvestmentFormData {
 }
 
 export const InvestmentForm: React.FC = () => {
-  const addRealInvestment = useInvestmentStore((state) => state.addRealInvestment);
+  const { addRealInvestment } = useInvestmentStore();
   const { user } = useUserStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -29,6 +29,11 @@ export const InvestmentForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Debug store
+    console.log('🔍 Store object:', useInvestmentStore.getState());
+    console.log('🔍 addRealInvestment function:', addRealInvestment);
+    console.log('🔍 typeof addRealInvestment:', typeof addRealInvestment);
     
     setSubmitMessage(null);
     
@@ -48,6 +53,12 @@ export const InvestmentForm: React.FC = () => {
 
     if (!formData.investmentDate) {
       setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
+      return;
+    }
+
+    if (typeof addRealInvestment !== 'function') {
+      console.error('❌ addRealInvestment is not a function:', addRealInvestment);
+      setSubmitMessage({ type: 'error', text: 'Store function not available. Please refresh the page.' });
       return;
     }
 

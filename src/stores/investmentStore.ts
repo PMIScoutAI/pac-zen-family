@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { RealInvestment, InvestmentGoal, InvestmentStats, InvestmentInsight, InvestmentFormData } from '../types/investment.types';
+import { RealInvestment, InvestmentGoal, InvestmentStats, InvestmentInsight } from '../types/investment.types';
 import { supabase } from '../lib/supabase';
-import type { Database } from '../lib/supabase';
 
 interface InvestmentState {
   realInvestments: RealInvestment[];
@@ -31,9 +30,9 @@ export const useInvestmentStore = create<InvestmentState>()(
       investmentGoals: [],
       
       addRealInvestment: async (investment) => {
+        console.log('🔍 Store: addRealInvestment called with:', investment);
+        
         try {
-          console.log('🔍 Store: Adding investment to Supabase...', investment);
-          
           // Validate input
           if (!investment.userId) {
             throw new Error('User ID is required');
@@ -41,6 +40,14 @@ export const useInvestmentStore = create<InvestmentState>()(
           if (!investment.amount || investment.amount <= 0) {
             throw new Error('Valid amount is required');
           }
+          if (!investment.investmentDate) {
+            throw new Error('Investment date is required');
+          }
+          if (!investment.investmentTool) {
+            throw new Error('Investment tool is required');
+          }
+
+          console.log('🔍 Store: Validation passed, inserting to Supabase...');
           
           const { data, error } = await supabase
             .from('real_investments')
@@ -71,7 +78,7 @@ export const useInvestmentStore = create<InvestmentState>()(
             id: data.id,
             userId: data.user_id,
             simulationId: data.simulation_id || undefined,
-            amount: data.amount,
+            amount: Number(data.amount),
             investmentDate: new Date(data.investment_date),
             investmentTool: data.investment_tool as RealInvestment['investmentTool'],
             notes: data.notes || undefined,
@@ -80,17 +87,18 @@ export const useInvestmentStore = create<InvestmentState>()(
             updatedAt: new Date(data.updated_at),
           };
           
-          console.log('✅ New investment object:', newInvestment);
+          console.log('✅ New investment object created:', newInvestment);
           
           set((state) => ({
             realInvestments: [...state.realInvestments, newInvestment]
           }));
           
-          console.log('✅ Investment added to store');
+          console.log('✅ Investment added to store successfully');
           return newInvestment;
+          
         } catch (error) {
-          console.error('❌ Store: Add investment error:', error);
-          throw new Error(error instanceof Error ? error.message : 'Failed to add investment');
+          console.error('❌ Store: addRealInvestment error:', error);
+          throw error;
         }
       },
       
@@ -169,18 +177,21 @@ export const useInvestmentStore = create<InvestmentState>()(
           
           if (error) throw error;
           
-          return (data || []).map(inv => ({
+          const investments = (data || []).map(inv => ({
             id: inv.id,
             userId: inv.user_id,
-            simulationId: inv.simulation_id,
-            amount: inv.amount,
+            simulationId: inv.simulation_id || undefined,
+            amount: Number(inv.amount),
             investmentDate: new Date(inv.investment_date),
             investmentTool: inv.investment_tool as RealInvestment['investmentTool'],
-            notes: inv.notes,
-            receiptPhoto: inv.receipt_photo,
+            notes: inv.notes || undefined,
+            receiptPhoto: inv.receipt_photo || undefined,
             createdAt: new Date(inv.created_at),
             updatedAt: new Date(inv.updated_at),
           }));
+          
+          set({ realInvestments: investments });
+          return investments;
         } catch (error) {
           console.error('Get user investments error:', error);
           return [];
@@ -208,7 +219,7 @@ export const useInvestmentStore = create<InvestmentState>()(
         const totalInvestedThisYear = thisYearInvestments.reduce((sum, inv) => sum + inv.amount, 0);
         const totalInvestedAllTime = investments.reduce((sum, inv) => sum + inv.amount, 0);
         
-        // Calcola streak (versamenti consecutivi mensili)
+        // Calculate streak (consecutive monthly investments)
         let currentStreak = 0;
         const monthlyTotals = new Map<string, number>();
         
@@ -218,7 +229,7 @@ export const useInvestmentStore = create<InvestmentState>()(
           monthlyTotals.set(monthKey, (monthlyTotals.get(monthKey) || 0) + inv.amount);
         });
         
-        // Calcola streak partendo dal mese corrente
+        // Calculate streak starting from current month
         let checkDate = new Date();
         while (true) {
           const monthKey = `${checkDate.getFullYear()}-${checkDate.getMonth()}`;
@@ -241,7 +252,7 @@ export const useInvestmentStore = create<InvestmentState>()(
           currentStreak,
           lastInvestmentDate: investments[0]?.investmentDate,
           investmentsThisMonth: thisMonthInvestments.length,
-          targetThisMonth: 1 // Questo dovrebbe venire dai goals
+          targetThisMonth: 1
         };
       },
       
@@ -284,17 +295,21 @@ export const useInvestmentStore = create<InvestmentState>()(
         
         return insights;
       },
+      
       syncInvestments: async (userId) => {
         try {
-          const investments = await get().getUserInvestments(userId);
-          set({ realInvestments: investments });
+          await get().getUserInvestments(userId);
         } catch (error) {
           console.error('Sync investments error:', error);
         }
       },
     }),
     {
-      name: 'pac-zen-investment-storage'
+      name: 'pac-zen-investment-storage',
+      partialize: (state) => ({ 
+        realInvestments: state.realInvestments,
+        investmentGoals: state.investmentGoals 
+      }),
     }
   )
 );
