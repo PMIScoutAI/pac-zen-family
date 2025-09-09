@@ -32,6 +32,8 @@ export const useInvestmentStore = create<InvestmentState>()(
       
       addRealInvestment: async (investment) => {
         try {
+          console.log('🔍 Store: Adding investment to Supabase...', investment);
+          
           const { data, error } = await supabase
             .from('real_investments')
             .insert({
@@ -46,7 +48,12 @@ export const useInvestmentStore = create<InvestmentState>()(
             .select()
             .single();
           
-          if (error) throw error;
+          if (error) {
+            console.error('❌ Supabase error:', error);
+            throw error;
+          }
+          
+          console.log('✅ Supabase response:', data);
           
           const newInvestment: RealInvestment = {
             id: data.id,
@@ -60,11 +67,16 @@ export const useInvestmentStore = create<InvestmentState>()(
             createdAt: new Date(data.created_at),
             updatedAt: new Date(data.updated_at),
           };
+          
+          console.log('✅ New investment object:', newInvestment);
+          
           set(state => ({
             realInvestments: [...state.realInvestments, newInvestment]
           }));
+          
+          console.log('✅ Investment added to store');
         } catch (error) {
-          console.error('Add investment error:', error);
+          console.error('❌ Store: Add investment error:', error);
           throw error;
         }
       },

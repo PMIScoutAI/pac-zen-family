@@ -4,12 +4,21 @@ import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react
 import { ZenButton } from '../shared/ZenButton';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
-import type { InvestmentFormData, RealInvestment } from '../../types/investment.types';
+import type { RealInvestment } from '../../types/investment.types';
+
+interface InvestmentFormData {
+  amount: string;
+  investmentDate: string;
+  investmentTool: RealInvestment['investmentTool'];
+  notes: string;
+  receiptPhoto: string;
+}
 
 export const InvestmentForm: React.FC = () => {
-  const { addInvestment } = useInvestmentStore();
+  const { addRealInvestment } = useInvestmentStore();
   const { user } = useUserStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [formData, setFormData] = useState<InvestmentFormData>({
     amount: '',
     investmentDate: new Date().toISOString().split('T')[0],
@@ -20,10 +29,26 @@ export const InvestmentForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    
+    console.log('🔍 Form submitted with data:', formData);
+    console.log('🔍 User object:', user);
+    
+    setSubmitMessage(null);
+    
+    if (!user) {
+      console.error('❌ No user found');
+      setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
+      return;
+    }
+
+    if (!formData.amount || parseFloat(formData.amount) <= 0) {
+      setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
+      console.log('🔍 Creating investment object...');
       const investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'> = {
         userId: user.id,
         amount: parseFloat(formData.amount),
@@ -33,7 +58,13 @@ export const InvestmentForm: React.FC = () => {
         receiptPhoto: formData.receiptPhoto || undefined
       };
 
-      await addInvestment(investment);
+      console.log('🔍 Investment object created:', investment);
+      console.log('🔍 Calling addRealInvestment...');
+      
+      await addRealInvestment(investment);
+      
+      console.log('✅ Investment saved successfully');
+      setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       
       // Reset form
       setFormData({
@@ -44,7 +75,11 @@ export const InvestmentForm: React.FC = () => {
         receiptPhoto: ''
       });
     } catch (error) {
-      console.error('Error adding investment:', error);
+      console.error('❌ Error adding investment:', error);
+      setSubmitMessage({ 
+        type: 'error', 
+        text: error instanceof Error ? error.message : 'Errore durante il salvataggio dell\'investimento' 
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -53,6 +88,14 @@ export const InvestmentForm: React.FC = () => {
   const handleInputChange = (field: keyof InvestmentFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  // Clear message after 5 seconds
+  React.useEffect(() => {
+    if (submitMessage) {
+      const timer = setTimeout(() => setSubmitMessage(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [submitMessage]);
 
   return (
     <motion.div
@@ -69,6 +112,21 @@ export const InvestmentForm: React.FC = () => {
           <p className="text-sm text-slate-600">Registra il tuo ultimo investimento</p>
         </div>
       </div>
+
+      {/* Success/Error Message */}
+      {submitMessage && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`p-3 rounded-lg mb-4 ${
+            submitMessage.type === 'success' 
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+              : 'bg-red-50 text-red-700 border border-red-200'
+          }`}
+        >
+          {submitMessage.text}
+        </motion.div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Amount */}
@@ -158,7 +216,7 @@ export const InvestmentForm: React.FC = () => {
         <div className="pt-4">
           <ZenButton
             type="submit"
-            disabled={isSubmitting || !formData.amount}
+            disabled={isSubmitting || !formData.amount || !user}
             className="w-full"
           >
             {isSubmitting ? 'Salvando...' : 'Registra Investimento'}

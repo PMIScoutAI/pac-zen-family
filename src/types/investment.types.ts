@@ -39,3 +39,11 @@ export interface InvestmentInsight {
   description: string;
   value?: string;
 }
+
+export interface InvestmentFormData {
+  amount: string;
+  investmentDate: string;
+  investmentTool: RealInvestment['investmentTool'];
+  notes: string;
+  receiptPhoto: string;
+}
