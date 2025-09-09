@@ -78,6 +78,7 @@ export const InvestmentForm: React.FC = () => {
         user_id: '***' // Hide sensitive data in logs
       });
       
+      console.log('🔍 INSERT ATTEMPT STARTED');
       // Insert data
       const { data, error } = await supabase
         .from('real_investments')
@@ -85,18 +86,12 @@ export const InvestmentForm: React.FC = () => {
         .select()
         .single();
       
-      // ADD COMPREHENSIVE LOGGING
-      console.log('🔍 Insert completed');
-      console.log('🔍 Data returned:', data);
-      console.log('🔍 Error returned:', error);
+      console.log('🔍 INSERT COMPLETED');
+      console.log('🔍 Supabase response data:', data);
+      console.log('🔍 Supabase response error:', error);
       
       if (error) {
-        console.error('❌ Detailed error:', {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code
-        });
+        console.error('❌ FULL ERROR DETAILS:', JSON.stringify(error, null, 2));
         throw new Error(`Errore database: ${error.message}`);
       }
       
