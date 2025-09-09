@@ -4,44 +4,74 @@ import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { supabase } from '../../lib/supabase';
-import type { RealInvestment } from '../../types/investment.types';
-
-interface InvestmentFormData {
-  amount: string;
-  investmentDate: string;
-  investmentTool: RealInvestment['investmentTool'];
-  notes: string;
-  receiptPhoto: string;
-}
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [formData, setFormData] = useState<InvestmentFormData>({
-    amount: '',
-    investmentDate: new Date().toISOString().split('T')[0],
-    investmentTool: 'ETF',
-    notes: '',
-    receiptPhoto: ''
-  });
+  
+  // Simple form state
+  const [amount, setAmount] = useState('');
+  const [investmentDate, setInvestmentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [investmentTool, setInvestmentTool] = useState<'ETF' | 'Fondo' | 'Azioni' | 'Obbligazioni' | 'Crypto' | 'Altro'>('ETF');
+  const [notes, setNotes] = useState('');
+  const [receiptPhoto, setReceiptPhoto] = useState('');
 
-  // Direct database insertion to avoid Zustand issues
-  const addRealInvestment = async (investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    console.log('🔍 Direct addRealInvestment called with:', investment);
+  const resetForm = () => {
+    setAmount('');
+    setInvestmentDate(new Date().toISOString().split('T')[0]);
+    setInvestmentTool('ETF');
+    setNotes('');
+    setReceiptPhoto('');
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    
+    console.log('🔍 Form submission started');
+    console.log('🔍 User:', user);
+    console.log('🔍 Form data:', { amount, investmentDate, investmentTool, notes, receiptPhoto });
+    
+    setSubmitMessage(null);
+    
+    // Validation
+    if (!user) {
+      console.error('❌ No user found');
+      setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
+      return;
+    }
+
+    if (!amount || parseFloat(amount) <= 0) {
+      console.error('❌ Invalid amount:', amount);
+      setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
+      return;
+    }
+
+    if (!investmentDate) {
+      console.error('❌ Invalid date:', investmentDate);
+      setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
+      return;
+    }
+
+    setIsSubmitting(true);
     
     try {
+      console.log('🔍 Starting database insertion...');
+      
+      const insertData = {
+        user_id: user.id,
+        amount: parseFloat(amount),
+        investment_date: investmentDate,
+        investment_tool: investmentTool,
+        notes: notes.trim() || null,
+        receipt_photo: receiptPhoto.trim() || null,
+      };
+      
+      console.log('🔍 Insert data:', insertData);
+      
       const { data, error } = await supabase
         .from('real_investments')
-        .insert({
-          user_id: investment.userId,
-          simulation_id: investment.simulationId || null,
-          amount: investment.amount,
-          investment_date: investment.investmentDate.toISOString().split('T')[0],
-          investment_tool: investment.investmentTool,
-          notes: investment.notes || null,
-          receipt_photo: investment.receiptPhoto || null,
-        })
+        .insert(insertData)
         .select()
         .single();
       
@@ -51,101 +81,20 @@ export const InvestmentForm: React.FC = () => {
       }
       
       if (!data) {
+        console.error('❌ No data returned');
         throw new Error('No data returned from database');
       }
       
-      console.log('✅ Supabase response:', data);
-      
-      const newInvestment: RealInvestment = {
-        id: data.id,
-        userId: data.user_id,
-        simulationId: data.simulation_id || undefined,
-        amount: Number(data.amount),
-        investmentDate: new Date(data.investment_date),
-        investmentTool: data.investment_tool as RealInvestment['investmentTool'],
-        notes: data.notes || undefined,
-        receiptPhoto: data.receipt_photo || undefined,
-        createdAt: new Date(data.created_at),
-        updatedAt: new Date(data.updated_at),
-      };
-      
-      console.log('✅ New investment object created:', newInvestment);
-      return newInvestment;
-      
-    } catch (error) {
-      console.error('❌ Direct addRealInvestment error:', error);
-      throw error;
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    setSubmitMessage(null);
-    
-    console.log('🔍 Form submitted with data:', formData);
-    console.log('🔍 User object:', user);
-    
-    if (!user) {
-      console.error('❌ No user found');
-      setSubmitMessage({ type: 'error', text: 'Devi essere autenticato per salvare un investimento' });
-      return;
-    }
-
-    if (!formData.amount || parseFloat(formData.amount) <= 0) {
-      setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
-      return;
-    }
-
-    if (!formData.investmentDate) {
-      setSubmitMessage({ type: 'error', text: 'Seleziona una data valida' });
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      console.log('🔍 Creating investment object...');
-      const investment: Omit<RealInvestment, 'id' | 'createdAt' | 'updatedAt'> = {
-        userId: user.id,
-        amount: parseFloat(formData.amount),
-        investmentDate: new Date(formData.investmentDate),
-        investmentTool: formData.investmentTool,
-        notes: formData.notes.trim() || undefined,
-        receiptPhoto: formData.receiptPhoto.trim() || undefined
-      };
-
-      console.log('🔍 Investment object created:', investment);
-      console.log('🔍 Calling direct addRealInvestment...');
-      
-      const savedInvestment = await addRealInvestment(investment);
-      
-      console.log('✅ Investment saved successfully:', savedInvestment);
+      console.log('✅ Investment saved successfully:', data);
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
+      resetForm();
       
-      // Reset form
-      setFormData({
-        amount: '',
-        investmentDate: new Date().toISOString().split('T')[0],
-        investmentTool: 'ETF',
-        notes: '',
-        receiptPhoto: ''
-      });
     } catch (error) {
-      console.error('❌ Error adding investment:', error);
-      setSubmitMessage({ 
-        type: 'error', 
-        text: error instanceof Error ? error.message : 'Errore durante il salvataggio' 
-      });
+      console.error('❌ Error saving investment:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
+      setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleInputChange = (field: keyof InvestmentFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear any existing error messages when user starts typing
-    if (submitMessage?.type === 'error') {
-      setSubmitMessage(null);
     }
   };
 
@@ -199,8 +148,11 @@ export const InvestmentForm: React.FC = () => {
             type="number"
             step="0.01"
             min="0"
-            value={formData.amount}
-            onChange={(e) => handleInputChange('amount', e.target.value)}
+            value={amount}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              if (submitMessage?.type === 'error') setSubmitMessage(null);
+            }}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             placeholder="100.00"
             required
@@ -215,8 +167,11 @@ export const InvestmentForm: React.FC = () => {
           </label>
           <input
             type="date"
-            value={formData.investmentDate}
-            onChange={(e) => handleInputChange('investmentDate', e.target.value)}
+            value={investmentDate}
+            onChange={(e) => {
+              setInvestmentDate(e.target.value);
+              if (submitMessage?.type === 'error') setSubmitMessage(null);
+            }}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             required
           />
@@ -228,8 +183,11 @@ export const InvestmentForm: React.FC = () => {
             Strumento di Investimento
           </label>
           <select
-            value={formData.investmentTool}
-            onChange={(e) => handleInputChange('investmentTool', e.target.value)}
+            value={investmentTool}
+            onChange={(e) => {
+              setInvestmentTool(e.target.value as typeof investmentTool);
+              if (submitMessage?.type === 'error') setSubmitMessage(null);
+            }}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             required
           >
@@ -249,8 +207,8 @@ export const InvestmentForm: React.FC = () => {
             Note (opzionale)
           </label>
           <textarea
-            value={formData.notes}
-            onChange={(e) => handleInputChange('notes', e.target.value)}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             rows={3}
             placeholder="Aggiungi dettagli sul tuo investimento..."
@@ -265,8 +223,8 @@ export const InvestmentForm: React.FC = () => {
           </label>
           <input
             type="url"
-            value={formData.receiptPhoto}
-            onChange={(e) => handleInputChange('receiptPhoto', e.target.value)}
+            value={receiptPhoto}
+            onChange={(e) => setReceiptPhoto(e.target.value)}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             placeholder="URL dell'immagine della ricevuta"
           />
@@ -276,7 +234,7 @@ export const InvestmentForm: React.FC = () => {
         <div className="pt-4">
           <ZenButton
             type="submit"
-            disabled={isSubmitting || !formData.amount || !user}
+            disabled={isSubmitting || !amount || !user}
             className="w-full"
           >
             {isSubmitting ? 'Salvando...' : 'Registra Investimento'}
