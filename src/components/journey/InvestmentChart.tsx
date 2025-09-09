@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { BarChart3, TrendingUp } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
 
@@ -15,11 +16,45 @@ export const InvestmentChart: React.FC = () => {
 
   React.useEffect(() => {
     if (user) {
-      syncInvestments(user.id).then(() => {
-        setInvestments(realInvestments || []);
-      });
+      console.log('🔍 CHART: Loading investments for user:', user.id);
+      
+      // Carica direttamente da Supabase
+      const loadInvestments = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('real_investments')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('investment_date', { ascending: false });
+          
+          if (error) {
+            console.error('❌ CHART: Error loading investments:', error);
+            return;
+          }
+          
+          console.log('✅ CHART: Loaded investments from real_investments:', data);
+          
+          const formattedInvestments = (data || []).map(inv => ({
+            id: inv.id,
+            userId: inv.user_id,
+            amount: Number(inv.amount),
+            investmentDate: inv.investment_date,
+            investmentTool: inv.investment_tool,
+            notes: inv.notes || undefined,
+            receiptPhoto: inv.receipt_photo || undefined,
+            createdAt: new Date(inv.created_at),
+            updatedAt: new Date(inv.updated_at),
+          }));
+          
+          setInvestments(formattedInvestments);
+          
+        } catch (error) {
+          console.error('❌ CHART: Error in loadInvestments:', error);
+        }
+      };
+      
+      loadInvestments();
     }
-  }, [user, syncInvestments, realInvestments]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('it-IT', {

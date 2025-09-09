@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Euro, Edit3, Trash2, FileText, Camera } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
 import { RealInvestment } from '../../types/investment.types';
@@ -16,11 +17,46 @@ export const InvestmentTimeline: React.FC = () => {
 
   React.useEffect(() => {
     if (user) {
-      syncInvestments(user.id).then(() => {
-        setInvestments(realInvestments || []);
-      });
+      console.log('🔍 TIMELINE: Loading investments for user:', user.id);
+      
+      // Carica direttamente da Supabase per essere sicuri
+      const loadInvestments = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('real_investments')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('investment_date', { ascending: false });
+          
+          if (error) {
+            console.error('❌ TIMELINE: Error loading investments:', error);
+            return;
+          }
+          
+          console.log('✅ TIMELINE: Loaded investments from real_investments:', data);
+          
+          const formattedInvestments = (data || []).map(inv => ({
+            id: inv.id,
+            userId: inv.user_id,
+            simulationId: inv.simulation_id || undefined,
+            amount: Number(inv.amount),
+            investmentDate: inv.investment_date, // Keep as string for display
+            investmentTool: inv.investment_tool,
+            notes: inv.notes || undefined,
+            receiptPhoto: inv.receipt_photo || undefined,
+            createdAt: new Date(inv.created_at),
+            updatedAt: new Date(inv.updated_at),
+          }));
+          
+          setInvestments(formattedInvestments);
+          
+        } catch (error) {
+          console.error('❌ TIMELINE: Error in loadInvestments:', error);
+        }
+      };
+      
+      loadInvestments();
     }
-  }, [user, syncInvestments, realInvestments]);
   
   const getFilteredInvestments = () => {
     const now = new Date();

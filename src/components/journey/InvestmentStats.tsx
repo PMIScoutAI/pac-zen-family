@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, Target, Calendar, Zap, Award, Clock } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import { useInvestmentStore } from '../../stores/investmentStore';
 import { useUserStore } from '../../stores/userStore';
 
@@ -13,30 +14,51 @@ export const InvestmentStats: React.FC = () => {
   
   React.useEffect(() => {
     if (user) {
-      syncInvestments(user.id).then(() => {
-        // Calculate stats from realInvestments
-        const investments = realInvestments || [];
-        const totalInvestedAllTime = investments.reduce((sum: number, inv: any) => sum + inv.amount, 0);
-        const currentYear = new Date().getFullYear();
-        const thisYearInvestments = investments.filter((inv: any) => 
-          new Date(inv.investmentDate).getFullYear() === currentYear
-        );
-        const totalInvestedThisYear = thisYearInvestments.reduce((sum: number, inv: any) => sum + inv.amount, 0);
-        
-        setStats({
-          totalInvestedThisYear,
-          totalInvestedAllTime,
-          averageMonthlyAmount: investments.length > 0 ? totalInvestedAllTime / investments.length : 0,
-          currentStreak: 0, // Simplified for now
-          lastInvestmentDate: investments[0]?.investmentDate,
-          investmentsThisMonth: 0, // Simplified for now
-          targetThisMonth: 1
-        });
-        
-        setInsights([]);
-      });
+      console.log('🔍 STATS: Loading investments for user:', user.id);
+      
+      // Carica direttamente da Supabase e calcola le statistiche
+      const loadStats = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('real_investments')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('investment_date', { ascending: false });
+          
+          if (error) {
+            console.error('❌ STATS: Error loading investments:', error);
+            return;
+          }
+          
+          console.log('✅ STATS: Loaded investments from real_investments:', data);
+          
+          const investments = data || [];
+          const totalInvestedAllTime = investments.reduce((sum: number, inv: any) => sum + Number(inv.amount), 0);
+          const currentYear = new Date().getFullYear();
+          const thisYearInvestments = investments.filter((inv: any) => 
+            new Date(inv.investment_date).getFullYear() === currentYear
+          );
+          const totalInvestedThisYear = thisYearInvestments.reduce((sum: number, inv: any) => sum + Number(inv.amount), 0);
+          
+          setStats({
+            totalInvestedThisYear,
+            totalInvestedAllTime,
+            averageMonthlyAmount: investments.length > 0 ? totalInvestedAllTime / investments.length : 0,
+            currentStreak: 0, // Simplified for now
+            lastInvestmentDate: investments[0]?.investment_date,
+            investmentsThisMonth: 0, // Simplified for now
+            targetThisMonth: 1
+          });
+          
+          setInsights([]);
+          
+        } catch (error) {
+          console.error('❌ STATS: Error in loadStats:', error);
+        }
+      };
+      
+      loadStats();
     }
-  }, [user, syncInvestments, realInvestments]);
 
   if (!stats) return null;
 

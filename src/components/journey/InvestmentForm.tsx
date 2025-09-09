@@ -28,9 +28,16 @@ export const InvestmentForm: React.FC = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    console.log('🔍 Form submission started');
-    console.log('🔍 User:', user);
-    console.log('🔍 Form data:', { amount, investmentDate, investmentTool, notes, receiptPhoto });
+    console.log('🔍 FORM SUBMISSION STARTED');
+    console.log('🔍 User object:', user);
+    console.log('🔍 User ID:', user?.id);
+    console.log('🔍 Form data:', { 
+      amount: parseFloat(amount), 
+      investmentDate, 
+      investmentTool, 
+      notes: notes.trim() || null, 
+      receiptPhoto: receiptPhoto.trim() || null 
+    });
     
     setSubmitMessage(null);
     
@@ -56,7 +63,9 @@ export const InvestmentForm: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      console.log('🔍 Starting database insertion...');
+      console.log('🔍 STARTING SUPABASE INSERTION...');
+      console.log('🔍 Supabase URL:', import.meta.env.VITE_SUPABASE_URL);
+      console.log('🔍 Supabase Key exists:', !!import.meta.env.VITE_SUPABASE_ANON_KEY);
       
       const insertData = {
         user_id: user.id,
@@ -67,7 +76,7 @@ export const InvestmentForm: React.FC = () => {
         receipt_photo: receiptPhoto.trim() || null,
       };
       
-      console.log('🔍 Insert data:', insertData);
+      console.log('🔍 INSERT DATA FOR real_investments TABLE:', insertData);
       
       const { data, error } = await supabase
         .from('real_investments')
@@ -75,22 +84,39 @@ export const InvestmentForm: React.FC = () => {
         .select()
         .single();
       
+      console.log('🔍 SUPABASE RESPONSE:');
+      console.log('🔍 Data:', data);
+      console.log('🔍 Error:', error);
+      
       if (error) {
-        console.error('❌ Supabase error:', error);
-        throw new Error(`Database error: ${error.message}`);
+        console.error('❌ SUPABASE ERROR DETAILS:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        throw new Error(`Errore database: ${error.message}`);
       }
       
       if (!data) {
-        console.error('❌ No data returned');
-        throw new Error('No data returned from database');
+        console.error('❌ NESSUN DATO RESTITUITO DA SUPABASE');
+        throw new Error('Nessun dato restituito dal database');
       }
       
-      console.log('✅ Investment saved successfully:', data);
+      console.log('✅ INVESTIMENTO SALVATO CON SUCCESSO nella tabella real_investments:');
+      console.log('✅ ID investimento:', data.id);
+      console.log('✅ Dati completi:', data);
+      
       setSubmitMessage({ type: 'success', text: 'Investimento registrato con successo!' });
       resetForm();
       
+      // Refresh della pagina per vedere i nuovi dati
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+      
     } catch (error) {
-      console.error('❌ Error saving investment:', error);
+      console.error('❌ ERRORE DURANTE IL SALVATAGGIO:', error);
       const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
       setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
