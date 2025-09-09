@@ -6,7 +6,6 @@ import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { AchievementCard } from './AchievementCard';
 import { AchievementNotification } from './AchievementNotification';
-import { AchievementNotification } from './AchievementNotification';
 
 export const AchievementsPage: React.FC = () => {
   const { user } = useUserStore();
