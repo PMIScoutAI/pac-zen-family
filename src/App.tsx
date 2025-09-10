@@ -80,14 +80,16 @@ const LandingPage: React.FC = () => {
           <p className="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">
             Il Simulatore PAC che Porta Serenità ai Tuoi Investimenti
           </p>
-          <p className="text-lg text-slate-600 mb-12">
-            Investi con calma. Cresci con costanza.
-          </p>
-          
-          {/* Test Supabase Connection */}
-          <div className="mb-12 max-w-md mx-auto">
-            <TestSupabaseInline />
-          </div>
+         <p className="text-lg text-slate-600 mb-12">
+  Investi con calma. Cresci con costanza.
+</p>
+
+{/* Test visibilità */}
+<div className="mb-12">
+  <div style={{backgroundColor: 'red', color: 'white', padding: '20px'}}>
+    TEST VISIBILITÀ - SE VEDI QUESTO IL DEPLOY FUNZIONA
+  </div>
+</div>
           
           <div className="space-x-4">
             <a
