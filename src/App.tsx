@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { createClient } from '@supabase/supabase-js';
 import { ZenQuote } from './components/shared/ZenQuote';
 import { useUserStore } from './stores/userStore';
 import { supabase } from './lib/supabase';
@@ -13,9 +14,58 @@ import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
 import { PACJourney } from './components/journey/PACJourney';
 import { AchievementsPage } from './components/achievements/AchievementsPage';
-<div className="mb-12">
-  <SupabaseTest />
-</div>
+
+// Test Supabase Component Inline
+const TestSupabaseInline: React.FC = () => {
+  const [result, setResult] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+
+  const testConnection = async () => {
+    setLoading(true);
+    try {
+      const supabaseClient = createClient(
+        import.meta.env.VITE_SUPABASE_URL!,
+        import.meta.env.VITE_SUPABASE_ANON_KEY!
+      );
+
+      const { data, error } = await supabaseClient
+        .from('users')
+        .select('count')
+        .limit(1);
+
+      if (error) {
+        setResult(`❌ Errore: ${error.message}`);
+      } else {
+        setResult('✅ Connessione Supabase OK!');
+      }
+    } catch (err) {
+      setResult(`❌ Errore generale: ${err}`);
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-emerald-200 mb-8">
+      <h3 className="text-lg font-semibold text-slate-800 mb-4">🔗 Test Connessione Supabase</h3>
+      <button 
+        onClick={testConnection}
+        disabled={loading}
+        className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+          loading 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+        }`}
+      >
+        {loading ? 'Testing...' : 'Test Connessione'}
+      </button>
+      {result && (
+        <p className="mt-4 font-medium text-sm">
+          {result}
+        </p>
+      )}
+    </div>
+  );
+};
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
@@ -34,9 +84,9 @@ const LandingPage: React.FC = () => {
             Investi con calma. Cresci con costanza.
           </p>
           
-          {/* AGGIUNTO: Test Supabase Connection */}
-          <div className="mb-12">
-            <SupabaseTest />
+          {/* Test Supabase Connection */}
+          <div className="mb-12 max-w-md mx-auto">
+            <TestSupabaseInline />
           </div>
           
           <div className="space-x-4">
