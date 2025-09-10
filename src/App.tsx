@@ -13,7 +13,9 @@ import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
 import { PACJourney } from './components/journey/PACJourney';
 import { AchievementsPage } from './components/achievements/AchievementsPage';
-import { SupabaseTest } from './components/SupabaseTest';
+<div className="mb-12">
+  <SupabaseTest />
+</div>
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
