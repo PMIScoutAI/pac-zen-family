@@ -13,6 +13,7 @@ import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
 import { PACJourney } from './components/journey/PACJourney';
 import { AchievementsPage } from './components/achievements/AchievementsPage';
+import { SupabaseTest } from './components/SupabaseTest';
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
@@ -30,6 +31,12 @@ const LandingPage: React.FC = () => {
           <p className="text-lg text-slate-600 mb-12">
             Investi con calma. Cresci con costanza.
           </p>
+          
+          {/* AGGIUNTO: Test Supabase Connection */}
+          <div className="mb-12">
+            <SupabaseTest />
+          </div>
+          
           <div className="space-x-4">
             <a
               href="/register"
