@@ -3,12 +3,10 @@ import { motion } from 'framer-motion';
 import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
-import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 
 export const InvestmentForm: React.FC = () => {
   const { user } = useUserStore();
-  const addInvestment = useLocalInvestmentStore((state) => state.addInvestment);
   const { checkAchievements, updateUserStats, userStats } = useLocalAchievementStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -31,13 +29,17 @@ export const InvestmentForm: React.FC = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    console.log('🚀 Local storage submission started');
+    if (!user) {
+      setSubmitMessage({ type: 'error', text: 'Devi essere loggato per salvare investimenti' });
+      return;
+    }
+    
+    console.log('Supabase API submission started');
     
     setSubmitMessage(null);
     setIsSubmitting(true);
     
     // Validation
-
     const amountNumber = parseFloat(amount);
     if (!amount || isNaN(amountNumber) || amountNumber <= 0) {
       setSubmitMessage({ type: 'error', text: 'Inserisci un importo valido' });
@@ -52,20 +54,31 @@ export const InvestmentForm: React.FC = () => {
     }
     
     try {
-      console.log('💾 Saving investment to local storage...');
+      console.log('Saving investment to Supabase via API...');
       
-      // Save to local storage
-      const newInvestment = {
-        amount: amountNumber,
-        investmentDate,
-        investmentTool,
-        notes: notes.trim() || null,
-        receiptPhoto: receiptPhoto.trim() || null,
-      };
+      // Call Supabase API
+      const response = await fetch('/api/investments/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_id: user.id,
+          amount: amountNumber,
+          investment_date: investmentDate,
+          investment_tool: investmentTool,
+          notes: notes.trim() || null,
+          receipt_photo: receiptPhoto.trim() || null,
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Errore nel salvataggio');
+      }
       
-      addInvestment(newInvestment);
-      
-      console.log('✅ Investment saved successfully to local storage');
+      console.log('Investment saved successfully to Supabase:', result.data);
       
       // Update user stats and check achievements
       const currentStats = useLocalAchievementStore.getState().userStats;
@@ -83,16 +96,18 @@ export const InvestmentForm: React.FC = () => {
         }
       });
       
-      console.log('🏆 Achievements checked:', newAchievements);
+      console.log('Achievements checked:', newAchievements);
       
-      setSubmitMessage({ type: 'success', text: 'Investimento salvato localmente con successo!' });
+      setSubmitMessage({ type: 'success', text: 'Investimento salvato su database con successo!' });
       resetForm();
       
-      // Optional: Trigger a custom event for other components to refresh
-      window.dispatchEvent(new CustomEvent('investmentAdded'));
+      // Trigger custom event for other components to refresh
+      window.dispatchEvent(new CustomEvent('investmentAdded', { 
+        detail: result.data 
+      }));
       
     } catch (error) {
-      console.error('❌ Error saving investment:', error);
+      console.error('Error saving investment:', error);
       const errorMessage = error instanceof Error ? error.message : 'Errore durante il salvataggio';
       setSubmitMessage({ type: 'error', text: errorMessage });
     } finally {
@@ -131,9 +146,10 @@ export const InvestmentForm: React.FC = () => {
       {process.env.NODE_ENV === 'development' && (
         <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs">
           <p><strong>Debug Info:</strong></p>
-          <p>Storage: ✅ Local Storage</p>
-          <p>Form valid: {isFormValid ? '✅ Valid' : '❌ Invalid'}</p>
-          <p>Amount: {amount || 'Empty'} (Valid: {amount && parseFloat(amount) > 0 ? '✅' : '❌'})</p>
+          <p>Storage: Database Supabase</p>
+          <p>User: {user?.username || 'Not logged in'}</p>
+          <p>Form valid: {isFormValid ? 'Valid' : 'Invalid'}</p>
+          <p>Amount: {amount || 'Empty'} (Valid: {amount && parseFloat(amount) > 0 ? 'Yes' : 'No'})</p>
         </div>
       )}
 
@@ -207,12 +223,12 @@ export const InvestmentForm: React.FC = () => {
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             required
           >
-            <option value="ETF">📊 ETF</option>
-            <option value="Fondo">🏦 Fondo</option>
-            <option value="Azioni">📈 Azioni</option>
-            <option value="Obbligazioni">📋 Obbligazioni</option>
-            <option value="Crypto">₿ Crypto</option>
-            <option value="Altro">🔧 Altro</option>
+            <option value="ETF">ETF</option>
+            <option value="Fondo">Fondo</option>
+            <option value="Azioni">Azioni</option>
+            <option value="Obbligazioni">Obbligazioni</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Altro">Altro</option>
           </select>
         </div>
 
@@ -259,11 +275,17 @@ export const InvestmentForm: React.FC = () => {
         <div className="pt-4">
           <ZenButton
             type="submit"
-            disabled={isSubmitting || !isFormValid}
+            disabled={isSubmitting || !isFormValid || !user}
             className="w-full"
           >
             {isSubmitting ? 'Salvando...' : 'Registra Investimento'}
           </ZenButton>
+          
+          {!user && (
+            <p className="text-xs text-red-600 mt-2 text-center">
+              Devi essere loggato per salvare investimenti
+            </p>
+          )}
         </div>
       </form>
     </motion.div>
