@@ -1,25 +1,66 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { BarChart3, TrendingUp } from 'lucide-react';
-import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { useUserStore } from '../../stores/userStore';
+
+// Tipi per i dati investimenti
+interface RealInvestment {
+  id: string;
+  amount: number;
+  investment_date: string;
+  investment_tool: string;
+  notes?: string;
+  created_at: string;
+}
 
 export const InvestmentChart: React.FC = () => {
   const { user } = useUserStore();
-  const investments = useLocalInvestmentStore((state) => state.investments);
+  const [investments, setInvestments] = useState<RealInvestment[]>([]);
+  const [loading, setLoading] = useState(true);
   const [chartType, setChartType] = useState<'cumulative' | 'monthly'>('cumulative');
 
-  // Listen for new investments
-  React.useEffect(() => {
+  // Carica investimenti da API
+  const loadInvestments = useCallback(async () => {
+    if (!user) {
+      setInvestments([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await fetch(`/api/investments/get?user_id=${user.id}`);
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
+        setInvestments(result.data.investments || []);
+      } else {
+        console.error('Errore nel caricamento investimenti:', result.error);
+        setInvestments([]);
+      }
+    } catch (error) {
+      console.error('Errore nel caricamento investimenti:', error);
+      setInvestments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  // Carica investimenti all'inizio e quando cambia user
+  useEffect(() => {
+    loadInvestments();
+  }, [loadInvestments]);
+
+  // Ascolta eventi di nuovi investimenti
+  useEffect(() => {
     const handleInvestmentAdded = () => {
-      // Force re-render by updating chart type
-      setChartType(prev => prev);
+      loadInvestments();
     };
 
     window.addEventListener('investmentAdded', handleInvestmentAdded);
     return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
-  }, []);
+  }, [loadInvestments]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('it-IT', {
@@ -33,20 +74,20 @@ export const InvestmentChart: React.FC = () => {
   // Prepara i dati per il grafico cumulativo
   const getCumulativeData = () => {
     const sortedInvestments = [...investments].sort(
-      (a, b) => new Date(a.investmentDate).getTime() - new Date(b.investmentDate).getTime()
+      (a, b) => new Date(a.investment_date).getTime() - new Date(b.investment_date).getTime()
     );
 
     let cumulative = 0;
     return sortedInvestments.map((investment, index) => {
       cumulative += investment.amount;
       return {
-        date: new Date(investment.investmentDate).toLocaleDateString('it-IT', { 
+        date: new Date(investment.investment_date).toLocaleDateString('it-IT', { 
           month: 'short', 
           year: '2-digit' 
         }),
         cumulative,
         amount: investment.amount,
-        fullDate: new Date(investment.investmentDate).toLocaleDateString('it-IT')
+        fullDate: new Date(investment.investment_date).toLocaleDateString('it-IT')
       };
     });
   };
@@ -56,7 +97,7 @@ export const InvestmentChart: React.FC = () => {
     const monthlyTotals = new Map<string, number>();
     
     investments.forEach(investment => {
-      const date = new Date(investment.investmentDate);
+      const date = new Date(investment.investment_date);
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       const monthLabel = date.toLocaleDateString('it-IT', { month: 'short', year: '2-digit' });
       
@@ -81,6 +122,17 @@ export const InvestmentChart: React.FC = () => {
 
   const cumulativeData = getCumulativeData();
   const monthlyData = getMonthlyData();
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100">
+        <div className="text-center py-8">
+          <div className="animate-spin w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-slate-600">Caricamento grafico...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (investments.length === 0) {
     return (
