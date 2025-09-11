@@ -35,6 +35,7 @@ export const PACSimulator: React.FC = () => {
   const [showComparison, setShowComparison] = useState(false);
   const [scenarios, setScenarios] = useState<any>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (simulation.monthlyAmount && simulation.duration) {
@@ -48,48 +49,85 @@ export const PACSimulator: React.FC = () => {
     }
   }, [simulation, showComparison, setCurrentResult]);
 
-  const handleSaveSimulation = () => {
+  const handleSaveSimulation = async () => {
     if (!user) return;
     
-    const newSimulation = {
-      ...simulation,
-      id: crypto.randomUUID(),
-      userId: user.id,
-      createdAt: new Date()
-    };
+    setIsSaving(true);
     
-    addSimulation(newSimulation);
-    setCurrentSimulation(newSimulation);
-    
-    // Update user stats and check achievements
-    const currentStats = useLocalAchievementStore.getState().userStats;
-    updateUserStats({
-      totalSimulations: currentStats.totalSimulations + 1,
-      lastActivityDate: new Date()
-    });
-    
-    // Check for achievements
-    const newAchievements = checkAchievements({
-      type: 'simulation_created',
-      data: {
-        duration: simulation.duration,
-        strategy: simulation.strategy,
-        time: new Date()
+    try {
+      // Chiama l'API per salvare su Supabase
+      const response = await fetch('/api/simulations/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_id: user.id,
+          name: simulation.name,
+          monthly_amount: simulation.monthlyAmount,
+          duration: simulation.duration,
+          expected_return: simulation.expectedReturn,
+          inflation_rate: simulation.inflationRate,
+          initial_amount: simulation.initialAmount,
+          strategy: simulation.strategy
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Errore nel salvataggio');
       }
-    });
-    
-    // Check for strategy-specific achievements
-    console.log('🏆 Simulation achievements checked:', newAchievements);
-    
-    const strategyAchievements = checkAchievements({
-      type: 'strategy_used',
-      data: {
-        strategy: simulation.strategy,
-        time: new Date()
-      }
-    });
-    
-    console.log('🎯 Strategy achievements checked:', strategyAchievements);
+
+      // Aggiorna lo store locale con i dati salvati
+      const savedSimulation = {
+        ...simulation,
+        id: result.data.id, // Usa l'ID generato da Supabase
+        userId: user.id,
+        createdAt: new Date(result.data.created_at)
+      };
+      
+      addSimulation(savedSimulation);
+      setCurrentSimulation(savedSimulation);
+      
+      // Update user stats and check achievements
+      const currentStats = useLocalAchievementStore.getState().userStats;
+      updateUserStats({
+        totalSimulations: currentStats.totalSimulations + 1,
+        lastActivityDate: new Date()
+      });
+      
+      // Check for achievements
+      const newAchievements = checkAchievements({
+        type: 'simulation_created',
+        data: {
+          duration: simulation.duration,
+          strategy: simulation.strategy,
+          time: new Date()
+        }
+      });
+      
+      // Check for strategy-specific achievements
+      console.log('Simulation achievements checked:', newAchievements);
+      
+      const strategyAchievements = checkAchievements({
+        type: 'strategy_used',
+        data: {
+          strategy: simulation.strategy,
+          time: new Date()
+        }
+      });
+      
+      console.log('Strategy achievements checked:', strategyAchievements);
+      console.log('Simulazione salvata su Supabase:', result.data);
+      
+    } catch (error) {
+      console.error('Errore nel salvataggio:', error);
+      // Qui potresti aggiungere un toast di errore
+      alert('Errore nel salvataggio della simulazione. Riprova.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleExport = () => {
@@ -183,9 +221,9 @@ export const PACSimulator: React.FC = () => {
                 onClick={handleSaveSimulation}
                 variant="primary"
                 className="w-full"
-                disabled={!user}
+                disabled={!user || isSaving}
               >
-                Salva Simulazione
+                {isSaving ? 'Salvataggio...' : 'Salva Simulazione'}
               </ZenButton>
               
               <div className="flex space-x-2">
