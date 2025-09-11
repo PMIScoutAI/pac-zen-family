@@ -1,6 +1,6 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { TrendingUp, Target, Calendar, Scaling as Seedling } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { TrendingUp, Target, Calendar, Scaling as Seedling, X } from 'lucide-react';
 import { useUserStore } from '../../stores/userStore';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
@@ -8,10 +8,173 @@ import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { ZenButton } from '../shared/ZenButton';
 import { Link } from 'react-router-dom';
 
+// Import del form investimenti
+const InvestmentForm: React.FC<{ userId: string; onInvestmentCreated: (data: any) => void }> = ({ userId, onInvestmentCreated }) => {
+  const [formData, setFormData] = useState({
+    amount: '',
+    investment_date: new Date().toISOString().split('T')[0],
+    investment_tool: 'ETF',
+    notes: '',
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prevState => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError(null);
+    setSuccess(null);
+
+    if (!formData.amount || !formData.investment_date || !formData.investment_tool) {
+      setError("Per favore, compila tutti i campi obbligatori.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/investments/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          amount: formData.amount,
+          investment_date: formData.investment_date,
+          investment_tool: formData.investment_tool,
+          notes: formData.notes,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Si è verificato un errore.');
+      }
+      
+      setSuccess('Investimento salvato con successo!');
+      onInvestmentCreated(result.data);
+      
+      setFormData({
+        amount: '',
+        investment_date: new Date().toISOString().split('T')[0],
+        investment_tool: 'ETF',
+        notes: '',
+      });
+
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-1">
+            Importo (€)
+          </label>
+          <input
+            type="number"
+            id="amount"
+            name="amount"
+            value={formData.amount}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            placeholder="Es. 1000"
+            required
+            step="0.01"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="investment_date" className="block text-sm font-medium text-gray-700 mb-1">
+            Data Investimento
+          </label>
+          <input
+            type="date"
+            id="investment_date"
+            name="investment_date"
+            value={formData.investment_date}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="investment_tool" className="block text-sm font-medium text-gray-700 mb-1">
+            Strumento Finanziario
+          </label>
+          <select 
+            name="investment_tool" 
+            id="investment_tool" 
+            value={formData.investment_tool} 
+            onChange={handleChange}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          >
+            <option value="ETF">ETF</option>
+            <option value="Azioni">Azioni</option>
+            <option value="Obbligazioni">Obbligazioni</option>
+            <option value="Fondo">Fondo</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
+            Note (opzionale)
+          </label>
+          <textarea
+            id="notes"
+            name="notes"
+            value={formData.notes}
+            onChange={handleChange}
+            rows={3}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            placeholder="Es. PAC mensile, acquisto singolo..."
+          ></textarea>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-emerald-600 text-white font-bold py-3 px-4 rounded-md hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-300"
+          >
+            {isSubmitting ? 'Salvataggio...' : 'Salva Investimento'}
+          </button>
+        </div>
+      </form>
+      
+      <div className="mt-4 text-center">
+        {error && <p className="text-red-600 bg-red-100 p-3 rounded-md">{error}</p>}
+        {success && <p className="text-green-600 bg-green-100 p-3 rounded-md">{success}</p>}
+      </div>
+    </div>
+  );
+};
+
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
   const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats } = useLocalAchievementStore();
   const { getStats } = useLocalInvestmentStore();
+  
+  // Stato per gestire la modale
+  const [showInvestmentModal, setShowInvestmentModal] = useState(false);
   
   const investmentStats = getStats();
   const currentLevel = getCurrentLevel();
@@ -24,6 +187,13 @@ export const WealthGarden: React.FC = () => {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
+  };
+
+  const handleInvestmentCreated = (data: any) => {
+    console.log('Nuovo investimento creato:', data);
+    // Qui potresti aggiornare lo store locale o ricaricare i dati
+    // Per ora chiudiamo la modale
+    setShowInvestmentModal(false);
   };
 
   if (!user) return null;
@@ -166,11 +336,14 @@ export const WealthGarden: React.FC = () => {
                 Inizia una Nuova Simulazione
               </ZenButton>
             </Link>
-            <Link to="/journey">
-              <ZenButton variant="zen" size="lg">
-                Traccia i Tuoi Investimenti
-              </ZenButton>
-            </Link>
+            {/* Modifica: Button per aprire modale invece di Link */}
+            <ZenButton 
+              variant="zen" 
+              size="lg"
+              onClick={() => setShowInvestmentModal(true)}
+            >
+              Traccia i Tuoi Investimenti
+            </ZenButton>
             <Link to="/achievements">
               <ZenButton variant="outline" size="lg">
                 Visualizza Traguardi
@@ -179,6 +352,42 @@ export const WealthGarden: React.FC = () => {
           </div>
         </div>
       </motion.div>
+
+      {/* Modal per form investimenti */}
+      <AnimatePresence>
+        {showInvestmentModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+            onClick={() => setShowInvestmentModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">Aggiungi Investimento</h2>
+                <button
+                  onClick={() => setShowInvestmentModal(false)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+              
+              <InvestmentForm 
+                userId={user.id} 
+                onInvestmentCreated={handleInvestmentCreated}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
