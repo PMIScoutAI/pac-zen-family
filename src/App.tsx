@@ -75,7 +75,7 @@ const LandingPage: React.FC = () => {
                   Scopri se i PAC sono <span className="text-emerald-600">giusti per te</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  Il nostro assistente AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
+                  Pac-Zen AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
                 </p>
               </div>
 
@@ -86,8 +86,8 @@ const LandingPage: React.FC = () => {
                     <span className="text-2xl">💰</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Valutazione Personalizzata</h3>
-                    <p className="text-slate-600">Analisi basata sulla tua situazione finanziaria specifica</p>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">A che punto sei</h3>
+                    <p className="text-slate-600">Simula il tuo futuro finanziario</p>
                   </div>
                 </div>
                 
