@@ -25,15 +25,22 @@ const LandingPage: React.FC = () => {
         {/* Background pattern */}
         <div className="absolute inset-0 bg-grid-slate-100/[0.03] bg-[size:20px_20px]"></div>
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative">
           <div className="text-center relative z-10">
-            <h1 className="text-6xl md:text-7xl font-bold text-slate-900 mb-6 tracking-tight">
-              Pac-Zen
-            </h1>
-            <p className="text-xl md:text-2xl text-slate-600 mb-6 max-w-2xl mx-auto font-medium">
+            <div className="flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
+                <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+                </svg>
+              </div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 tracking-tight">
+                Pac-Zen
+              </h1>
+            </div>
+            <p className="text-xl md:text-2xl text-slate-600 mb-4 max-w-2xl mx-auto font-medium">
               Il Simulatore PAC che Porta Serenità ai Tuoi Investimenti
             </p>
-            <p className="text-lg text-slate-500 mb-12 max-w-xl mx-auto">
+            <p className="text-lg text-slate-500 mb-8 max-w-xl mx-auto">
               Investi con calma. Cresci con costanza.
             </p>
             
