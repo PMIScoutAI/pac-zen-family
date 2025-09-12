@@ -38,7 +38,7 @@ const LandingPage: React.FC = () => {
             </p>
             
             {/* CTA Buttons con design moderno */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
               <a
                 href="/register"
                 className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:from-emerald-700 hover:to-teal-700"
@@ -75,7 +75,7 @@ const LandingPage: React.FC = () => {
                   Scopri se i PAC sono <span className="text-emerald-600">giusti per te</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  Pac-Zen AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
+                  Il nostro assistente AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
                 </p>
               </div>
 
@@ -86,8 +86,8 @@ const LandingPage: React.FC = () => {
                     <span className="text-2xl">💰</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">A che punto sei</h3>
-                    <p className="text-slate-600">Simula il tuo futuro finanziario</p>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Valutazione Personalizzata</h3>
+                    <p className="text-slate-600">Analisi basata sulla tua situazione finanziaria specifica</p>
                   </div>
                 </div>
                 
