@@ -18,8 +18,6 @@ import { AchievementsPage } from './components/achievements/AchievementsPage';
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
-  const [showChatbot, setShowChatbot] = useState(true); // Chatbot aperto di default
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 relative overflow-hidden">
       {/* Content Overlay */}
