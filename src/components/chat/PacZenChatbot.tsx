@@ -98,7 +98,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
     if (!isStarted) {
       setIsStarted(true);
       setTimeout(() => {
-        addBotMessage("Ciao! 👋 Sono il tuo assistente AI per gli investimenti.\n\nPosso aiutarti a capire se i PAC sono giusti per te con alcune domande veloci.\n\nIniziamo? 🚀");
+        addBotMessage("Benvenuto su Pac-Zen! 👋.\n\nPosso aiutarti a capire se i PAC sono giusti per te con alcune domande veloci.\n\nIniziamo? 🚀");
       }, 500);
     }
   }, [isStarted]);
