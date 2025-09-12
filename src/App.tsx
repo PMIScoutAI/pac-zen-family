@@ -20,83 +20,155 @@ import { AchievementsPage } from './components/achievements/AchievementsPage';
 const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 relative overflow-hidden">
-      {/* Content Overlay */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center relative z-10">
-          <h1 className="text-5xl font-bold text-slate-900 mb-6">
-            Pac-Zen
-          </h1>
-          <p className="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">
-            Il Simulatore PAC che Porta Serenità ai Tuoi Investimenti
-          </p>
-          <p className="text-lg text-slate-600 mb-12">
-            Investi con calma. Cresci con costanza.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a
-              href="/register"
-              className="inline-block bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold py-4 px-8 rounded-lg shadow-lg transition duration-300"
-            >
-              Inizia Subito
-            </a>
+      {/* Hero Section con gradiente migliorato */}
+      <div className="relative">
+        {/* Background pattern */}
+        <div className="absolute inset-0 bg-grid-slate-100/[0.03] bg-[size:20px_20px]"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative">
+          <div className="text-center relative z-10">
+            <h1 className="text-6xl md:text-7xl font-bold text-slate-900 mb-6 tracking-tight">
+              Pac-Zen
+            </h1>
+            <p className="text-xl md:text-2xl text-slate-600 mb-6 max-w-2xl mx-auto font-medium">
+              Il Simulatore PAC che Porta Serenità ai Tuoi Investimenti
+            </p>
+            <p className="text-lg text-slate-500 mb-12 max-w-xl mx-auto">
+              Investi con calma. Cresci con costanza.
+            </p>
             
-            <a
-              href="/login"
-              className="inline-block text-emerald-600 hover:text-emerald-700 font-semibold py-4 px-8 rounded-lg transition duration-300 underline"
-            >
-              Hai già un account?
-            </a>
+            {/* CTA Buttons con design moderno */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+              <a
+                href="/register"
+                className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:from-emerald-700 hover:to-teal-700"
+              >
+                <span className="relative">Inizia il Tuo Percorso Zen</span>
+                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </a>
+              
+              <a
+                href="/login"
+                className="inline-flex items-center px-8 py-4 text-lg font-semibold text-emerald-700 bg-white/80 backdrop-blur-sm border border-emerald-200 rounded-xl hover:bg-white hover:border-emerald-300 transition-all duration-300 shadow-sm hover:shadow-md"
+              >
+                Accedi al tuo account
+              </a>
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* Disclaimer Italiano */}
-        <div className="mt-16 max-w-4xl mx-auto">
+      {/* Sezione Chat - Design moderno come Velaro */}
+      <div className="relative bg-white/60 backdrop-blur-sm py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Citazione Ispiratrice */}
-          <div className="mb-8">
+          <div className="mb-12 text-center">
             <ZenQuote variant="card" showRefresh={true} />
           </div>
           
-          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-amber-200">
-            <div className="flex items-start space-x-3">
+          {/* Container principale chat */}
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            {/* Colonna sinistra - Informazioni */}
+            <div className="space-y-8">
+              <div>
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
+                  Scopri se i PAC sono <span className="text-emerald-600">giusti per te</span>
+                </h2>
+                <p className="text-xl text-slate-600 mb-8 leading-relaxed">
+                  Il nostro assistente AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
+                </p>
+              </div>
+
+              {/* Features */}
+              <div className="space-y-6">
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <span className="text-2xl">💰</span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Valutazione Personalizzata</h3>
+                    <p className="text-slate-600">Analisi basata sulla tua situazione finanziaria specifica</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center">
+                    <span className="text-2xl">📊</span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Simulazioni Realistiche</h3>
+                    <p className="text-slate-600">Proiezioni basate su dati storici e scenari reali</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
+                    <span className="text-2xl">🧘</span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Approccio Zen</h3>
+                    <p className="text-slate-600">Strategie di investimento senza stress e ansia</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Colonna destra - Chatbot */}
+            <div className="relative">
+              <div className="sticky top-8">
+                <PacZenChatbot />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Disclaimer Section */}
+      <div className="bg-slate-50 py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-amber-200">
+            <div className="flex items-start space-x-4">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
-                  <span className="text-amber-600 font-semibold text-sm">⚠️</span>
+                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                  <span className="text-amber-600 font-semibold">⚠️</span>
                 </div>
               </div>
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-slate-800 mb-3">
+                <h3 className="text-xl font-semibold text-slate-800 mb-4">
                   Avvertenza Importante per gli Investitori
                 </h3>
-                <p className="text-sm text-slate-700 mb-4 font-medium">
+                <p className="text-sm text-slate-700 mb-6 font-medium">
                   PAC-Zen è uno strumento di simulazione educativa e non fornisce consulenza finanziaria personalizzata.
                 </p>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
-                  <div>
-                    <p className="mb-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
+                  <div className="space-y-4">
+                    <p>
                       <strong className="text-slate-700">Natura del servizio:</strong> Le simulazioni sono basate su dati storici e non garantiscono risultati futuri
                     </p>
-                    <p className="mb-2">
+                    <p>
                       <strong className="text-slate-700">Rischi degli investimenti:</strong> Ogni investimento comporta il rischio di perdite. I rendimenti passati non sono indicativi di quelli futuri
                     </p>
-                    <p className="mb-2">
+                    <p>
                       <strong className="text-slate-700">Consultazione professionale:</strong> Prima di prendere decisioni d'investimento, consulta sempre un consulente finanziario qualificato
                     </p>
                   </div>
-                  <div>
-                    <p className="mb-2">
+                  <div className="space-y-4">
+                    <p>
                       <strong className="text-slate-700">Natura educativa:</strong> Strumento di simulazione a scopo puramente educativo e informativo
                     </p>
-                    <p className="mb-2">
+                    <p>
                       <strong className="text-slate-700">Dati personali:</strong> I tuoi dati rimangono sul tuo dispositivo e non vengono condivisi con terzi
+                    </p>
+                    <p>
+                      <strong className="text-slate-700">Utilizzo responsabile:</strong> Utilizza le informazioni come punto di partenza per le tue ricerche
                     </p>
                   </div>
                 </div>
                 
-                <div className="mt-4 pt-4 border-t border-slate-200">
+                <div className="mt-6 pt-4 border-t border-slate-200">
                   <p className="text-xs text-slate-500 italic">
-                    Utilizzando questo servizio, riconosci di aver letto e compreso questa avvertenza.
+                    Utilizzando questo servizio, riconosci di aver letto e compreso questa avvertenza e accetti di utilizzare il servizio a tuo rischio e pericolo.
                   </p>
                 </div>
               </div>
@@ -104,42 +176,6 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Chatbot laterale - Aperto di default */}
-      {showChatbot && (
-        <div className="fixed inset-0 flex justify-end z-50">
-          {/* Overlay scuro solo a sinistra */}
-          <div 
-            className="flex-1 bg-black bg-opacity-30"
-            onClick={() => setShowChatbot(false)}
-          />
-          {/* Chatbot laterale */}
-          <div className="w-full max-w-lg bg-white shadow-2xl h-full overflow-hidden">
-            <PacZenChatbot 
-              onClose={() => setShowChatbot(false)}
-              className="h-full my-0 rounded-none shadow-none"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Floating Chat Button - solo se chatbot è chiuso */}
-      {!showChatbot && (
-        <button
-          onClick={() => setShowChatbot(true)}
-          className="fixed bottom-6 right-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white p-4 rounded-full shadow-lg transition-all duration-200 transform hover:scale-110 z-40 group"
-        >
-          <MessageCircle className="w-6 h-6" />
-          
-          {/* Tooltip */}
-          <div className="absolute right-16 top-1/2 transform -translate-y-1/2 bg-slate-800 text-white px-3 py-2 rounded-lg text-sm opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-            Hai domande sui PAC? Chiedimi!
-          </div>
-          
-          {/* Notification dot */}
-          <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
-        </button>
-      )}
     </div>
   );
 };
