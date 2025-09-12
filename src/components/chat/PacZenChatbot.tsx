@@ -31,7 +31,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
   const conversationFlow: ConversationStep[] = [
     {
       id: 'hook',
-      botMessage: 'Ciao! 👋 Sono il tuo assistente per gli investimenti.\n\nTi è mai capitato di guardare il tuo conto in banca e pensare: "Dovrei fare qualcosa di più con questi soldi"?',
+      botMessage: 'Benvenuto su Pac-Zen! 👋.\n\nTi è mai capitato di guardare il tuo conto in banca e pensare: "Dovrei fare qualcosa di più con questi soldi"?',
       options: [
         { id: 'spesso', text: 'Spesso, ma non so come' },
         { id: 'qualche-volta', text: 'Qualche volta ci penso' },
