@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Euro, Calendar, TrendingUp, Shield, GraduationCap, Home, Heart, Settings } from 'lucide-react';
 import { PACSimulation } from '../../types/simulation.types';
@@ -14,6 +14,8 @@ type QuickGoal = 'university' | 'house' | 'general' | 'custom';
 export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, onUpdate }) => {
   const [selectedQuickGoal, setSelectedQuickGoal] = useState<QuickGoal | null>(null);
   const [childAge, setChildAge] = useState(8);
+  const [targetAge, setTargetAge] = useState(18);
+  const [goalAmount, setGoalAmount] = useState(30000);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const quickGoals = [
@@ -25,10 +27,10 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
       icon: GraduationCap,
       color: 'blue',
       bgColor: 'from-blue-500 to-indigo-600',
-      targets: [
-        { name: 'Università Italia', amount: 30000 },
-        { name: 'Università Estero', amount: 80000 }
-      ]
+      defaultAmount: 30000,
+      defaultTargetAge: 18,
+      minAmount: 20000,
+      maxAmount: 100000
     },
     {
       id: 'house' as QuickGoal,
@@ -38,9 +40,10 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
       icon: Home,
       color: 'green',
       bgColor: 'from-green-500 to-emerald-600',
-      targets: [
-        { name: 'Anticipo Casa', amount: 50000 }
-      ]
+      defaultAmount: 50000,
+      defaultTargetAge: 25,
+      minAmount: 30000,
+      maxAmount: 150000
     },
     {
       id: 'general' as QuickGoal,
@@ -50,31 +53,49 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
       icon: Heart,
       color: 'purple',
       bgColor: 'from-purple-500 to-pink-600',
-      targets: [
-        { name: 'Cuscinetto Famiglia', amount: 25000 }
-      ]
+      defaultAmount: 25000,
+      defaultTargetAge: 18,
+      minAmount: 10000,
+      maxAmount: 80000
     }
   ];
 
-  const handleQuickGoalSelect = (goalId: QuickGoal) => {
-    setSelectedQuickGoal(goalId);
+  // Calcolo automatico del versamento mensile necessario
+  const calculateMonthlyPayment = (goal: number, years: number) => {
+    const months = years * 12;
+    const interestRate = simulation.expectedReturn / 100 / 12; // Tasso mensile
     
+    // Formula per PAC con interesse composto
+    const monthlyPayment = goal / (((Math.pow(1 + interestRate, months) - 1) / interestRate) * (1 + interestRate));
+    
+    return Math.max(Math.round(monthlyPayment), 50);
+  };
+
+  // Aggiorna la simulazione quando cambiano i parametri del goal
+  useEffect(() => {
+    if (selectedQuickGoal && selectedQuickGoal !== 'custom') {
+      const yearsToTarget = Math.max(1, targetAge - childAge);
+      const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget);
+      
+      const selectedGoalData = quickGoals.find(g => g.id === selectedQuickGoal);
+      
+      onUpdate({
+        ...simulation,
+        name: `${selectedGoalData?.title} - €${goalAmount.toLocaleString()} - Piano Famiglia`,
+        duration: yearsToTarget,
+        monthlyAmount: monthlyPayment,
+        strategy: yearsToTarget > 15 ? 'aggressivo' : yearsToTarget > 8 ? 'moderato' : 'conservativo'
+      });
+    }
+  }, [selectedQuickGoal, childAge, targetAge, goalAmount, simulation.expectedReturn]);
+
+  const handleQuickGoalSelect = (goalId: QuickGoal) => {
     const goal = quickGoals.find(g => g.id === goalId);
     if (!goal) return;
 
-    const targetAge = goalId === 'house' ? 25 : 18;
-    const yearsToTarget = targetAge - childAge;
-    const targetAmount = goal.targets[0].amount;
-    const monthsToTarget = yearsToTarget * 12;
-    const suggestedMonthly = Math.round(targetAmount / monthsToTarget);
-
-    onUpdate({
-      ...simulation,
-      name: `${goal.targets[0].name} - Piano Famiglia`,
-      duration: yearsToTarget,
-      monthlyAmount: Math.max(suggestedMonthly, 50),
-      strategy: yearsToTarget > 15 ? 'aggressivo' : yearsToTarget > 8 ? 'moderato' : 'conservativo'
-    });
+    setSelectedQuickGoal(goalId);
+    setGoalAmount(goal.defaultAmount);
+    setTargetAge(goal.defaultTargetAge);
   };
 
   const handleCustomSelect = () => {
@@ -176,15 +197,13 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     );
   }
 
-  // Se è stata fatta una selezione, mostra il setup rapido
+  // Se è stata fatta una selezione, mostra il setup rapido interattivo
   if (selectedQuickGoal !== 'custom' && !showAdvanced) {
     const selectedGoalData = quickGoals.find(g => g.id === selectedQuickGoal);
     if (!selectedGoalData) return null;
 
-    const targetAge = selectedQuickGoal === 'house' ? 25 : 18;
     const yearsToTarget = Math.max(1, targetAge - childAge);
-    const targetAmount = selectedGoalData.targets[0].amount;
-    const suggestedMonthly = Math.round(targetAmount / (yearsToTarget * 12));
+    const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget);
 
     return (
       <div className="space-y-6">
@@ -192,52 +211,92 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
         <div className={`p-4 rounded-xl bg-gradient-to-r ${selectedGoalData.bgColor} text-white`}>
           <div className="flex items-center mb-2">
             <selectedGoalData.icon className="w-6 h-6 mr-2" />
-            <h3 className="font-semibold">{selectedGoalData.targets[0].name}</h3>
+            <h3 className="font-semibold">{selectedGoalData.title}</h3>
           </div>
           <p className="text-sm opacity-90">{selectedGoalData.description}</p>
         </div>
 
-        {/* Child Age */}
+        {/* Goal Amount - Interattivo */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
-            Età attuale di tuo figlio
+            Quanto vuoi garantire?
           </label>
-          <input
-            type="number"
-            min="0"
-            max="17"
-            value={childAge}
-            onChange={(e) => {
-              const newAge = Number(e.target.value);
-              setChildAge(newAge);
-              const newYears = Math.max(1, targetAge - newAge);
-              const newMonthly = Math.round(targetAmount / (newYears * 12));
-              onUpdate({
-                ...simulation,
-                duration: newYears,
-                monthlyAmount: Math.max(newMonthly, 50)
-              });
-            }}
-            className="w-24 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-          <span className="text-sm text-slate-500 ml-2">anni</span>
+          <div className="space-y-3">
+            <div className="relative">
+              <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <input
+                type="number"
+                value={goalAmount}
+                onChange={(e) => setGoalAmount(Number(e.target.value))}
+                className="w-full pl-10 pr-4 py-3 text-xl font-semibold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                min={selectedGoalData.minAmount}
+                max={selectedGoalData.maxAmount}
+                step="1000"
+              />
+            </div>
+            
+            {/* Slider per modifica rapida */}
+            <input
+              type="range"
+              min={selectedGoalData.minAmount}
+              max={selectedGoalData.maxAmount}
+              step="5000"
+              value={goalAmount}
+              onChange={(e) => setGoalAmount(Number(e.target.value))}
+              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-slate-500">
+              <span>€{selectedGoalData.minAmount.toLocaleString()}</span>
+              <span>€{selectedGoalData.maxAmount.toLocaleString()}</span>
+            </div>
+          </div>
         </div>
 
-        {/* Plan Summary */}
+        {/* Ages */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Età attuale
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="17"
+              value={childAge}
+              onChange={(e) => setChildAge(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Età obiettivo
+            </label>
+            <input
+              type="number"
+              min={childAge + 1}
+              max="30"
+              value={targetAge}
+              onChange={(e) => setTargetAge(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        {/* Plan Summary - Aggiornamento Real-time */}
         <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
-          <h4 className="font-semibold text-slate-800 mb-3">Piano Suggerito</h4>
+          <h4 className="font-semibold text-slate-800 mb-3">Piano Calcolato</h4>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-slate-600">Obiettivo:</span>
-              <span className="font-medium">{targetAmount.toLocaleString()} €</span>
+              <span className="font-medium">€{goalAmount.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Tempo disponibile:</span>
               <span className="font-medium">{yearsToTarget} anni</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">Versamento mensile:</span>
-              <span className="font-medium text-emerald-600">{Math.max(suggestedMonthly, 50)} €/mese</span>
+              <span className="text-slate-600">Versamento necessario:</span>
+              <span className="font-medium text-emerald-600 text-lg">€{monthlyPayment}/mese</span>
             </div>
           </div>
         </div>
