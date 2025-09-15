@@ -30,16 +30,16 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     }).format(value);
   };
 
-  // Calcola milestone dinamici basati su età reali del figlio
+  // AGGIORNATO: Genera milestone dinamici basati su età reali del figlio
   const generateDynamicMilestones = () => {
     const milestones = [];
     const yearsToTarget = targetAge - childAge;
     
-    // Milestone sempre presente: oggi
+    // Milestone sempre presente: oggi (AGGIORNATO con età dinamica)
     milestones.push({
       year: 0,
       age: childAge,
-      event: 'Inizi il Piano',
+      event: `Inizi il Piano - ${childAge} anni`,
       description: `Primo versamento: ${formatCurrency(simulation.monthlyAmount)}`,
       icon: '🌱',
       value: simulation.initialAmount
@@ -75,7 +75,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
       milestones.push({
         year: midYear,
         age: midAge,
-        event: midEvent,
+        event: `${midEvent} - ${midAge} anni`,
         description: `Capitale accumulato: ${formatCurrency(midValue)}`,
         icon: midIcon,
         value: midValue
@@ -100,7 +100,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     milestones.push({
       year: yearsToTarget,
       age: targetAge,
-      event: finalEvent,
+      event: `${finalEvent} - ${targetAge} anni`,
       description: `Capitale finale: ${formatCurrency(result.finalValue)}`,
       icon: finalIcon,
       value: result.finalValue
@@ -118,7 +118,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Hero Result - Dinamico */}
+      {/* Hero Result - Dinamico con età corrette */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -146,7 +146,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
           </div>
         </div>
 
-        {/* Success/Warning Indicator - Dinamico */}
+        {/* Success/Warning Indicator - Dinamico con calcolo esatto */}
         <div className={`mt-6 p-4 rounded-xl ${
           isGoalMet 
             ? 'bg-white/20' 
@@ -161,7 +161,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Timeline Dinamica - Ora usa età reali */}
+      {/* Timeline Dinamica - AGGIORNATA con età reali */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -192,7 +192,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                 </div>
                 <div className={index % 2 === 1 ? 'md:text-right' : ''}>
                   <h4 className="font-semibold text-slate-800 text-lg">
-                    {milestone.event} - {milestone.age} anni
+                    {milestone.event}
                   </h4>
                   <p className="text-slate-600">
                     {milestone.description}
@@ -296,7 +296,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Dettagli Espandibili - Aggiornati dinamicamente */}
+      {/* Dettagli Espandibili - AGGIORNATI dinamicamente */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
