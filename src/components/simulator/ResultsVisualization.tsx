@@ -7,9 +7,18 @@ import { SimulationResult, PACSimulation } from '../../types/simulation.types';
 interface ResultsVisualizationProps {
   result: SimulationResult;
   simulation: PACSimulation;
+  childAge?: number;
+  targetAge?: number;
+  goalAmount?: number;
 }
 
-export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ result, simulation }) => {
+export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ 
+  result, 
+  simulation, 
+  childAge = 8, 
+  targetAge = 18,
+  goalAmount = 30000 
+}) => {
   const [showDetails, setShowDetails] = useState(false);
 
   const formatCurrency = (value: number) => {
@@ -21,21 +30,69 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
     }).format(value);
   };
 
-  // Calcola milestone semplificati
-  const currentChildAge = 8;
-  const finalAge = currentChildAge + simulation.duration;
-  const midPointYear = Math.floor(simulation.duration / 2);
-  const midPointAge = currentChildAge + midPointYear;
-  const midPointValue = result.yearlyBreakdown[midPointYear]?.value || 0;
+  // Calcola milestone dinamici basati su età reali
+  const generateMilestones = () => {
+    const milestones = [];
+    const yearsToTarget = targetAge - childAge;
+    
+    // Milestone sempre presente: oggi
+    milestones.push({
+      year: 0,
+      age: childAge,
+      event: 'Inizi il Piano',
+      description: `Primo versamento: ${formatCurrency(simulation.monthlyAmount)}`,
+      icon: '🌱',
+      value: simulation.initialAmount
+    });
 
-  // Determina se il piano è sufficiente (assumendo obiettivo università)
-  const estimatedGoal = 30000;
-  const isGoalMet = result.finalValue >= estimatedGoal;
-  const surplus = result.finalValue - estimatedGoal;
+    // Milestone intermedi basati su età target
+    if (yearsToTarget >= 5) {
+      const midYear = Math.floor(yearsToTarget / 2);
+      const midAge = childAge + midYear;
+      const midValue = result.yearlyBreakdown[midYear]?.value || 0;
+      
+      let midEvent = 'A Metà Strada';
+      if (midAge <= 14) midEvent = 'Scuola Media';
+      else if (midAge <= 18) midEvent = 'Liceo';
+      else if (midAge <= 22) midEvent = 'Università';
+      
+      milestones.push({
+        year: midYear,
+        age: midAge,
+        event: midEvent,
+        description: `Capitale accumulato: ${formatCurrency(midValue)}`,
+        icon: midAge <= 14 ? '📚' : midAge <= 18 ? '🎓' : '🎯',
+        value: midValue
+      });
+    }
+
+    // Milestone finale dinamico
+    const finalEvent = targetAge <= 18 ? 'Diploma e Università' : 
+                      targetAge <= 25 ? 'Indipendenza e Casa' : 
+                      'Obiettivo Raggiunto';
+    
+    milestones.push({
+      year: yearsToTarget,
+      age: targetAge,
+      event: finalEvent,
+      description: `Capitale finale: ${formatCurrency(result.finalValue)}`,
+      icon: targetAge <= 18 ? '🎓' : targetAge <= 25 ? '🏠' : '🎯',
+      value: result.finalValue
+    });
+
+    return milestones;
+  };
+
+  const milestones = generateMilestones();
+
+  // Determina se il piano è sufficiente per l'obiettivo
+  const isGoalMet = result.finalValue >= goalAmount;
+  const surplus = result.finalValue - goalAmount;
+  const shortfall = goalAmount - result.finalValue;
 
   return (
     <div className="space-y-6">
-      {/* Hero Result */}
+      {/* Hero Result - Dinamico */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -48,7 +105,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
             {formatCurrency(result.finalValue)}
           </h2>
           <p className="text-emerald-100 text-lg">
-            Il regalo per il futuro di tuo figlio
+            Per tuo figlio a {targetAge} anni
           </p>
         </div>
 
@@ -63,18 +120,22 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
           </div>
         </div>
 
-        {/* Success Indicator */}
-        <div className={`mt-6 p-4 rounded-xl ${isGoalMet ? 'bg-white/20' : 'bg-yellow-500/20'}`}>
+        {/* Success/Warning Indicator - Dinamico */}
+        <div className={`mt-6 p-4 rounded-xl ${
+          isGoalMet 
+            ? 'bg-white/20' 
+            : 'bg-yellow-500/20'
+        }`}>
           <div className="text-sm font-medium">
             {isGoalMet 
-              ? `✅ Obiettivo raggiunto con ${formatCurrency(surplus)} di margine!`
-              : `⚠️ Considera di aumentare il versamento mensile`
+              ? `✅ Obiettivo ${formatCurrency(goalAmount)} raggiunto con ${formatCurrency(surplus)} di margine!`
+              : `⚠️ Mancano ${formatCurrency(shortfall)} - aumenta il versamento di ${formatCurrency(Math.ceil(shortfall / (simulation.duration * 12)))}/mese`
             }
           </div>
         </div>
       </motion.div>
 
-      {/* Timeline Semplificata */}
+      {/* Timeline Dinamica */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -90,53 +151,89 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
           <div className="absolute left-1/2 transform -translate-x-0.5 top-8 bottom-8 w-0.5 bg-emerald-200 hidden md:block"></div>
           
           <div className="space-y-8 md:space-y-12">
-            {/* Oggi */}
-            <div className="flex flex-col md:flex-row items-center text-center md:text-left">
-              <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center text-white font-bold mb-4 md:mb-0 md:mr-6">
-                OGGI
+            {milestones.map((milestone, index) => (
+              <div key={milestone.year} className={`flex flex-col md:flex-row items-center text-center md:text-left ${
+                index % 2 === 1 ? 'md:flex-row-reverse' : ''
+              }`}>
+                <div className={`w-20 h-20 bg-gradient-to-br ${
+                  index === 0 ? 'from-emerald-500 to-teal-600' :
+                  index === milestones.length - 1 ? 'from-amber-500 to-orange-600' :
+                  'from-blue-500 to-indigo-600'
+                } rounded-full flex items-center justify-center text-white text-2xl mb-4 md:mb-0 ${
+                  index % 2 === 1 ? 'md:ml-6' : 'md:mr-6'
+                } shadow-lg`}>
+                  {milestone.icon}
+                </div>
+                <div className={index % 2 === 1 ? 'md:text-right' : ''}>
+                  <h4 className="font-semibold text-slate-800 text-lg">
+                    {milestone.event} - {milestone.age} anni
+                  </h4>
+                  <p className="text-slate-600">
+                    {milestone.description}
+                  </p>
+                  {milestone.year > 0 && (
+                    <p className="text-emerald-600 text-sm font-medium">
+                      Anno {milestone.year} del piano
+                    </p>
+                  )}
+                </div>
               </div>
-              <div>
-                <h4 className="font-semibold text-slate-800 text-lg">
-                  Inizi il Piano - {currentChildAge} anni
-                </h4>
-                <p className="text-slate-600">
-                  Primo versamento: {formatCurrency(simulation.monthlyAmount)}
-                </p>
-              </div>
-            </div>
+            ))}
+          </div>
+        </div>
+      </motion.div>
 
-            {/* Metà percorso */}
-            <div className="flex flex-col md:flex-row items-center text-center md:text-left md:flex-row-reverse">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl mb-4 md:mb-0 md:ml-6">
-                📚
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-800 text-lg">
-                  A Metà Strada - {midPointAge} anni
-                </h4>
-                <p className="text-slate-600">
-                  Capitale accumulato: {formatCurrency(midPointValue)}
-                </p>
-              </div>
-            </div>
+      {/* Confronto Obiettivo vs Risultato */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
+      >
+        <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
+          Obiettivo vs Risultato
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 text-center">
+            <h4 className="font-semibold text-slate-800 mb-2">Obiettivo Pianificato</h4>
+            <p className="text-3xl font-bold text-blue-600">{formatCurrency(goalAmount)}</p>
+            <p className="text-sm text-slate-600">Quello che vuoi garantire</p>
+          </div>
+          
+          <div className={`rounded-lg p-4 border text-center ${
+            isGoalMet 
+              ? 'bg-emerald-50 border-emerald-200' 
+              : 'bg-amber-50 border-amber-200'
+          }`}>
+            <h4 className="font-semibold text-slate-800 mb-2">Risultato del Piano</h4>
+            <p className={`text-3xl font-bold ${
+              isGoalMet ? 'text-emerald-600' : 'text-amber-600'
+            }`}>
+              {formatCurrency(result.finalValue)}
+            </p>
+            <p className="text-sm text-slate-600">
+              {isGoalMet 
+                ? `Obiettivo superato di ${formatCurrency(surplus)}`
+                : `Servono ${formatCurrency(shortfall)} in più`
+              }
+            </p>
+          </div>
+        </div>
 
-            {/* Obiettivo */}
-            <div className="flex flex-col md:flex-row items-center text-center md:text-left">
-              <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white text-2xl mb-4 md:mb-0 md:mr-6">
-                🎯
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-800 text-lg">
-                  Obiettivo Raggiunto - {finalAge} anni
-                </h4>
-                <p className="text-slate-600">
-                  Capitale finale: {formatCurrency(result.finalValue)}
-                </p>
-                <p className="text-emerald-600 font-medium">
-                  Pronto per l'università!
-                </p>
-              </div>
-            </div>
+        {/* Progress Bar Visiva */}
+        <div className="mt-6">
+          <div className="flex justify-between text-sm text-slate-600 mb-2">
+            <span>Progresso verso obiettivo</span>
+            <span>{Math.min(Math.round((result.finalValue / goalAmount) * 100), 100)}%</span>
+          </div>
+          <div className="w-full bg-slate-200 rounded-full h-3">
+            <div 
+              className={`h-3 rounded-full transition-all duration-1000 ${
+                isGoalMet ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+              style={{ width: `${Math.min((result.finalValue / goalAmount) * 100, 100)}%` }}
+            />
           </div>
         </div>
       </motion.div>
@@ -145,7 +242,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
+        transition={{ delay: 0.7 }}
         className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
       >
         <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
@@ -171,7 +268,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
                   formatCurrency(value),
                   name === 'invested' ? 'Versato' : 'Valore Totale'
                 ]}
-                labelFormatter={(label) => `Anno ${label}`}
+                labelFormatter={(label) => `Anno ${label} (${childAge + Number(label)} anni)`}
                 contentStyle={{
                   backgroundColor: 'white',
                   border: '1px solid #e2e8f0',
@@ -179,6 +276,18 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
                   fontSize: '14px'
                 }}
               />
+              
+              {/* Linea obiettivo */}
+              <Line
+                type="monotone"
+                dataKey={() => goalAmount}
+                stroke="#f59e0b"
+                strokeWidth={2}
+                strokeDasharray="8 4"
+                dot={false}
+                name="Obiettivo"
+              />
+              
               <Line
                 type="monotone"
                 dataKey="invested"
@@ -202,6 +311,10 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
 
         <div className="mt-4 flex justify-center space-x-6 text-sm">
           <div className="flex items-center">
+            <div className="w-4 h-0.5 bg-amber-500 mr-2" style={{borderStyle: 'dashed'}}></div>
+            <span className="text-slate-600">Obiettivo</span>
+          </div>
+          <div className="flex items-center">
             <div className="w-4 h-0.5 bg-slate-500 mr-2" style={{borderStyle: 'dashed'}}></div>
             <span className="text-slate-600">Versato</span>
           </div>
@@ -216,7 +329,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
+        transition={{ delay: 0.9 }}
         className="bg-white rounded-xl shadow-lg border border-emerald-100"
       >
         <button
@@ -265,14 +378,14 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
 
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-slate-800 mb-2">Potere del Tempo</h4>
+                  <h4 className="font-medium text-slate-800 mb-2">Il Percorso di tuo Figlio</h4>
                   <div className="text-sm text-slate-600">
                     <p className="mb-2">
-                      Versando solo {formatCurrency(simulation.monthlyAmount)} al mese per {simulation.duration} anni, 
-                      accumuli un capitale {((result.finalValue / result.totalInvested)).toFixed(1)}x superiore a quanto versato.
+                      Versando {formatCurrency(simulation.monthlyAmount)} al mese da quando ha {childAge} anni 
+                      fino a {targetAge} anni, gli garantisci {formatCurrency(result.finalValue)}.
                     </p>
                     <p>
-                      L'interesse composto fa crescere i tuoi risparmi anche mentre dormi!
+                      L'interesse composto trasforma la tua costanza in opportunità concrete per il suo futuro.
                     </p>
                   </div>
                 </div>
