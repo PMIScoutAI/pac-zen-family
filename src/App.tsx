@@ -85,7 +85,7 @@ const LandingPage: React.FC = () => {
                   Il futuro dei tuoi figli <span className="text-emerald-600">inizia con una domanda</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  Il nostro assistente AI ti aiuterà a capire come garantire università, casa e sicurezza economica ai tuoi figli.
+                  L'assistente AI ti aiuterà a capire come fare per garantire università, casa e sicurezza economica ai tuoi figli.
                 </p>
               </div>
 
