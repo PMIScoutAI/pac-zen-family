@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Euro, Calendar, TrendingUp, Shield, GraduationCap, Home, Plane, Baby, Heart } from 'lucide-react';
+import { Euro, Calendar, TrendingUp, Shield, GraduationCap, Home, Heart, Settings } from 'lucide-react';
 import { PACSimulation } from '../../types/simulation.types';
 import { getStrategyDefaults } from '../../utils/pacCalculations';
 
@@ -9,99 +9,77 @@ interface ParameterInputsProps {
   onUpdate: (simulation: PACSimulation) => void;
 }
 
-interface FamilyGoal {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ComponentType<any>;
-  targetAmount: number;
-  suggestedYears: number;
-  color: string;
-  bgColor: string;
-}
+type QuickGoal = 'university' | 'house' | 'general' | 'custom';
 
 export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, onUpdate }) => {
-  const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
+  const [selectedQuickGoal, setSelectedQuickGoal] = useState<QuickGoal | null>(null);
   const [childAge, setChildAge] = useState(8);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const familyGoals: FamilyGoal[] = [
+  const quickGoals = [
     {
-      id: 'university_it',
-      name: 'Università Italia',
-      description: 'Laurea triennale + magistrale in Italia',
+      id: 'university' as QuickGoal,
+      title: 'Università',
+      subtitle: '€30k-80k',
+      description: 'Garantire gli studi universitari',
       icon: GraduationCap,
-      targetAmount: 30000,
-      suggestedYears: 18, // Età target
       color: 'blue',
-      bgColor: 'from-blue-50 to-indigo-50'
+      bgColor: 'from-blue-500 to-indigo-600',
+      targets: [
+        { name: 'Università Italia', amount: 30000 },
+        { name: 'Università Estero', amount: 80000 }
+      ]
     },
     {
-      id: 'university_abroad',
-      name: 'Università Estero',
-      description: 'Studi universitari in Europa o USA',
-      icon: GraduationCap,
-      targetAmount: 80000,
-      suggestedYears: 18,
-      color: 'purple',
-      bgColor: 'from-purple-50 to-indigo-50'
-    },
-    {
-      id: 'house_deposit',
-      name: 'Prima Casa',
-      description: 'Anticipo per mutuo prima casa',
+      id: 'house' as QuickGoal,
+      title: 'Casa',
+      subtitle: '€50k+',
+      description: 'Anticipo per la prima casa',
       icon: Home,
-      targetAmount: 50000,
-      suggestedYears: 25,
       color: 'green',
-      bgColor: 'from-green-50 to-emerald-50'
+      bgColor: 'from-green-500 to-emerald-600',
+      targets: [
+        { name: 'Anticipo Casa', amount: 50000 }
+      ]
     },
     {
-      id: 'study_abroad',
-      name: 'Anno all\'Estero',
-      description: 'Erasmus, master o esperienze formative',
-      icon: Plane,
-      targetAmount: 15000,
-      suggestedYears: 20,
-      color: 'orange',
-      bgColor: 'from-orange-50 to-amber-50'
-    },
-    {
-      id: 'safety_net',
-      name: 'Cuscinetto Sicurezza',
-      description: 'Capitale disponibile a 18 anni',
+      id: 'general' as QuickGoal,
+      title: 'Sicurezza Generale',
+      subtitle: 'Aiutami a decidere',
+      description: 'Un capitale per ogni evenienza',
       icon: Heart,
-      targetAmount: 25000,
-      suggestedYears: 18,
-      color: 'rose',
-      bgColor: 'from-rose-50 to-pink-50'
+      color: 'purple',
+      bgColor: 'from-purple-500 to-pink-600',
+      targets: [
+        { name: 'Cuscinetto Famiglia', amount: 25000 }
+      ]
     }
   ];
 
-  const handleGoalSelection = (goal: FamilyGoal) => {
-    setSelectedGoal(goal.id);
+  const handleQuickGoalSelect = (goalId: QuickGoal) => {
+    setSelectedQuickGoal(goalId);
     
-    const yearsToTarget = goal.suggestedYears - childAge;
-    const monthsToTarget = yearsToTarget * 12;
-    const suggestedMonthly = Math.round(goal.targetAmount / monthsToTarget);
+    const goal = quickGoals.find(g => g.id === goalId);
+    if (!goal) return;
 
-    // Auto-popola i campi della simulazione
+    const targetAge = goalId === 'house' ? 25 : 18;
+    const yearsToTarget = targetAge - childAge;
+    const targetAmount = goal.targets[0].amount;
+    const monthsToTarget = yearsToTarget * 12;
+    const suggestedMonthly = Math.round(targetAmount / monthsToTarget);
+
     onUpdate({
       ...simulation,
-      name: `${goal.name} - Piano Famiglia`,
+      name: `${goal.targets[0].name} - Piano Famiglia`,
       duration: yearsToTarget,
-      monthlyAmount: Math.max(suggestedMonthly, 50), // Minimo 50€
-      // Suggerisci strategia basata su durata
+      monthlyAmount: Math.max(suggestedMonthly, 50),
       strategy: yearsToTarget > 15 ? 'aggressivo' : yearsToTarget > 8 ? 'moderato' : 'conservativo'
     });
   };
 
-  const handleStrategyChange = (strategy: PACSimulation['strategy']) => {
-    const defaults = getStrategyDefaults(strategy);
-    onUpdate({
-      ...simulation,
-      strategy,
-      ...defaults
-    });
+  const handleCustomSelect = () => {
+    setSelectedQuickGoal('custom');
+    setShowAdvanced(true);
   };
 
   const strategies = [
@@ -128,81 +106,179 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     }
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* Family Goal Selector */}
-      <div>
-        <label className="block text-sm font-medium text-slate-700 mb-3">
-          <Baby className="w-4 h-4 inline mr-1" />
-          Obiettivo per tuo figlio
-        </label>
-        
-        {/* Child Age Input */}
-        <div className="mb-4 p-3 bg-slate-50 rounded-lg">
-          <label className="block text-xs font-medium text-slate-600 mb-2">
-            Età attuale del bambino
+  const handleStrategyChange = (strategy: PACSimulation['strategy']) => {
+    const defaults = getStrategyDefaults(strategy);
+    onUpdate({
+      ...simulation,
+      strategy,
+      ...defaults
+    });
+  };
+
+  // Se non è stato selezionato nessun goal, mostra la selezione rapida
+  if (!selectedQuickGoal) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold text-slate-800 mb-2">
+            Cosa vuoi garantire a tuo figlio?
+          </h3>
+          <p className="text-sm text-slate-600 mb-6">
+            Scegli un obiettivo per iniziare velocemente
+          </p>
+        </div>
+
+        {/* Quick Goal Selection */}
+        <div className="space-y-3">
+          {quickGoals.map((goal) => {
+            const IconComponent = goal.icon;
+            return (
+              <motion.button
+                key={goal.id}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => handleQuickGoalSelect(goal.id)}
+                className={`w-full p-4 rounded-xl bg-gradient-to-r ${goal.bgColor} text-white text-left transition-all hover:shadow-lg`}
+              >
+                <div className="flex items-center">
+                  <IconComponent className="w-8 h-8 mr-4" />
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-lg">{goal.title}</h4>
+                    <p className="text-sm opacity-90">{goal.subtitle}</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm opacity-75">Seleziona</div>
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Custom Option */}
+        <div className="pt-4 border-t border-slate-200">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCustomSelect}
+            className="w-full p-4 rounded-xl border-2 border-slate-300 hover:border-emerald-500 transition-all text-left"
+          >
+            <div className="flex items-center">
+              <Settings className="w-6 h-6 text-slate-600 mr-3" />
+              <div>
+                <h4 className="font-semibold text-slate-800">Simulazione Personalizzata</h4>
+                <p className="text-sm text-slate-600">Configura tutti i parametri manualmente</p>
+              </div>
+            </div>
+          </motion.button>
+        </div>
+      </div>
+    );
+  }
+
+  // Se è stata fatta una selezione, mostra il setup rapido
+  if (selectedQuickGoal !== 'custom' && !showAdvanced) {
+    const selectedGoalData = quickGoals.find(g => g.id === selectedQuickGoal);
+    if (!selectedGoalData) return null;
+
+    const targetAge = selectedQuickGoal === 'house' ? 25 : 18;
+    const yearsToTarget = Math.max(1, targetAge - childAge);
+    const targetAmount = selectedGoalData.targets[0].amount;
+    const suggestedMonthly = Math.round(targetAmount / (yearsToTarget * 12));
+
+    return (
+      <div className="space-y-6">
+        {/* Goal Header */}
+        <div className={`p-4 rounded-xl bg-gradient-to-r ${selectedGoalData.bgColor} text-white`}>
+          <div className="flex items-center mb-2">
+            <selectedGoalData.icon className="w-6 h-6 mr-2" />
+            <h3 className="font-semibold">{selectedGoalData.targets[0].name}</h3>
+          </div>
+          <p className="text-sm opacity-90">{selectedGoalData.description}</p>
+        </div>
+
+        {/* Child Age */}
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Età attuale di tuo figlio
           </label>
           <input
             type="number"
             min="0"
             max="17"
             value={childAge}
-            onChange={(e) => setChildAge(Number(e.target.value))}
-            className="w-20 px-2 py-1 border border-slate-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            onChange={(e) => {
+              const newAge = Number(e.target.value);
+              setChildAge(newAge);
+              const newYears = Math.max(1, targetAge - newAge);
+              const newMonthly = Math.round(targetAmount / (newYears * 12));
+              onUpdate({
+                ...simulation,
+                duration: newYears,
+                monthlyAmount: Math.max(newMonthly, 50)
+              });
+            }}
+            className="w-24 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
-          <span className="text-xs text-slate-500 ml-2">anni</span>
+          <span className="text-sm text-slate-500 ml-2">anni</span>
         </div>
 
+        {/* Plan Summary */}
+        <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
+          <h4 className="font-semibold text-slate-800 mb-3">Piano Suggerito</h4>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-slate-600">Obiettivo:</span>
+              <span className="font-medium">{targetAmount.toLocaleString()} €</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Tempo disponibile:</span>
+              <span className="font-medium">{yearsToTarget} anni</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Versamento mensile:</span>
+              <span className="font-medium text-emerald-600">{Math.max(suggestedMonthly, 50)} €/mese</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
         <div className="space-y-3">
-          {familyGoals.map((goal) => {
-            const IconComponent = goal.icon;
-            const yearsToTarget = goal.suggestedYears - childAge;
-            const isViable = yearsToTarget > 0;
-            
-            return (
-              <motion.div
-                key={goal.id}
-                whileHover={{ scale: isViable ? 1.02 : 1 }}
-                className={`p-4 rounded-lg border-2 transition-all ${
-                  selectedGoal === goal.id
-                    ? `border-${goal.color}-500 bg-gradient-to-r ${goal.bgColor}`
-                    : isViable
-                    ? `border-slate-200 hover:border-${goal.color}-300 cursor-pointer`
-                    : 'border-slate-200 opacity-50 cursor-not-allowed'
-                }`}
-                onClick={() => isViable && handleGoalSelection(goal)}
-              >
-                <div className="flex items-start">
-                  <IconComponent className={`w-6 h-6 text-${goal.color}-600 mr-3 mt-1`} />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="font-semibold text-slate-800">{goal.name}</h3>
-                      <span className="text-sm font-medium text-slate-600">
-                        €{goal.targetAmount.toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600 mb-2">{goal.description}</p>
-                    {isViable ? (
-                      <div className="text-xs text-slate-500">
-                        Obiettivo in {yearsToTarget} anni • ~€{Math.round(goal.targetAmount / (yearsToTarget * 12))}/mese
-                      </div>
-                    ) : (
-                      <div className="text-xs text-red-500">
-                        Il bambino è troppo grande per questo obiettivo
-                      </div>
-                    )}
-                  </div>
-                  <div className={`w-4 h-4 rounded-full border-2 mt-1 ${
-                    selectedGoal === goal.id
-                      ? `border-${goal.color}-500 bg-${goal.color}-500`
-                      : 'border-slate-300'
-                  }`} />
-                </div>
-              </motion.div>
-            );
-          })}
+          <button
+            onClick={() => setShowAdvanced(true)}
+            className="w-full px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors"
+          >
+            Vedi Simulazione Completa
+          </button>
+          
+          <button
+            onClick={() => setSelectedQuickGoal(null)}
+            className="w-full px-4 py-2 text-emerald-600 border border-emerald-600 rounded-lg hover:bg-emerald-50 transition-colors"
+          >
+            Cambia Obiettivo
+          </button>
         </div>
       </div>
+    );
+  }
+
+  // Mostra i parametri avanzati
+  return (
+    <div className="space-y-6">
+      {/* Back Button */}
+      <button
+        onClick={() => {
+          if (selectedQuickGoal === 'custom') {
+            setSelectedQuickGoal(null);
+            setShowAdvanced(false);
+          } else {
+            setShowAdvanced(false);
+          }
+        }}
+        className="text-sm text-slate-600 hover:text-slate-800 mb-4"
+      >
+        ← Torna alle opzioni rapide
+      </button>
 
       {/* Simulation Name */}
       <div>
@@ -313,9 +389,6 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
             <span>25 anni</span>
           </div>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
-          Fino a quando il bambino avrà {childAge + simulation.duration} anni
-        </p>
       </div>
 
       {/* Expected Return */}
