@@ -7,7 +7,7 @@ import { getStrategyDefaults } from '../../utils/pacCalculations';
 interface ParameterInputsProps {
   simulation: PACSimulation;
   onUpdate: (simulation: PACSimulation) => void;
-  onAgeChange?: (childAge: number, targetAge: number, goalAmount: number) => void;
+  onAgeChange?: (childAge: number, targetAge: number, goalAmount: number, goalType?: string) => void;
 }
 
 type QuickGoal = 'university' | 'house' | 'general' | 'custom';
@@ -61,36 +61,45 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     }
   ];
 
-  // Calcolo automatico del versamento mensile necessario per raggiungere ESATTAMENTE l'obiettivo
-  const calculateMonthlyPayment = (goal: number, years: number, initialAmount: number = simulation.initialAmount) => {
+  // FUNZIONE CORRETTA per calcolo esatto dell'obiettivo
+  const calculateMonthlyPayment = (goal: number, years: number, expectedReturn: number, initialAmount: number = 0) => {
     const months = years * 12;
-    const monthlyRate = simulation.expectedReturn / 100 / 12;
+    const monthlyRate = expectedReturn / 100 / 12;
     
-    const initialAmountGrowth = initialAmount * Math.pow(1 + monthlyRate, months);
-    const remainingGoal = goal - initialAmountGrowth;
-    
-    if (remainingGoal <= 0) {
-      return 50;
+    // Se non c'è interesse composto
+    if (monthlyRate === 0) {
+      const remainingGoal = goal - initialAmount;
+      return Math.max(Math.round(remainingGoal / months), 50);
     }
     
+    // Calcola quanto cresce l'importo iniziale
+    const initialAmountGrowth = initialAmount * Math.pow(1 + monthlyRate, months);
+    const remainingGoal = Math.max(0, goal - initialAmountGrowth);
+    
+    // Formula per il calcolo del PAC necessario per raggiungere ESATTAMENTE l'obiettivo
     const pacFactor = (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate;
     const monthlyPayment = remainingGoal / pacFactor;
     
     return Math.max(Math.round(monthlyPayment), 50);
   };
 
-  // Notifica il parent component quando cambiano le età
+  // AGGIORNATO: Notifica il parent component quando cambiano i parametri
   useEffect(() => {
     if (onAgeChange) {
-      onAgeChange(childAge, targetAge, goalAmount);
+      onAgeChange(childAge, targetAge, goalAmount, selectedQuickGoal || undefined);
     }
-  }, [childAge, targetAge, goalAmount, onAgeChange]);
+  }, [childAge, targetAge, goalAmount, selectedQuickGoal, onAgeChange]);
 
-  // Aggiorna la simulazione quando cambiano i parametri del goal
+  // AGGIORNATO: Calcola versamento quando cambiano i parametri del goal
   useEffect(() => {
     if (selectedQuickGoal && selectedQuickGoal !== 'custom') {
       const yearsToTarget = Math.max(1, targetAge - childAge);
-      const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget, simulation.initialAmount);
+      const monthlyPayment = calculateMonthlyPayment(
+        goalAmount, 
+        yearsToTarget, 
+        simulation.expectedReturn, 
+        simulation.initialAmount
+      );
       
       const selectedGoalData = quickGoals.find(g => g.id === selectedQuickGoal);
       
@@ -101,6 +110,11 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
         monthlyAmount: monthlyPayment,
         strategy: yearsToTarget > 15 ? 'aggressivo' : yearsToTarget > 8 ? 'moderato' : 'conservativo'
       });
+
+      // NUOVO: Notifica il parent
+      if (onAgeChange) {
+        onAgeChange(childAge, targetAge, goalAmount, selectedQuickGoal);
+      }
     }
   }, [selectedQuickGoal, childAge, targetAge, goalAmount, simulation.expectedReturn, simulation.initialAmount]);
 
@@ -151,26 +165,72 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     });
   };
 
+  // AGGIORNATO: Handler per cambio età bambino
   const handleChildAgeChange = (newAge: number) => {
     setChildAge(newAge);
     const newYears = Math.max(1, targetAge - newAge);
-    const newMonthly = calculateMonthlyPayment(goalAmount, newYears, simulation.initialAmount);
+    const newMonthly = calculateMonthlyPayment(
+      goalAmount, 
+      newYears, 
+      simulation.expectedReturn, 
+      simulation.initialAmount
+    );
+    
     onUpdate({
       ...simulation,
       duration: newYears,
       monthlyAmount: newMonthly
     });
+
+    // Notifica il parent
+    if (onAgeChange) {
+      onAgeChange(newAge, targetAge, goalAmount, selectedQuickGoal || undefined);
+    }
   };
 
+  // AGGIORNATO: Handler per cambio età target
   const handleTargetAgeChange = (newTargetAge: number) => {
     setTargetAge(newTargetAge);
     const newYears = Math.max(1, newTargetAge - childAge);
-    const newMonthly = calculateMonthlyPayment(goalAmount, newYears, simulation.initialAmount);
+    const newMonthly = calculateMonthlyPayment(
+      goalAmount, 
+      newYears, 
+      simulation.expectedReturn, 
+      simulation.initialAmount
+    );
+    
     onUpdate({
       ...simulation,
       duration: newYears,
       monthlyAmount: newMonthly
     });
+
+    // Notifica il parent
+    if (onAgeChange) {
+      onAgeChange(childAge, newTargetAge, goalAmount, selectedQuickGoal || undefined);
+    }
+  };
+
+  // NUOVO: Handler per cambio obiettivo
+  const handleGoalAmountChange = (newGoalAmount: number) => {
+    setGoalAmount(newGoalAmount);
+    const yearsToTarget = Math.max(1, targetAge - childAge);
+    const newMonthly = calculateMonthlyPayment(
+      newGoalAmount, 
+      yearsToTarget, 
+      simulation.expectedReturn, 
+      simulation.initialAmount
+    );
+    
+    onUpdate({
+      ...simulation,
+      monthlyAmount: newMonthly
+    });
+
+    // Notifica il parent
+    if (onAgeChange) {
+      onAgeChange(childAge, targetAge, newGoalAmount, selectedQuickGoal || undefined);
+    }
   };
 
   // Se non è stato selezionato nessun goal, mostra la selezione rapida
@@ -240,7 +300,12 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     if (!selectedGoalData) return null;
 
     const yearsToTarget = Math.max(1, targetAge - childAge);
-    const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget, simulation.initialAmount);
+    const monthlyPayment = calculateMonthlyPayment(
+      goalAmount, 
+      yearsToTarget, 
+      simulation.expectedReturn, 
+      simulation.initialAmount
+    );
 
     return (
       <div className="space-y-6">
@@ -253,7 +318,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
           <p className="text-sm opacity-90">{selectedGoalData.description}</p>
         </div>
 
-        {/* Goal Amount - Interattivo */}
+        {/* Goal Amount - Interattivo AGGIORNATO */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Quanto vuoi garantire?
@@ -264,7 +329,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
               <input
                 type="number"
                 value={goalAmount}
-                onChange={(e) => setGoalAmount(Number(e.target.value))}
+                onChange={(e) => handleGoalAmountChange(Number(e.target.value))}
                 className="w-full pl-10 pr-4 py-3 text-xl font-semibold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 min={selectedGoalData.minAmount}
                 max={selectedGoalData.maxAmount}
@@ -272,14 +337,14 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
               />
             </div>
             
-            {/* Slider per modifica rapida */}
+            {/* Slider per modifica rapida AGGIORNATO */}
             <input
               type="range"
               min={selectedGoalData.minAmount}
               max={selectedGoalData.maxAmount}
               step="5000"
               value={goalAmount}
-              onChange={(e) => setGoalAmount(Number(e.target.value))}
+              onChange={(e) => handleGoalAmountChange(Number(e.target.value))}
               className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
             <div className="flex justify-between text-xs text-slate-500">
