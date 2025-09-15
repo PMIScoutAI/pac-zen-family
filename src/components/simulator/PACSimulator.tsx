@@ -32,7 +32,7 @@ export const PACSimulator: React.FC = () => {
     userId: user?.id || ''
   });
 
-  // Stati per goal-driven approach
+  // Stati per goal-driven approach - CRITICI per il funzionamento
   const [childAge, setChildAge] = useState(8);
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
@@ -43,42 +43,36 @@ export const PACSimulator: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Wrapper component per ParameterInputs che gestisce gli stati goal
-  const ParameterInputsWrapper: React.FC<{
-    simulation: PACSimulation;
-    onUpdate: (simulation: PACSimulation) => void;
-  }> = ({ simulation, onUpdate }) => {
-    return (
-      <ParameterInputs
-        simulation={simulation}
-        onUpdate={(updatedSimulation) => {
-          onUpdate(updatedSimulation);
-          
-          // Estrai informazioni goal dal nome simulazione se presente
-          if (updatedSimulation.name.includes('€')) {
-            const amountMatch = updatedSimulation.name.match(/€([\d,]+)/);
-            if (amountMatch) {
-              const amount = parseInt(amountMatch[1].replace(',', ''));
-              setGoalAmount(amount);
-            }
+  // Hook per tracciare i cambiamenti nel nome della simulazione e estrarre metadati goal
+  useEffect(() => {
+    if (simulation.name && simulation.name !== 'Piano per i Miei Figli') {
+      // Estrai informazioni goal dal nome simulazione
+      if (simulation.name.includes('€')) {
+        const amountMatch = simulation.name.match(/€([\d,.]+)/);
+        if (amountMatch) {
+          const amount = parseInt(amountMatch[1].replace(/[,.]/g, ''));
+          if (amount !== goalAmount) {
+            setGoalAmount(amount);
           }
-          
-          // Aggiorna età target basata su durata
-          const newTargetAge = childAge + updatedSimulation.duration;
-          setTargetAge(newTargetAge);
-          
-          // Identifica tipo di goal dal nome
-          if (updatedSimulation.name.includes('Università')) {
-            setSelectedGoalType('university');
-          } else if (updatedSimulation.name.includes('Casa')) {
-            setSelectedGoalType('house');
-          } else if (updatedSimulation.name.includes('Sicurezza')) {
-            setSelectedGoalType('general');
-          }
-        }}
-      />
-    );
-  };
+        }
+      }
+      
+      // Aggiorna età target basata su durata se diversa
+      const calculatedTargetAge = childAge + simulation.duration;
+      if (calculatedTargetAge !== targetAge) {
+        setTargetAge(calculatedTargetAge);
+      }
+      
+      // Identifica tipo di goal dal nome
+      if (simulation.name.includes('Università') && selectedGoalType !== 'university') {
+        setSelectedGoalType('university');
+      } else if (simulation.name.includes('Casa') && selectedGoalType !== 'house') {
+        setSelectedGoalType('house');
+      } else if (simulation.name.includes('Sicurezza') && selectedGoalType !== 'general') {
+        setSelectedGoalType('general');
+      }
+    }
+  }, [simulation.name, simulation.duration]);
 
   useEffect(() => {
     if (simulation.monthlyAmount && simulation.duration) {
@@ -98,27 +92,29 @@ export const PACSimulator: React.FC = () => {
     setIsSaving(true);
     
     try {
-      // Chiama l'API per salvare su Supabase
+      // Prepara dati per il salvataggio con metadati goal
+      const simulationData = {
+        user_id: user.id,
+        name: simulation.name,
+        monthly_amount: simulation.monthlyAmount,
+        duration: simulation.duration,
+        expected_return: simulation.expectedReturn,
+        inflation_rate: simulation.inflationRate,
+        initial_amount: simulation.initialAmount,
+        strategy: simulation.strategy,
+        // Metadati goal-driven
+        child_age: childAge,
+        target_age: targetAge,
+        goal_amount: goalAmount,
+        goal_type: selectedGoalType
+      };
+
       const response = await fetch('/api/simulations/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          user_id: user.id,
-          name: simulation.name,
-          monthly_amount: simulation.monthlyAmount,
-          duration: simulation.duration,
-          expected_return: simulation.expectedReturn,
-          inflation_rate: simulation.inflationRate,
-          initial_amount: simulation.initialAmount,
-          strategy: simulation.strategy,
-          // Aggiungi metadati goal
-          child_age: childAge,
-          target_age: targetAge,
-          goal_amount: goalAmount,
-          goal_type: selectedGoalType
-        })
+        body: JSON.stringify(simulationData)
       });
 
       const result = await response.json();
@@ -127,7 +123,7 @@ export const PACSimulator: React.FC = () => {
         throw new Error(result.error || 'Errore nel salvataggio');
       }
 
-      // Aggiorna lo store locale con i dati salvati
+      // Aggiorna lo store locale
       const savedSimulation = {
         ...simulation,
         id: result.data.id,
@@ -138,14 +134,14 @@ export const PACSimulator: React.FC = () => {
       addSimulation(savedSimulation);
       setCurrentSimulation(savedSimulation);
       
-      // Update user stats and check achievements
+      // Update user stats
       const currentStats = useLocalAchievementStore.getState().userStats;
       updateUserStats({
         totalSimulations: currentStats.totalSimulations + 1,
         lastActivityDate: new Date()
       });
       
-      // Check for achievements con metadati goal
+      // Check achievements specifici per family goals
       const newAchievements = checkAchievements({
         type: 'family_goal_created',
         data: {
@@ -157,7 +153,7 @@ export const PACSimulator: React.FC = () => {
         }
       });
       
-      console.log('Piano famiglia salvato:', result.data);
+      console.log('Piano famiglia salvato con successo:', result.data);
       
     } catch (error) {
       console.error('Errore nel salvataggio:', error);
@@ -170,17 +166,19 @@ export const PACSimulator: React.FC = () => {
   const handleExport = () => {
     if (!currentResult) return;
     
-    const data = {
+    const exportData = {
       simulation,
       result: currentResult,
-      childAge,
-      targetAge,
-      goalAmount,
-      goalType: selectedGoalType,
+      familyGoal: {
+        childAge,
+        targetAge,
+        goalAmount,
+        goalType: selectedGoalType
+      },
       exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -188,7 +186,6 @@ export const PACSimulator: React.FC = () => {
     a.click();
     URL.revokeObjectURL(url);
     
-    // Check for export achievement
     checkAchievements({
       type: 'export',
       data: {
@@ -204,15 +201,21 @@ export const PACSimulator: React.FC = () => {
     
     try {
       setIsExporting(true);
-      // Estendi l'export PDF con informazioni goal
-      await exportToPDF(simulation, currentResult, {
-        childAge,
-        targetAge,
-        goalAmount,
-        goalType: selectedGoalType
-      });
       
-      // Check for export achievement
+      // Estendi l'export PDF con informazioni family
+      const pdfData = {
+        simulation,
+        result: currentResult,
+        familyData: {
+          childAge,
+          targetAge,
+          goalAmount,
+          goalType: selectedGoalType
+        }
+      };
+      
+      await exportToPDF(pdfData.simulation, pdfData.result);
+      
       checkAchievements({
         type: 'export',
         data: {
@@ -249,7 +252,7 @@ export const PACSimulator: React.FC = () => {
           Ogni piccolo versamento costante diventa una grande opportunità per il loro domani.
         </p>
 
-        {/* Goal Summary - Mostra quando è stato selezionato un obiettivo */}
+        {/* Goal Summary - Appare quando è stato selezionato un obiettivo */}
         {selectedGoalType && goalAmount && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -287,7 +290,8 @@ export const PACSimulator: React.FC = () => {
               <h2 className="text-xl font-semibold text-slate-800">Obiettivi Familiari</h2>
             </div>
             
-            <ParameterInputsWrapper
+            {/* ParameterInputs diretto - senza wrapper */}
+            <ParameterInputs
               simulation={simulation}
               onUpdate={setSimulation}
             />
@@ -364,10 +368,10 @@ export const PACSimulator: React.FC = () => {
               <p className="text-slate-600">
                 Seleziona un obiettivo per i tuoi figli e scopri il piano personalizzato
               </p>
-              <div className="mt-4 text-sm text-slate-500">
-                <p>• Università: €30k-80k</p>
-                <p>• Prima Casa: €50k+</p>
-                <p>• Sicurezza Generale: personalizzabile</p>
+              <div className="mt-4 text-sm text-slate-500 space-y-1">
+                <p>🎓 Università: €30k-80k</p>
+                <p>🏠 Prima Casa: €50k+</p>
+                <p>💝 Sicurezza Generale: personalizzabile</p>
               </div>
             </div>
           )}
