@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator, TrendingUp, Download, FileText } from 'lucide-react';
+import { Calculator, TrendingUp, Download, FileText, GraduationCap, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ParameterInputs } from './ParameterInputs';
 import { ResultsVisualization } from './ResultsVisualization';
@@ -21,7 +21,7 @@ export const PACSimulator: React.FC = () => {
   
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
-    name: 'Nuova Simulazione',
+    name: 'Piano per i Miei Figli',
     monthlyAmount: 300,
     duration: 20,
     expectedReturn: 6,
@@ -143,7 +143,7 @@ export const PACSimulator: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pac-simulation-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
+    a.download = `piano-famiglia-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     
@@ -188,12 +188,17 @@ export const PACSimulator: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         className="text-center"
       >
-        <h1 className="text-3xl font-bold text-slate-800 mb-4">
-          Simulatore PAC - Piano di Accumulo del Capitale
-        </h1>
-        <p className="text-slate-600 max-w-2xl mx-auto">
-          Esplora il potere dell'interesse composto e scopri come piccoli investimenti costanti 
-          possono trasformarsi in grandi patrimoni nel tempo.
+        <div className="flex items-center justify-center mb-4">
+          <Heart className="w-8 h-8 text-emerald-600 mr-3" />
+          <h1 className="text-3xl font-bold text-slate-800">
+            Pianifica il Futuro dei Tuoi Figli
+          </h1>
+        </div>
+        <p className="text-slate-600 max-w-2xl mx-auto mb-4">
+          Scopri quanto mettere da parte oggi per garantire università, casa e opportunità ai tuoi figli.
+        </p>
+        <p className="text-slate-500 max-w-xl mx-auto text-sm">
+          Ogni piccolo versamento costante diventa una grande opportunità per il loro domani.
         </p>
       </motion.div>
 
@@ -207,8 +212,8 @@ export const PACSimulator: React.FC = () => {
         >
           <div className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100">
             <div className="flex items-center mb-6">
-              <Calculator className="w-6 h-6 text-emerald-600 mr-2" />
-              <h2 className="text-xl font-semibold text-slate-800">Parametri di Simulazione</h2>
+              <GraduationCap className="w-6 h-6 text-emerald-600 mr-2" />
+              <h2 className="text-xl font-semibold text-slate-800">Obiettivi Familiari</h2>
             </div>
             
             <ParameterInputs
@@ -223,7 +228,7 @@ export const PACSimulator: React.FC = () => {
                 className="w-full"
                 disabled={!user || isSaving}
               >
-                {isSaving ? 'Salvataggio...' : 'Salva Simulazione'}
+                {isSaving ? 'Salvataggio...' : 'Salva Piano Famiglia'}
               </ZenButton>
               
               <div className="flex space-x-2">
@@ -242,6 +247,7 @@ export const PACSimulator: React.FC = () => {
                     variant="outline"
                     disabled={!currentResult || isExporting}
                     className="px-3"
+                    title="Esporta Piano Famiglia PDF"
                   >
                     <FileText className="w-4 h-4" />
                   </ZenButton>
@@ -251,6 +257,7 @@ export const PACSimulator: React.FC = () => {
                     variant="outline"
                     disabled={!currentResult}
                     className="px-3"
+                    title="Scarica Dati Simulazione"
                   >
                     <Download className="w-4 h-4" />
                   </ZenButton>
@@ -272,10 +279,13 @@ export const PACSimulator: React.FC = () => {
           ) : (
             <div className="bg-white rounded-xl p-8 shadow-lg border border-emerald-100 text-center">
               <div className="text-slate-400 mb-4">
-                <Calculator className="w-16 h-16 mx-auto" />
+                <GraduationCap className="w-16 h-16 mx-auto" />
               </div>
+              <h3 className="text-lg font-semibold text-slate-700 mb-2">
+                Inizia a Pianificare
+              </h3>
               <p className="text-slate-600">
-                Imposta i parametri per vedere la simulazione
+                Seleziona un obiettivo per i tuoi figli e scopri il piano personalizzato
               </p>
             </div>
           )}
@@ -293,6 +303,32 @@ export const PACSimulator: React.FC = () => {
         </motion.div>
       )}
 
+      {/* Educational Note */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8 }}
+        className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200"
+      >
+        <h3 className="text-lg font-semibold text-slate-800 mb-3 flex items-center">
+          <span className="mr-2">💡</span>
+          Perché Iniziare Presto Fa la Differenza
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600">
+          <div>
+            <strong className="text-slate-700">Tempo = Alleato:</strong> Più anni hai a disposizione, 
+            meno devi versare ogni mese per raggiungere lo stesso obiettivo.
+          </div>
+          <div>
+            <strong className="text-slate-700">Interesse Composto:</strong> I guadagni generano altri guadagni, 
+            creando un effetto "palla di neve" che accelera nel tempo.
+          </div>
+          <div>
+            <strong className="text-slate-700">Flessibilità:</strong> Un piano a lungo termine ti permette 
+            di adattarti ai cambiamenti della vita familiare.
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 };
