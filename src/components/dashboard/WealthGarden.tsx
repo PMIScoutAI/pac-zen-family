@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, Target, Calendar, Scaling as Seedling, X } from 'lucide-react';
+import { TrendingUp, Target, Calendar, Scaling as Seedling, X, GraduationCap, Home, Plane } from 'lucide-react';
 import { useUserStore } from '../../stores/userStore';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
@@ -209,23 +209,23 @@ export const WealthGarden: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
         <div className="relative z-10">
           <h1 className="text-3xl font-bold mb-2">
-            Benvenuto nel tuo Giardino degli Investimenti, {user.username}
+            Il Tuo Piano Famiglia, {user.username}
           </h1>
           <p className="text-emerald-100 mb-6">
-            Dove la pazienza fa crescere la ricchezza con serenità
+            Stai costruendo il futuro dei tuoi figli - ogni versamento è un passo verso i loro sogni
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
               <div className="text-3xl font-bold">{formatCurrency(investmentStats.total)}</div>
-              <div className="text-emerald-200">Investito Realmente</div>
+              <div className="text-emerald-200">Capitale per il Futuro</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">{userStats.totalSimulations}</div>
-              <div className="text-emerald-200">Simulazioni Create</div>
+              <div className="text-emerald-200">Piani Famiglia Attivi</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">{userStats.totalZenPoints}</div>
-              <div className="text-emerald-200">Punti Zen</div>
+              <div className="text-emerald-200">Punti Serenità</div>
             </div>
           </div>
         </div>
@@ -240,7 +240,7 @@ export const WealthGarden: React.FC = () => {
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-xl font-semibold text-slate-800">Livello di Consapevolezza</h2>
+            <h2 className="text-xl font-semibold text-slate-800">Livello di Pianificazione Familiare</h2>
             <p className="text-slate-600">{currentLevel.name}</p>
           </div>
           <div className={`w-16 h-16 bg-gradient-to-r ${currentLevel.color} rounded-full flex items-center justify-center text-2xl`}>
@@ -268,7 +268,7 @@ export const WealthGarden: React.FC = () => {
       </motion.div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -277,7 +277,7 @@ export const WealthGarden: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm">Patrimonio Virtuale</p>
+              <p className="text-slate-600 text-sm">Obiettivi Familiari</p>
               <p className="text-2xl font-bold text-slate-800">{formatCurrency(investmentStats.total)}</p>
             </div>
             <Target className="w-8 h-8 text-teal-500" />
@@ -292,7 +292,7 @@ export const WealthGarden: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm">Giorni Attivi</p>
+              <p className="text-slate-600 text-sm">Costanza nel Piano</p>
               <p className="text-2xl font-bold text-slate-800">{userStats.currentStreakDays}</p>
             </div>
             <Calendar className="w-8 h-8 text-cyan-500" />
@@ -307,7 +307,7 @@ export const WealthGarden: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm">Investimenti Reali</p>
+              <p className="text-slate-600 text-sm">Passi Concreti</p>
               <p className="text-2xl font-bold text-slate-800">{investmentStats.count}</p>
             </div>
             <Seedling className="w-8 h-8 text-blue-500" />
@@ -315,38 +315,79 @@ export const WealthGarden: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Call to Action */}
+      {/* Obiettivi Familiari Preview */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
+        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
+      >
+        <h3 className="text-xl font-semibold text-slate-800 mb-6">Obiettivi per i Tuoi Figli</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Università */}
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+            <div className="flex items-center mb-3">
+              <GraduationCap className="w-6 h-6 text-blue-600 mr-2" />
+              <h4 className="font-semibold text-slate-800">Università</h4>
+            </div>
+            <p className="text-sm text-slate-600 mb-2">Garantisci ai tuoi figli l'istruzione che meritano</p>
+            <p className="text-xs text-slate-500">Da €30.000 (Italia) a €80.000 (Estero)</p>
+          </div>
+
+          {/* Prima Casa */}
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200">
+            <div className="flex items-center mb-3">
+              <Home className="w-6 h-6 text-green-600 mr-2" />
+              <h4 className="font-semibold text-slate-800">Prima Casa</h4>
+            </div>
+            <p className="text-sm text-slate-600 mb-2">Un anticipo per la loro indipendenza</p>
+            <p className="text-xs text-slate-500">Da €50.000 a €150.000</p>
+          </div>
+
+          {/* Esperienze */}
+          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-4 border border-orange-200">
+            <div className="flex items-center mb-3">
+              <Plane className="w-6 h-6 text-orange-600 mr-2" />
+              <h4 className="font-semibold text-slate-800">Esperienze</h4>
+            </div>
+            <p className="text-sm text-slate-600 mb-2">Viaggi studio, Erasmus, master</p>
+            <p className="text-xs text-slate-500">Da €10.000 a €25.000</p>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Call to Action */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7 }}
         className="bg-gradient-to-r from-slate-50 to-emerald-50 rounded-xl p-8 border border-emerald-200"
       >
         <div className="text-center">
           <h3 className="text-2xl font-bold text-slate-800 mb-4">
-            Pronto per il Prossimo Passo?
+            Pianifica il Futuro dei Tuoi Figli
           </h3>
           <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
-            Esplora nuovi scenari di investimento e scopri come far crescere il tuo patrimonio
-            con la saggezza del tempo e la potenza dell'interesse composto.
+            Università, casa, viaggi studio: scopri come garantire le loro opportunità con serenità.
+            Ogni piccolo versamento oggi diventa una grande opportunità domani.
           </p>
-          <div className="flex justify-center space-x-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link to="/simulator">
               <ZenButton variant="primary" size="lg">
-                Inizia una Nuova Simulazione
+                Simula Obiettivi per i Tuoi Figli
               </ZenButton>
             </Link>
-            {/* Modifica: Button per aprire modale invece di Link */}
             <ZenButton 
               variant="zen" 
               size="lg"
               onClick={() => setShowInvestmentModal(true)}
             >
-              Traccia i Tuoi Investimenti
+              Pianifica il Loro Futuro
             </ZenButton>
             <Link to="/achievements">
               <ZenButton variant="outline" size="lg">
-                Visualizza Traguardi
+                Visualizza Progressi Famiglia
               </ZenButton>
             </Link>
           </div>
@@ -371,7 +412,7 @@ export const WealthGarden: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">Aggiungi Investimento</h2>
+                <h2 className="text-2xl font-bold text-gray-800">Registra Investimento per la Famiglia</h2>
                 <button
                   onClick={() => setShowInvestmentModal(false)}
                   className="text-gray-500 hover:text-gray-700"
