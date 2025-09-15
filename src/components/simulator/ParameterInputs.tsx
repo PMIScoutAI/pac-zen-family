@@ -132,26 +132,30 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     setShowAdvanced(true);
   };
 
+  // AGGIORNATE: Strategie con tassi di interesse
   const strategies = [
     {
       value: 'conservativo',
       label: 'Conservativo',
       description: 'Basso rischio, rendimenti stabili',
-      color: 'emerald',
+      rate: 4,
+      detail: 'Obbligazioni e fondi a basso rischio (3-5% annuo)',
       icon: Shield
     },
     {
       value: 'moderato',
       label: 'Moderato',
       description: 'Equilibrio rischio-rendimento',
-      color: 'teal',
+      rate: 6,
+      detail: 'Mix equilibrato azioni/obbligazioni (5-7% annuo)',
       icon: TrendingUp
     },
     {
       value: 'aggressivo',
       label: 'Aggressivo',
       description: 'Alto potenziale, maggiore volatilità',
-      color: 'red',
+      rate: 8,
+      detail: 'Prevalenza azionaria e mercati emergenti (7-10% annuo)',
       icon: TrendingUp
     }
   ];
@@ -490,7 +494,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
         />
       </div>
 
-      {/* Strategy Selection */}
+      {/* Strategy Selection FISSATA con INFO TASSI */}
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-3">
           Approccio di Investimento
@@ -498,32 +502,51 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
         <div className="space-y-2">
           {strategies.map((strategy) => {
             const IconComponent = strategy.icon;
+            const isSelected = simulation.strategy === strategy.value;
+            
             return (
               <motion.div
                 key={strategy.value}
                 whileHover={{ scale: 1.02 }}
                 className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                  simulation.strategy === strategy.value
-                    ? `border-${strategy.color}-500 bg-${strategy.color}-50`
+                  isSelected
+                    ? 'border-emerald-500 bg-emerald-50'
                     : 'border-slate-200 hover:border-slate-300'
                 }`}
                 onClick={() => handleStrategyChange(strategy.value as PACSimulation['strategy'])}
               >
                 <div className="flex items-center">
-                  <IconComponent className={`w-5 h-5 text-${strategy.color}-600 mr-3`} />
+                  <IconComponent className={`w-5 h-5 mr-3 ${
+                    isSelected ? 'text-emerald-600' : 'text-slate-600'
+                  }`} />
                   <div className="flex-1">
                     <div className="font-medium text-slate-800">{strategy.label}</div>
                     <div className="text-sm text-slate-600">{strategy.description}</div>
+                    {/* NUOVO: Info tasso */}
+                    <div className="text-xs text-slate-500 mt-1">
+                      Rendimento stimato: ~{strategy.rate}% annuo
+                    </div>
                   </div>
-                  <div className={`w-4 h-4 rounded-full border-2 ${
-                    simulation.strategy === strategy.value
-                      ? `border-${strategy.color}-500 bg-${strategy.color}-500`
+                  <div className={`w-4 h-4 rounded-full border-2 transition-all ${
+                    isSelected
+                      ? 'border-emerald-500 bg-emerald-500'
                       : 'border-slate-300'
                   }`} />
                 </div>
               </motion.div>
             );
           })}
+        </div>
+        
+        {/* NUOVO: Note metodologiche */}
+        <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <h4 className="text-sm font-semibold text-blue-800 mb-2">📊 Metodologia</h4>
+          <div className="text-xs text-blue-700 space-y-1">
+            <p><strong>Conservativo:</strong> Obbligazioni e fondi a basso rischio (3-5% annuo)</p>
+            <p><strong>Moderato:</strong> Mix equilibrato azioni/obbligazioni (5-7% annuo)</p>
+            <p><strong>Aggressivo:</strong> Prevalenza azionaria e mercati emergenti (7-10% annuo)</p>
+            <p className="pt-1 border-t border-blue-300"><strong>Nota:</strong> I rendimenti sono stime basate su dati storici. I risultati effettivi possono variare.</p>
+          </div>
         </div>
       </div>
 
