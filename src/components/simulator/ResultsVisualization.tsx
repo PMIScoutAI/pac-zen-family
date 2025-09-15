@@ -30,8 +30,8 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     }).format(value);
   };
 
-  // Calcola milestone dinamici basati su età reali
-  const generateMilestones = () => {
+  // Calcola milestone dinamici basati su età reali del figlio
+  const generateDynamicMilestones = () => {
     const milestones = [];
     const yearsToTarget = targetAge - childAge;
     
@@ -45,45 +45,71 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
       value: simulation.initialAmount
     });
 
-    // Milestone intermedi basati su età target
-    if (yearsToTarget >= 5) {
+    // Milestone intermedi dinamici basati su età target
+    if (yearsToTarget >= 6) {
       const midYear = Math.floor(yearsToTarget / 2);
       const midAge = childAge + midYear;
       const midValue = result.yearlyBreakdown[midYear]?.value || 0;
       
+      // Determina evento basato sull'età intermedia
       let midEvent = 'A Metà Strada';
-      if (midAge <= 14) midEvent = 'Scuola Media';
-      else if (midAge <= 18) midEvent = 'Liceo';
-      else if (midAge <= 22) midEvent = 'Università';
+      let midIcon = '📚';
+      
+      if (midAge <= 11) {
+        midEvent = 'Scuola Elementare';
+        midIcon = '📚';
+      } else if (midAge <= 14) {
+        midEvent = 'Scuola Media';
+        midIcon = '📚';
+      } else if (midAge <= 18) {
+        midEvent = 'Liceo';
+        midIcon = '🎓';
+      } else if (midAge <= 22) {
+        midEvent = 'Università';
+        midIcon = '🎓';
+      } else {
+        midEvent = 'Giovane Adulto';
+        midIcon = '🎯';
+      }
       
       milestones.push({
         year: midYear,
         age: midAge,
         event: midEvent,
         description: `Capitale accumulato: ${formatCurrency(midValue)}`,
-        icon: midAge <= 14 ? '📚' : midAge <= 18 ? '🎓' : '🎯',
+        icon: midIcon,
         value: midValue
       });
     }
 
-    // Milestone finale dinamico
-    const finalEvent = targetAge <= 18 ? 'Diploma e Università' : 
-                      targetAge <= 25 ? 'Indipendenza e Casa' : 
-                      'Obiettivo Raggiunto';
+    // Milestone finale dinamico basato su età target
+    let finalEvent = 'Obiettivo Raggiunto';
+    let finalIcon = '🎯';
+    
+    if (targetAge <= 18) {
+      finalEvent = 'Diploma e Università';
+      finalIcon = '🎓';
+    } else if (targetAge <= 25) {
+      finalEvent = 'Indipendenza e Casa';
+      finalIcon = '🏠';
+    } else if (targetAge <= 30) {
+      finalEvent = 'Vita Adulta';
+      finalIcon = '🎯';
+    }
     
     milestones.push({
       year: yearsToTarget,
       age: targetAge,
       event: finalEvent,
       description: `Capitale finale: ${formatCurrency(result.finalValue)}`,
-      icon: targetAge <= 18 ? '🎓' : targetAge <= 25 ? '🏠' : '🎯',
+      icon: finalIcon,
       value: result.finalValue
     });
 
     return milestones;
   };
 
-  const milestones = generateMilestones();
+  const milestones = generateDynamicMilestones();
 
   // Determina se il piano è sufficiente per l'obiettivo
   const isGoalMet = result.finalValue >= goalAmount;
@@ -135,7 +161,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Timeline Dinamica */}
+      {/* Timeline Dinamica - Ora usa età reali */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -183,66 +209,11 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Confronto Obiettivo vs Risultato */}
+      {/* Chart Semplificato con età reali */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
-        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
-      >
-        <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
-          Obiettivo vs Risultato
-        </h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 text-center">
-            <h4 className="font-semibold text-slate-800 mb-2">Obiettivo Pianificato</h4>
-            <p className="text-3xl font-bold text-blue-600">{formatCurrency(goalAmount)}</p>
-            <p className="text-sm text-slate-600">Quello che vuoi garantire</p>
-          </div>
-          
-          <div className={`rounded-lg p-4 border text-center ${
-            isGoalMet 
-              ? 'bg-emerald-50 border-emerald-200' 
-              : 'bg-amber-50 border-amber-200'
-          }`}>
-            <h4 className="font-semibold text-slate-800 mb-2">Risultato del Piano</h4>
-            <p className={`text-3xl font-bold ${
-              isGoalMet ? 'text-emerald-600' : 'text-amber-600'
-            }`}>
-              {formatCurrency(result.finalValue)}
-            </p>
-            <p className="text-sm text-slate-600">
-              {isGoalMet 
-                ? `Obiettivo superato di ${formatCurrency(surplus)}`
-                : `Servono ${formatCurrency(shortfall)} in più`
-              }
-            </p>
-          </div>
-        </div>
-
-        {/* Progress Bar Visiva */}
-        <div className="mt-6">
-          <div className="flex justify-between text-sm text-slate-600 mb-2">
-            <span>Progresso verso obiettivo</span>
-            <span>{Math.min(Math.round((result.finalValue / goalAmount) * 100), 100)}%</span>
-          </div>
-          <div className="w-full bg-slate-200 rounded-full h-3">
-            <div 
-              className={`h-3 rounded-full transition-all duration-1000 ${
-                isGoalMet ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-              style={{ width: `${Math.min((result.finalValue / goalAmount) * 100, 100)}%` }}
-            />
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Chart Semplificato */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7 }}
         className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
       >
         <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
@@ -325,11 +296,11 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Dettagli Espandibili */}
+      {/* Dettagli Espandibili - Aggiornati dinamicamente */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.9 }}
+        transition={{ delay: 0.7 }}
         className="bg-white rounded-xl shadow-lg border border-emerald-100"
       >
         <button
