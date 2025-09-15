@@ -32,7 +32,7 @@ export const PACSimulator: React.FC = () => {
     userId: user?.id || ''
   });
 
-  // Stati per goal-driven approach - CRITICI per il funzionamento
+  // Stati per goal-driven approach - AGGIORNATI per sync
   const [childAge, setChildAge] = useState(8);
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
@@ -42,6 +42,16 @@ export const PACSimulator: React.FC = () => {
   const [scenarios, setScenarios] = useState<any>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // NUOVO: Callback per gestire i cambiamenti dal ParameterInputs
+  const handleAgeAndGoalChange = (newChildAge: number, newTargetAge: number, newGoalAmount: number, goalType?: string) => {
+    setChildAge(newChildAge);
+    setTargetAge(newTargetAge);
+    setGoalAmount(newGoalAmount);
+    if (goalType) {
+      setSelectedGoalType(goalType);
+    }
+  };
 
   // Hook per tracciare i cambiamenti nel nome della simulazione e estrarre metadati goal
   useEffect(() => {
@@ -290,10 +300,11 @@ export const PACSimulator: React.FC = () => {
               <h2 className="text-xl font-semibold text-slate-800">Obiettivi Familiari</h2>
             </div>
             
-            {/* ParameterInputs diretto - senza wrapper */}
+            {/* ParameterInputs con callback aggiornato */}
             <ParameterInputs
               simulation={simulation}
               onUpdate={setSimulation}
+              onAgeChange={handleAgeAndGoalChange}
             />
             
             <div className="mt-6 space-y-3">
