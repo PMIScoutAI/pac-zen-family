@@ -34,14 +34,17 @@ const LandingPage: React.FC = () => {
                 </svg>
               </div>
               <h1 className="text-5xl md:text-6xl font-bold text-slate-900 tracking-tight">
-                Pac-Zen
+                Pac-Zen Family
               </h1>
             </div>
             <p className="text-xl md:text-2xl text-slate-600 mb-4 max-w-2xl mx-auto font-medium">
-              Il Simulatore PAC che Porta Serenità ai Tuoi Investimenti
+              Il piano sereno per il futuro dei tuoi figli
             </p>
             <p className="text-lg text-slate-500 mb-8 max-w-xl mx-auto">
-              Investi con calma. Cresci con costanza.
+              Investi per dare un futuro a chi ami.
+            </p>
+            <p className="text-base text-slate-400 mb-8 max-w-lg mx-auto">
+              Dalla prima nascita all'università: costruisci il loro domani con serenità
             </p>
             
             {/* CTA Buttons con design moderno */}
@@ -50,7 +53,7 @@ const LandingPage: React.FC = () => {
                 href="/register"
                 className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:from-emerald-700 hover:to-teal-700"
               >
-                <span className="relative">Inizia il Tuo Percorso Zen</span>
+                <span className="relative">Inizia il Piano per i Tuoi Figli</span>
                 <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               </a>
               
@@ -58,14 +61,14 @@ const LandingPage: React.FC = () => {
                 href="/login"
                 className="inline-flex items-center px-8 py-4 text-lg font-semibold text-emerald-700 bg-white/80 backdrop-blur-sm border border-emerald-200 rounded-xl hover:bg-white hover:border-emerald-300 transition-all duration-300 shadow-sm hover:shadow-md"
               >
-                Accedi al tuo account
+                Accedi al tuo piano famiglia
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Sezione Chat - Design moderno come Velaro */}
+      {/* Sezione Chat - Design moderno aggiornato */}
       <div className="relative bg-white/60 backdrop-blur-sm py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Citazione Ispiratrice */}
@@ -79,10 +82,10 @@ const LandingPage: React.FC = () => {
             <div className="space-y-8">
               <div>
                 <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
-                  Scopri se i PAC sono <span className="text-emerald-600">giusti per te</span>
+                  Il futuro dei tuoi figli <span className="text-emerald-600">inizia con una domanda</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  Il nostro assistente AI ti aiuterà a capire se i Piani di Accumulo Capitale possono aiutarti a raggiungere i tuoi obiettivi finanziari.
+                  Il nostro assistente AI ti aiuterà a capire come garantire università, casa e sicurezza economica ai tuoi figli.
                 </p>
               </div>
 
@@ -93,8 +96,8 @@ const LandingPage: React.FC = () => {
                     <span className="text-2xl">💰</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">A che punto sei?</h3>
-                    <p className="text-slate-600">Simulazione basata sulla tua situazione finanziaria specifica</p>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Quanto costa davvero il futuro?</h3>
+                    <p className="text-slate-600">Calcola università, casa, viaggi studio per i tuoi figli</p>
                   </div>
                 </div>
                 
@@ -103,8 +106,8 @@ const LandingPage: React.FC = () => {
                     <span className="text-2xl">📊</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Simulazioni Realistiche</h3>
-                    <p className="text-slate-600">Proiezioni basate su dati storici e scenari reali</p>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Piani realistici per ogni famiglia</h3>
+                    <p className="text-slate-600">Simulazioni basate sull'età dei tuoi figli e i tuoi obiettivi</p>
                   </div>
                 </div>
                 
@@ -113,8 +116,8 @@ const LandingPage: React.FC = () => {
                     <span className="text-2xl">🧘</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Approccio Zen</h3>
-                    <p className="text-slate-600">Strategie di investimento senza stress e ansia</p>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Investi con serenità, non con ansia</h3>
+                    <p className="text-slate-600">Pianifica il futuro senza stress, un piccolo passo alla volta</p>
                   </div>
                 </div>
               </div>
@@ -142,27 +145,27 @@ const LandingPage: React.FC = () => {
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-slate-800 mb-4">
-                  Avvertenza Importante per gli Investitori
+                  Importante per i Genitori che Pianificano
                 </h3>
                 <p className="text-sm text-slate-700 mb-6 font-medium">
-                  PAC-Zen è uno strumento di simulazione educativa e non fornisce consulenza finanziaria personalizzata.
+                  PAC-Zen Family è uno strumento di simulazione educativa dedicato alle famiglie che vogliono pianificare il futuro dei propri figli.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
                   <div className="space-y-4">
                     <p>
-                      <strong className="text-slate-700">Natura del servizio:</strong> Le simulazioni sono basate su dati storici e non garantiscono risultati futuri
+                      <strong className="text-slate-700">Strumento educativo familiare:</strong> Le simulazioni ti aiutano a capire quanto mettere da parte per i tuoi figli
                     </p>
                     <p>
                       <strong className="text-slate-700">Rischi degli investimenti:</strong> Ogni investimento comporta il rischio di perdite. I rendimenti passati non sono indicativi di quelli futuri
                     </p>
                     <p>
-                      <strong className="text-slate-700">Consultazione professionale:</strong> Prima di prendere decisioni d'investimento, consulta sempre un consulente finanziario qualificato
+                      <strong className="text-slate-700">Ogni famiglia è unica:</strong> Consulta sempre un consulente per decisioni importanti sui tuoi risparmi
                     </p>
                   </div>
                   <div className="space-y-4">
                     <p>
-                      <strong className="text-slate-700">Natura educativa:</strong> Strumento di simulazione a scopo puramente educativo e informativo
+                      <strong className="text-slate-700">Crescita graduale:</strong> I PAC sono uno strumento, non l'unica soluzione per il futuro dei tuoi figli
                     </p>
                     <p>
                       <strong className="text-slate-700">Dati personali:</strong> I tuoi dati rimangono sul tuo dispositivo e non vengono condivisi con terzi
@@ -240,8 +243,8 @@ function App() {
           element={
             <AuthRoute>
               <AuthLayout 
-                title="Bentornato nel Tuo Spazio Zen" 
-                subtitle="Continua il tuo percorso di pianificazione finanziaria"
+                title="Bentornato nel Tuo Piano Famiglia" 
+                subtitle="Continua a costruire il futuro dei tuoi figli"
               >
                 <LoginForm />
               </AuthLayout>
@@ -254,8 +257,8 @@ function App() {
           element={
             <AuthRoute>
               <AuthLayout 
-                title="Inizia il Tuo Percorso di Equilibrio" 
-                subtitle="Scopri come investire con serenità e crescere con costanza"
+                title="Inizia il Piano per i Tuoi Figli" 
+                subtitle="Scopri come garantire università, casa e sicurezza ai tuoi figli"
               >
                 <RegisterForm />
               </AuthLayout>
