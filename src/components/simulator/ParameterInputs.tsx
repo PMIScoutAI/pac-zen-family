@@ -413,7 +413,28 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
           </button>
           
           <button
-            onClick={() => setSelectedQuickGoal(null)}
+            onClick={() => {
+              // RESET COMPLETO - mostra tutte e 3 le card
+              setSelectedQuickGoal(null);
+              setShowAdvanced(false);
+              setChildAge(8);
+              setTargetAge(18);
+              setGoalAmount(30000);
+              
+              // Reset simulazione ai valori di default
+              onUpdate({
+                ...simulation,
+                name: 'Piano per i Miei Figli',
+                monthlyAmount: 300,
+                duration: 10,
+                strategy: 'moderato'
+              });
+              
+              // Notifica parent del reset
+              if (onAgeChange) {
+                onAgeChange(8, 18, 30000, undefined);
+              }
+            }}
             className="w-full px-4 py-2 text-emerald-600 border border-emerald-600 rounded-lg hover:bg-emerald-50 transition-colors"
           >
             Cambia Obiettivo
@@ -426,14 +447,28 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
   // Mostra i parametri avanzati
   return (
     <div className="space-y-6">
-      {/* Back Button */}
+      {/* Back Button con RESET COMPLETO */}
       <button
         onClick={() => {
-          if (selectedQuickGoal === 'custom') {
-            setSelectedQuickGoal(null);
-            setShowAdvanced(false);
-          } else {
-            setShowAdvanced(false);
+          // RESET COMPLETO SEMPRE - mostra tutte e 3 le card
+          setSelectedQuickGoal(null);
+          setShowAdvanced(false);
+          setChildAge(8);
+          setTargetAge(18);
+          setGoalAmount(30000);
+          
+          // Reset simulazione ai valori di default
+          onUpdate({
+            ...simulation,
+            name: 'Piano per i Miei Figli',
+            monthlyAmount: 300,
+            duration: 10,
+            strategy: 'moderato'
+          });
+          
+          // Notifica parent del reset
+          if (onAgeChange) {
+            onAgeChange(8, 18, 30000, undefined);
           }
         }}
         className="text-sm text-slate-600 hover:text-slate-800 mb-4"
