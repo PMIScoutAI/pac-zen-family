@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { TrendingUp, DollarSign, Target, Clock, GraduationCap, Calendar, Baby, Gift } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { TrendingUp, Target, Clock, Gift, ChevronDown, ChevronUp } from 'lucide-react';
 import { SimulationResult, PACSimulation } from '../../types/simulation.types';
 
 interface ResultsVisualizationProps {
@@ -10,7 +10,7 @@ interface ResultsVisualizationProps {
 }
 
 export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ result, simulation }) => {
-  const [chartView, setChartView] = useState<'line' | 'bar'>('line');
+  const [showDetails, setShowDetails] = useState(false);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('it-IT', {
@@ -21,335 +21,265 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({ resu
     }).format(value);
   };
 
-  const gainPercentage = ((result.totalGain / result.totalInvested) * 100);
-  const monthlyGain = result.totalGain / (simulation.duration * 12);
-
-  // Calcola milestone familiari (assumendo età iniziale di 8 anni per demo)
+  // Calcola milestone semplificati
   const currentChildAge = 8;
-  const milestones = [
-    { age: 14, event: 'Scuola Media', icon: '📚', year: 6 },
-    { age: 18, event: 'Diploma', icon: '🎓', year: 10 },
-    { age: 21, event: 'Laurea Triennale', icon: '🎓', year: 13 },
-    { age: 25, event: 'Indipendenza', icon: '🏠', year: 17 }
-  ].filter(m => m.year <= simulation.duration);
+  const finalAge = currentChildAge + simulation.duration;
+  const midPointYear = Math.floor(simulation.duration / 2);
+  const midPointAge = currentChildAge + midPointYear;
+  const midPointValue = result.yearlyBreakdown[midPointYear]?.value || 0;
 
-  // Calcola inflazione sui costi
-  const inflationAdjustedValue = result.finalValue / Math.pow(1 + simulation.inflationRate / 100, simulation.duration);
-  const futureGoalCost = 30000 * Math.pow(1 + simulation.inflationRate / 100, simulation.duration); // Es. università
+  // Determina se il piano è sufficiente (assumendo obiettivo università)
+  const estimatedGoal = 30000;
+  const isGoalMet = result.finalValue >= estimatedGoal;
+  const surplus = result.finalValue - estimatedGoal;
 
   return (
     <div className="space-y-6">
-      {/* Key Metrics - Family Oriented */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1 }}
-          className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-4 text-white"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-emerald-100 text-sm">Capitale per tuo Figlio</p>
-              <p className="text-xl font-bold">{formatCurrency(result.finalValue)}</p>
-            </div>
-            <Gift className="w-8 h-8 text-emerald-200" />
-          </div>
-        </motion.div>
+      {/* Hero Result */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.1 }}
+        className="bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 rounded-2xl p-8 text-white text-center"
+      >
+        <div className="mb-4">
+          <Gift className="w-16 h-16 mx-auto mb-4 opacity-90" />
+          <h2 className="text-2xl md:text-3xl font-bold mb-2">
+            {formatCurrency(result.finalValue)}
+          </h2>
+          <p className="text-emerald-100 text-lg">
+            Il regalo per il futuro di tuo figlio
+          </p>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl p-4 text-white"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-teal-100 text-sm">Totale Versato</p>
-              <p className="text-xl font-bold">{formatCurrency(result.totalInvested)}</p>
-            </div>
-            <DollarSign className="w-8 h-8 text-teal-200" />
+        <div className="grid grid-cols-2 gap-4 mt-6">
+          <div className="text-center">
+            <div className="text-xl font-bold">{formatCurrency(simulation.monthlyAmount)}</div>
+            <div className="text-emerald-200 text-sm">al mese</div>
           </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl p-4 text-white"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-cyan-100 text-sm">Crescita Extra</p>
-              <p className="text-xl font-bold">{formatCurrency(result.totalGain)}</p>
-            </div>
-            <TrendingUp className="w-8 h-8 text-cyan-200" />
+          <div className="text-center">
+            <div className="text-xl font-bold">{simulation.duration} anni</div>
+            <div className="text-emerald-200 text-sm">di impegno</div>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4 }}
-          className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-4 text-white"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-blue-100 text-sm">Anni al Traguardo</p>
-              <p className="text-xl font-bold">{simulation.duration}</p>
-            </div>
-            <Clock className="w-8 h-8 text-blue-200" />
+        {/* Success Indicator */}
+        <div className={`mt-6 p-4 rounded-xl ${isGoalMet ? 'bg-white/20' : 'bg-yellow-500/20'}`}>
+          <div className="text-sm font-medium">
+            {isGoalMet 
+              ? `✅ Obiettivo raggiunto con ${formatCurrency(surplus)} di margine!`
+              : `⚠️ Considera di aumentare il versamento mensile`
+            }
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
 
-      {/* Timeline Familiare */}
+      {/* Timeline Semplificata */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
+      >
+        <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
+          Il Viaggio di tuo Figlio
+        </h3>
+        
+        <div className="relative">
+          {/* Timeline Line */}
+          <div className="absolute left-1/2 transform -translate-x-0.5 top-8 bottom-8 w-0.5 bg-emerald-200 hidden md:block"></div>
+          
+          <div className="space-y-8 md:space-y-12">
+            {/* Oggi */}
+            <div className="flex flex-col md:flex-row items-center text-center md:text-left">
+              <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center text-white font-bold mb-4 md:mb-0 md:mr-6">
+                OGGI
+              </div>
+              <div>
+                <h4 className="font-semibold text-slate-800 text-lg">
+                  Inizi il Piano - {currentChildAge} anni
+                </h4>
+                <p className="text-slate-600">
+                  Primo versamento: {formatCurrency(simulation.monthlyAmount)}
+                </p>
+              </div>
+            </div>
+
+            {/* Metà percorso */}
+            <div className="flex flex-col md:flex-row items-center text-center md:text-left md:flex-row-reverse">
+              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl mb-4 md:mb-0 md:ml-6">
+                📚
+              </div>
+              <div>
+                <h4 className="font-semibold text-slate-800 text-lg">
+                  A Metà Strada - {midPointAge} anni
+                </h4>
+                <p className="text-slate-600">
+                  Capitale accumulato: {formatCurrency(midPointValue)}
+                </p>
+              </div>
+            </div>
+
+            {/* Obiettivo */}
+            <div className="flex flex-col md:flex-row items-center text-center md:text-left">
+              <div className="w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white text-2xl mb-4 md:mb-0 md:mr-6">
+                🎯
+              </div>
+              <div>
+                <h4 className="font-semibold text-slate-800 text-lg">
+                  Obiettivo Raggiunto - {finalAge} anni
+                </h4>
+                <p className="text-slate-600">
+                  Capitale finale: {formatCurrency(result.finalValue)}
+                </p>
+                <p className="text-emerald-600 font-medium">
+                  Pronto per l'università!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Chart Semplificato */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
         className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
       >
-        <h3 className="text-xl font-semibold text-slate-800 mb-6 flex items-center">
-          <Calendar className="w-6 h-6 text-emerald-600 mr-2" />
-          Timeline del Futuro di tuo Figlio
+        <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
+          Come Cresce il Capitale
         </h3>
-        
-        <div className="relative">
-          {/* Timeline Line */}
-          <div className="absolute left-8 top-8 bottom-8 w-0.5 bg-emerald-200"></div>
-          
-          <div className="space-y-6">
-            {/* Milestone Oggi */}
-            <div className="flex items-start">
-              <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center text-white font-bold text-sm relative z-10">
-                OGGI
-              </div>
-              <div className="ml-4 pt-2">
-                <h4 className="font-semibold text-slate-800">Inizi il Piano Famiglia</h4>
-                <p className="text-slate-600 text-sm">
-                  Tuo figlio ha {currentChildAge} anni • Capitale iniziale: {formatCurrency(simulation.initialAmount)}
-                </p>
-              </div>
-            </div>
 
-            {/* Milestone Intermedi */}
-            {milestones.map((milestone, index) => (
-              <div key={milestone.age} className="flex items-start">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-2xl relative z-10">
-                  {milestone.icon}
-                </div>
-                <div className="ml-4 pt-2">
-                  <h4 className="font-semibold text-slate-800">
-                    {milestone.event} - {milestone.age} anni
-                  </h4>
-                  <p className="text-slate-600 text-sm">
-                    Anno {milestone.year} • Capitale accumulato: {formatCurrency(result.yearlyBreakdown[milestone.year - 1]?.value || 0)}
-                  </p>
-                </div>
-              </div>
-            ))}
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={result.yearlyBreakdown}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis 
+                dataKey="year" 
+                stroke="#64748b"
+                tick={{ fill: '#64748b', fontSize: 12 }}
+              />
+              <YAxis 
+                stroke="#64748b"
+                tick={{ fill: '#64748b', fontSize: 12 }}
+                tickFormatter={(value) => `€${(value / 1000).toFixed(0)}k`}
+              />
+              <Tooltip
+                formatter={(value: number, name: string) => [
+                  formatCurrency(value),
+                  name === 'invested' ? 'Versato' : 'Valore Totale'
+                ]}
+                labelFormatter={(label) => `Anno ${label}`}
+                contentStyle={{
+                  backgroundColor: 'white',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  fontSize: '14px'
+                }}
+              />
+              <Line
+                type="monotone"
+                dataKey="invested"
+                stroke="#64748b"
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                dot={false}
+                name="invested"
+              />
+              <Line
+                type="monotone"
+                dataKey="value"
+                stroke="#10b981"
+                strokeWidth={4}
+                dot={false}
+                name="value"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
 
-            {/* Milestone Finale */}
-            <div className="flex items-start">
-              <div className="w-16 h-16 bg-gradient-to-br from-gold-500 to-yellow-600 rounded-full flex items-center justify-center text-2xl relative z-10">
-                🎯
-              </div>
-              <div className="ml-4 pt-2">
-                <h4 className="font-semibold text-slate-800">
-                  Obiettivo Raggiunto - {currentChildAge + simulation.duration} anni
-                </h4>
-                <p className="text-slate-600 text-sm">
-                  Anno {simulation.duration} • Capitale finale: {formatCurrency(result.finalValue)}
-                </p>
-                <p className="text-emerald-600 text-sm font-medium">
-                  Il futuro di tuo figlio è al sicuro!
-                </p>
-              </div>
-            </div>
+        <div className="mt-4 flex justify-center space-x-6 text-sm">
+          <div className="flex items-center">
+            <div className="w-4 h-0.5 bg-slate-500 mr-2" style={{borderStyle: 'dashed'}}></div>
+            <span className="text-slate-600">Versato</span>
+          </div>
+          <div className="flex items-center">
+            <div className="w-4 h-1 bg-emerald-500 mr-2"></div>
+            <span className="text-slate-600">Valore Totale</span>
           </div>
         </div>
       </motion.div>
 
-      {/* Confronto Costi Reali */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
-      >
-        <h3 className="text-xl font-semibold text-slate-800 mb-6">💰 Costi Reali vs. Piano</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
-            <h4 className="font-semibold text-slate-800 mb-2">Università Oggi</h4>
-            <p className="text-2xl font-bold text-orange-600">€30.000</p>
-            <p className="text-sm text-slate-600">Costo attuale triennale + magistrale</p>
-          </div>
-          
-          <div className="bg-red-50 rounded-lg p-4 border border-red-200">
-            <h4 className="font-semibold text-slate-800 mb-2">Università tra {simulation.duration} anni</h4>
-            <p className="text-2xl font-bold text-red-600">{formatCurrency(futureGoalCost)}</p>
-            <p className="text-sm text-slate-600">
-              Con inflazione {simulation.inflationRate}% annua
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
-          <h4 className="font-semibold text-emerald-800 mb-2">Il Tuo Piano</h4>
-          <p className="text-2xl font-bold text-emerald-600">{formatCurrency(result.finalValue)}</p>
-          <p className="text-sm text-slate-600">
-            {result.finalValue >= futureGoalCost 
-              ? `✅ Copre l'obiettivo con ${formatCurrency(result.finalValue - futureGoalCost)} di margine!`
-              : `⚠️ Mancano ${formatCurrency(futureGoalCost - result.finalValue)} per coprire completamente l'obiettivo`
-            }
-          </p>
-        </div>
-      </motion.div>
-
-      {/* Chart */}
+      {/* Dettagli Espandibili */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
+        className="bg-white rounded-xl shadow-lg border border-emerald-100"
       >
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-semibold text-slate-800">Crescita del Patrimonio nel Tempo</h3>
-          <div className="flex bg-slate-100 rounded-lg p-1">
-            <button
-              onClick={() => setChartView('line')}
-              className={`px-3 py-1 rounded text-sm transition-colors ${
-                chartView === 'line'
-                  ? 'bg-emerald-500 text-white'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Linea
-            </button>
-            <button
-              onClick={() => setChartView('bar')}
-              className={`px-3 py-1 rounded text-sm transition-colors ${
-                chartView === 'bar'
-                  ? 'bg-emerald-500 text-white'
-                  : 'text-slate-600 hover:text-slate-800'
-              }`}
-            >
-              Barre
-            </button>
-          </div>
-        </div>
-
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            {chartView === 'line' ? (
-              <LineChart data={result.yearlyBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="year" 
-                  stroke="#64748b"
-                  tick={{ fill: '#64748b' }}
-                />
-                <YAxis 
-                  stroke="#64748b"
-                  tick={{ fill: '#64748b' }}
-                  tickFormatter={(value) => `€${(value / 1000).toFixed(0)}k`}
-                />
-                <Tooltip
-                  formatter={(value: number, name: string) => [
-                    formatCurrency(value),
-                    name === 'invested' ? 'Versato' : name === 'value' ? 'Valore Totale' : 'Crescita'
-                  ]}
-                  labelFormatter={(label) => `Anno ${label} (Figlio avrà ${currentChildAge + Number(label)} anni)`}
-                  contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="invested"
-                  stroke="#64748b"
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                  dot={{ fill: '#64748b', strokeWidth: 2, r: 4 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="value"
-                  stroke="#10b981"
-                  strokeWidth={3}
-                  dot={{ fill: '#10b981', strokeWidth: 2, r: 5 }}
-                />
-              </LineChart>
+        <button
+          onClick={() => setShowDetails(!showDetails)}
+          className="w-full p-6 text-left focus:outline-none"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-slate-800">
+              Dettagli del Piano
+            </h3>
+            {showDetails ? (
+              <ChevronUp className="w-5 h-5 text-slate-600" />
             ) : (
-              <BarChart data={result.yearlyBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="year" 
-                  stroke="#64748b"
-                  tick={{ fill: '#64748b' }}
-                />
-                <YAxis 
-                  stroke="#64748b"
-                  tick={{ fill: '#64748b' }}
-                  tickFormatter={(value) => `€${(value / 1000).toFixed(0)}k`}
-                />
-                <Tooltip
-                  formatter={(value: number, name: string) => [
-                    formatCurrency(value),
-                    name === 'invested' ? 'Versato' : name === 'gain' ? 'Crescita' : 'Valore'
-                  ]}
-                  labelFormatter={(label) => `Anno ${label} (Figlio avrà ${currentChildAge + Number(label)} anni)`}
-                  contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Bar dataKey="invested" fill="#64748b" />
-                <Bar dataKey="gain" fill="#10b981" />
-              </BarChart>
+              <ChevronDown className="w-5 h-5 text-slate-600" />
             )}
-          </ResponsiveContainer>
-        </div>
-      </motion.div>
+          </div>
+        </button>
 
-      {/* Insights Familiari */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200"
-      >
-        <h3 className="text-lg font-semibold text-slate-800 mb-4">🏆 Il Tuo Piano in Numeri</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-slate-600">
-              <strong>Versamento mensile:</strong> Solo {formatCurrency(simulation.monthlyAmount)} al mese 
-              per {simulation.duration} anni costruisce il futuro di tuo figlio.
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-600">
-              <strong>Crescita del tempo:</strong> L'interesse composto farà crescere i tuoi risparmi 
-              di {formatCurrency(monthlyGain)} extra ogni mese in media.
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-600">
-              <strong>Potere d'acquisto:</strong> Considerando l'inflazione, 
-              avrai un potere d'acquisto di {formatCurrency(inflationAdjustedValue)} in euro di oggi.
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-600">
-              <strong>Risultato finale:</strong> La tua costanza trasforma {formatCurrency(result.totalInvested)} 
-              in {formatCurrency(result.finalValue)} - {((result.finalValue / result.totalInvested)).toFixed(1)}x il capitale iniziale!
-            </p>
-          </div>
-        </div>
+        {showDetails && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="px-6 pb-6"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-slate-800 mb-2">Riepilogo Investimento</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Totale versato:</span>
+                      <span className="font-medium">{formatCurrency(result.totalInvested)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Crescita extra:</span>
+                      <span className="font-medium text-emerald-600">{formatCurrency(result.totalGain)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Rendimento totale:</span>
+                      <span className="font-medium">{((result.totalGain / result.totalInvested) * 100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-slate-800 mb-2">Potere del Tempo</h4>
+                  <div className="text-sm text-slate-600">
+                    <p className="mb-2">
+                      Versando solo {formatCurrency(simulation.monthlyAmount)} al mese per {simulation.duration} anni, 
+                      accumuli un capitale {((result.finalValue / result.totalInvested)).toFixed(1)}x superiore a quanto versato.
+                    </p>
+                    <p>
+                      L'interesse composto fa crescere i tuoi risparmi anche mentre dormi!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
       </motion.div>
     </div>
   );
