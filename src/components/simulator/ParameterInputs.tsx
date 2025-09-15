@@ -60,13 +60,25 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     }
   ];
 
-  // Calcolo automatico del versamento mensile necessario
-  const calculateMonthlyPayment = (goal: number, years: number) => {
+  // Calcolo automatico del versamento mensile necessario per raggiungere ESATTAMENTE l'obiettivo
+  const calculateMonthlyPayment = (goal: number, years: number, initialAmount: number = simulation.initialAmount) => {
     const months = years * 12;
-    const interestRate = simulation.expectedReturn / 100 / 12; // Tasso mensile
+    const monthlyRate = simulation.expectedReturn / 100 / 12; // Tasso mensile
     
-    // Formula per PAC con interesse composto
-    const monthlyPayment = goal / (((Math.pow(1 + interestRate, months) - 1) / interestRate) * (1 + interestRate));
+    // Calcola quanto crescerà il capitale iniziale
+    const initialAmountGrowth = initialAmount * Math.pow(1 + monthlyRate, months);
+    
+    // Calcola quanto serve dal PAC mensile
+    const remainingGoal = goal - initialAmountGrowth;
+    
+    if (remainingGoal <= 0) {
+      return 50; // Minimo se il capitale iniziale è già sufficiente
+    }
+    
+    // Formula corretta per PAC: FV = PMT * (((1+r)^n - 1) / r)
+    // Quindi: PMT = FV / (((1+r)^n - 1) / r)
+    const pacFactor = (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate;
+    const monthlyPayment = remainingGoal / pacFactor;
     
     return Math.max(Math.round(monthlyPayment), 50);
   };
@@ -75,7 +87,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
   useEffect(() => {
     if (selectedQuickGoal && selectedQuickGoal !== 'custom') {
       const yearsToTarget = Math.max(1, targetAge - childAge);
-      const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget);
+      const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget, simulation.initialAmount);
       
       const selectedGoalData = quickGoals.find(g => g.id === selectedQuickGoal);
       
@@ -87,7 +99,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
         strategy: yearsToTarget > 15 ? 'aggressivo' : yearsToTarget > 8 ? 'moderato' : 'conservativo'
       });
     }
-  }, [selectedQuickGoal, childAge, targetAge, goalAmount, simulation.expectedReturn]);
+  }, [selectedQuickGoal, childAge, targetAge, goalAmount, simulation.expectedReturn, simulation.initialAmount]);
 
   const handleQuickGoalSelect = (goalId: QuickGoal) => {
     const goal = quickGoals.find(g => g.id === goalId);
@@ -203,7 +215,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
     if (!selectedGoalData) return null;
 
     const yearsToTarget = Math.max(1, targetAge - childAge);
-    const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget);
+    const monthlyPayment = calculateMonthlyPayment(goalAmount, yearsToTarget, simulation.initialAmount);
 
     return (
       <div className="space-y-6">
@@ -252,18 +264,28 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
           </div>
         </div>
 
-        {/* Ages */}
+        {/* Ages - Visibili e Modificabili */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
-              Età attuale
+              Età attuale di tuo figlio
             </label>
             <input
               type="number"
               min="0"
               max="17"
               value={childAge}
-              onChange={(e) => setChildAge(Number(e.target.value))}
+              onChange={(e) => {
+                const newAge = Number(e.target.value);
+                setChildAge(newAge);
+                const newYears = Math.max(1, targetAge - newAge);
+                const newMonthly = calculateMonthlyPayment(goalAmount, newYears, simulation.initialAmount);
+                onUpdate({
+                  ...simulation,
+                  duration: newYears,
+                  monthlyAmount: newMonthly
+                });
+              }}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
@@ -276,7 +298,17 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
               min={childAge + 1}
               max="30"
               value={targetAge}
-              onChange={(e) => setTargetAge(Number(e.target.value))}
+              onChange={(e) => {
+                const newTargetAge = Number(e.target.value);
+                setTargetAge(newTargetAge);
+                const newYears = Math.max(1, newTargetAge - childAge);
+                const newMonthly = calculateMonthlyPayment(goalAmount, newYears, simulation.initialAmount);
+                onUpdate({
+                  ...simulation,
+                  duration: newYears,
+                  monthlyAmount: newMonthly
+                });
+              }}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
