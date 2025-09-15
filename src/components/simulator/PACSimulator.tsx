@@ -23,7 +23,7 @@ export const PACSimulator: React.FC = () => {
     id: '',
     name: 'Piano per i Miei Figli',
     monthlyAmount: 300,
-    duration: 20,
+    duration: 10,
     expectedReturn: 6,
     inflationRate: 2,
     initialAmount: 1000,
@@ -32,10 +32,53 @@ export const PACSimulator: React.FC = () => {
     userId: user?.id || ''
   });
 
+  // Stati per goal-driven approach
+  const [childAge, setChildAge] = useState(8);
+  const [targetAge, setTargetAge] = useState(18);
+  const [goalAmount, setGoalAmount] = useState(30000);
+  const [selectedGoalType, setSelectedGoalType] = useState<string | null>(null);
+
   const [showComparison, setShowComparison] = useState(false);
   const [scenarios, setScenarios] = useState<any>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Wrapper component per ParameterInputs che gestisce gli stati goal
+  const ParameterInputsWrapper: React.FC<{
+    simulation: PACSimulation;
+    onUpdate: (simulation: PACSimulation) => void;
+  }> = ({ simulation, onUpdate }) => {
+    return (
+      <ParameterInputs
+        simulation={simulation}
+        onUpdate={(updatedSimulation) => {
+          onUpdate(updatedSimulation);
+          
+          // Estrai informazioni goal dal nome simulazione se presente
+          if (updatedSimulation.name.includes('€')) {
+            const amountMatch = updatedSimulation.name.match(/€([\d,]+)/);
+            if (amountMatch) {
+              const amount = parseInt(amountMatch[1].replace(',', ''));
+              setGoalAmount(amount);
+            }
+          }
+          
+          // Aggiorna età target basata su durata
+          const newTargetAge = childAge + updatedSimulation.duration;
+          setTargetAge(newTargetAge);
+          
+          // Identifica tipo di goal dal nome
+          if (updatedSimulation.name.includes('Università')) {
+            setSelectedGoalType('university');
+          } else if (updatedSimulation.name.includes('Casa')) {
+            setSelectedGoalType('house');
+          } else if (updatedSimulation.name.includes('Sicurezza')) {
+            setSelectedGoalType('general');
+          }
+        }}
+      />
+    );
+  };
 
   useEffect(() => {
     if (simulation.monthlyAmount && simulation.duration) {
@@ -69,7 +112,12 @@ export const PACSimulator: React.FC = () => {
           expected_return: simulation.expectedReturn,
           inflation_rate: simulation.inflationRate,
           initial_amount: simulation.initialAmount,
-          strategy: simulation.strategy
+          strategy: simulation.strategy,
+          // Aggiungi metadati goal
+          child_age: childAge,
+          target_age: targetAge,
+          goal_amount: goalAmount,
+          goal_type: selectedGoalType
         })
       });
 
@@ -82,7 +130,7 @@ export const PACSimulator: React.FC = () => {
       // Aggiorna lo store locale con i dati salvati
       const savedSimulation = {
         ...simulation,
-        id: result.data.id, // Usa l'ID generato da Supabase
+        id: result.data.id,
         userId: user.id,
         createdAt: new Date(result.data.created_at)
       };
@@ -97,34 +145,23 @@ export const PACSimulator: React.FC = () => {
         lastActivityDate: new Date()
       });
       
-      // Check for achievements
+      // Check for achievements con metadati goal
       const newAchievements = checkAchievements({
-        type: 'simulation_created',
+        type: 'family_goal_created',
         data: {
-          duration: simulation.duration,
-          strategy: simulation.strategy,
+          goalType: selectedGoalType,
+          goalAmount: goalAmount,
+          childAge: childAge,
+          targetAge: targetAge,
           time: new Date()
         }
       });
       
-      // Check for strategy-specific achievements
-      console.log('Simulation achievements checked:', newAchievements);
-      
-      const strategyAchievements = checkAchievements({
-        type: 'strategy_used',
-        data: {
-          strategy: simulation.strategy,
-          time: new Date()
-        }
-      });
-      
-      console.log('Strategy achievements checked:', strategyAchievements);
-      console.log('Simulazione salvata su Supabase:', result.data);
+      console.log('Piano famiglia salvato:', result.data);
       
     } catch (error) {
       console.error('Errore nel salvataggio:', error);
-      // Qui potresti aggiungere un toast di errore
-      alert('Errore nel salvataggio della simulazione. Riprova.');
+      alert('Errore nel salvataggio del piano famiglia. Riprova.');
     } finally {
       setIsSaving(false);
     }
@@ -136,6 +173,10 @@ export const PACSimulator: React.FC = () => {
     const data = {
       simulation,
       result: currentResult,
+      childAge,
+      targetAge,
+      goalAmount,
+      goalType: selectedGoalType,
       exportDate: new Date().toISOString()
     };
     
@@ -143,7 +184,7 @@ export const PACSimulator: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `piano-famiglia-${simulation.name.replace(/\s+/g, '-').toLowerCase()}.json`;
+    a.download = `piano-famiglia-${goalAmount}-${selectedGoalType || 'custom'}.json`;
     a.click();
     URL.revokeObjectURL(url);
     
@@ -152,6 +193,7 @@ export const PACSimulator: React.FC = () => {
       type: 'export',
       data: {
         exportType: 'json',
+        goalType: selectedGoalType,
         time: new Date()
       }
     });
@@ -162,19 +204,25 @@ export const PACSimulator: React.FC = () => {
     
     try {
       setIsExporting(true);
-      await exportToPDF(simulation, currentResult);
+      // Estendi l'export PDF con informazioni goal
+      await exportToPDF(simulation, currentResult, {
+        childAge,
+        targetAge,
+        goalAmount,
+        goalType: selectedGoalType
+      });
       
       // Check for export achievement
       checkAchievements({
         type: 'export',
         data: {
           exportType: 'pdf',
+          goalType: selectedGoalType,
           time: new Date()
         }
       });
     } catch (error) {
       console.error('Errore export PDF:', error);
-      // Qui potresti aggiungere un toast di errore
     } finally {
       setIsExporting(false);
     }
@@ -200,6 +248,29 @@ export const PACSimulator: React.FC = () => {
         <p className="text-slate-500 max-w-xl mx-auto text-sm">
           Ogni piccolo versamento costante diventa una grande opportunità per il loro domani.
         </p>
+
+        {/* Goal Summary - Mostra quando è stato selezionato un obiettivo */}
+        {selectedGoalType && goalAmount && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="mt-6 max-w-md mx-auto"
+          >
+            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+              <div className="flex items-center justify-center mb-2">
+                {selectedGoalType === 'university' && <GraduationCap className="w-5 h-5 text-emerald-600 mr-2" />}
+                {selectedGoalType === 'house' && <span className="text-emerald-600 mr-2">🏠</span>}
+                {selectedGoalType === 'general' && <Heart className="w-5 h-5 text-emerald-600 mr-2" />}
+                <span className="font-medium text-emerald-800">
+                  Obiettivo: {goalAmount.toLocaleString()}€ per tuo figlio a {targetAge} anni
+                </span>
+              </div>
+              <p className="text-xs text-emerald-600">
+                Piano calcolato automaticamente per raggiungerlo
+              </p>
+            </div>
+          </motion.div>
+        )}
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -216,7 +287,7 @@ export const PACSimulator: React.FC = () => {
               <h2 className="text-xl font-semibold text-slate-800">Obiettivi Familiari</h2>
             </div>
             
-            <ParameterInputs
+            <ParameterInputsWrapper
               simulation={simulation}
               onUpdate={setSimulation}
             />
@@ -257,7 +328,7 @@ export const PACSimulator: React.FC = () => {
                     variant="outline"
                     disabled={!currentResult}
                     className="px-3"
-                    title="Scarica Dati Simulazione"
+                    title="Scarica Dati Piano Famiglia"
                   >
                     <Download className="w-4 h-4" />
                   </ZenButton>
@@ -275,7 +346,13 @@ export const PACSimulator: React.FC = () => {
           className="lg:col-span-2"
         >
           {currentResult ? (
-            <ResultsVisualization result={currentResult} simulation={simulation} />
+            <ResultsVisualization 
+              result={currentResult} 
+              simulation={simulation}
+              childAge={childAge}
+              targetAge={targetAge}
+              goalAmount={goalAmount}
+            />
           ) : (
             <div className="bg-white rounded-xl p-8 shadow-lg border border-emerald-100 text-center">
               <div className="text-slate-400 mb-4">
@@ -287,6 +364,11 @@ export const PACSimulator: React.FC = () => {
               <p className="text-slate-600">
                 Seleziona un obiettivo per i tuoi figli e scopri il piano personalizzato
               </p>
+              <div className="mt-4 text-sm text-slate-500">
+                <p>• Università: €30k-80k</p>
+                <p>• Prima Casa: €50k+</p>
+                <p>• Sicurezza Generale: personalizzabile</p>
+              </div>
             </div>
           )}
         </motion.div>
@@ -303,7 +385,7 @@ export const PACSimulator: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Educational Note */}
+      {/* Educational Note con Focus Famiglia */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -312,20 +394,20 @@ export const PACSimulator: React.FC = () => {
       >
         <h3 className="text-lg font-semibold text-slate-800 mb-3 flex items-center">
           <span className="mr-2">💡</span>
-          Perché Iniziare Presto Fa la Differenza
+          Perché un Piano Famiglia Fa la Differenza
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600">
           <div>
-            <strong className="text-slate-700">Tempo = Alleato:</strong> Più anni hai a disposizione, 
-            meno devi versare ogni mese per raggiungere lo stesso obiettivo.
+            <strong className="text-slate-700">Iniziare Presto:</strong> Più giovane è tuo figlio, 
+            più tempo ha il capitale per crescere. Anche 50€ al mese possono diventare un patrimonio significativo.
           </div>
           <div>
-            <strong className="text-slate-700">Interesse Composto:</strong> I guadagni generano altri guadagni, 
-            creando un effetto "palla di neve" che accelera nel tempo.
+            <strong className="text-slate-700">Obiettivi Realistici:</strong> Sapere esattamente 
+            quanto serve per università o casa ti permette di pianificare con precisione invece di sperare.
           </div>
           <div>
-            <strong className="text-slate-700">Flessibilità:</strong> Un piano a lungo termine ti permette 
-            di adattarti ai cambiamenti della vita familiare.
+            <strong className="text-slate-700">Tranquillità Familiare:</strong> Un piano chiaro 
+            riduce l'ansia per il futuro e ti fa sentire un genitore responsabile e previdente.
           </div>
         </div>
       </motion.div>
