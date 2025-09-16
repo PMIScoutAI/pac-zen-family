@@ -133,7 +133,7 @@ const LandingPage: React.FC = () => {
             <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border border-purple-100 shadow-lg">
               <div className="flex items-center mb-6">
                 <img 
-                  src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  src="https://images.unsplash.com/photo-1684895800144-7fb91695a9be?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
                   alt="Francesca e Roberto"
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
                 />
