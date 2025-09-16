@@ -25,7 +25,7 @@ const LandingPage: React.FC = () => {
         {/* Background pattern */}
         <div className="absolute inset-0 bg-grid-slate-100/[0.03] bg-[size:20px_20px]"></div>
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
           <div className="text-center relative z-10">
             <div className="flex items-center justify-center mb-4">
               <div className="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
@@ -69,9 +69,9 @@ const LandingPage: React.FC = () => {
       </div>
 
       {/* Social Proof Section */}
-      <div className="relative bg-white py-16">
+      <div className="relative bg-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Famiglie che già pianificano con serenità
             </h2>
@@ -157,10 +157,10 @@ const LandingPage: React.FC = () => {
       </div>
 
       {/* Sezione Chat - Design moderno aggiornato */}
-      <div className="relative bg-white/60 backdrop-blur-sm py-16">
+      <div className="relative bg-white/60 backdrop-blur-sm py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Citazione Ispiratrice */}
-          <div className="mb-12 text-center">
+          <div className="mb-8 text-center">
             <ZenQuote variant="card" showRefresh={true} />
           </div>
           
@@ -222,7 +222,7 @@ const LandingPage: React.FC = () => {
       </div>
 
       {/* Disclaimer Section */}
-      <div className="bg-slate-50 py-16">
+      <div className="bg-slate-50 py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl p-8 shadow-sm border border-amber-200">
             <div className="flex items-start space-x-4">
