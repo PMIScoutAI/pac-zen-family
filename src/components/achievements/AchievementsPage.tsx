@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, Filter, Trophy, Star, Target, Zap, Search, Eye } from 'lucide-react';
+import { Award, Filter, Trophy, Star, Target, Zap, Search, Eye, Heart, Home, Clock, TrendingUp } from 'lucide-react';
 import { ZenQuote } from '../shared/ZenQuote';
 import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { AchievementCard } from './AchievementCard';
 import { AchievementNotification } from './AchievementNotification';
+
+// AGGIORNATO: Type per includere nuove categorie family
+type FilterType = 'all' | 'family_planning' | 'parenting_consistency' | 'goal_exploration' | 'family_investment' | 'milestone_celebration' | 'knowledge' | 'consistency' | 'exploration' | 'real_investment' | 'secret';
 
 export const AchievementsPage: React.FC = () => {
   const { user } = useUserStore();
@@ -19,7 +22,7 @@ export const AchievementsPage: React.FC = () => {
     dismissNotification
   } = useLocalAchievementStore();
 
-  const [filter, setFilter] = useState<'all' | 'knowledge' | 'consistency' | 'exploration' | 'real_investment' | 'secret'>('all');
+  const [filter, setFilter] = useState<FilterType>('all');
   const [showCompleted, setShowCompleted] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -54,7 +57,16 @@ export const AchievementsPage: React.FC = () => {
     return true;
   });
 
+  // AGGIORNATO: Icone family-themed + backward compatibility
   const categoryIcons = {
+    // Nuove categorie family
+    family_planning: Target,
+    parenting_consistency: Clock,
+    goal_exploration: Search,
+    family_investment: TrendingUp,
+    milestone_celebration: Trophy,
+    
+    // Categorie esistenti (backward compatibility)
     knowledge: Search,
     consistency: Zap,
     exploration: Target,
@@ -62,13 +74,48 @@ export const AchievementsPage: React.FC = () => {
     secret: Star
   };
 
+  // AGGIORNATO: Labels family-friendly + backward compatibility  
   const categoryLabels = {
+    // Nuove categorie family
+    family_planning: 'Pianificazione',
+    parenting_consistency: 'Costanza',
+    goal_exploration: 'Esplorazione',
+    family_investment: 'Investimenti',
+    milestone_celebration: 'Celebrazione',
+    
+    // Categorie esistenti
     knowledge: 'Conoscenza',
     consistency: 'Costanza',
     exploration: 'Esplorazione',
     real_investment: 'Investimenti Reali',
-    secret: 'Segreti'
+    secret: 'Speciali'
   };
+
+  // NUOVO: Conta achievement per categoria (unificando vecchie + nuove)
+  const getCategoryCount = (category: FilterType) => {
+    if (category === 'all') return achievements.length;
+    
+    // Unifica categorie simili per il conteggio
+    const unifiedCategories = {
+      family_planning: ['family_planning', 'knowledge'],
+      parenting_consistency: ['parenting_consistency', 'consistency'], 
+      goal_exploration: ['goal_exploration', 'exploration'],
+      family_investment: ['family_investment', 'real_investment'],
+      milestone_celebration: ['milestone_celebration', 'secret']
+    };
+    
+    const categoriesToCount = unifiedCategories[category as keyof typeof unifiedCategories] || [category];
+    return achievements.filter(a => categoriesToCount.includes(a.category)).length;
+  };
+
+  // NUOVO: Prioritize nuove categorie family nei filtri
+  const priorityCategories = [
+    'family_planning',
+    'parenting_consistency', 
+    'goal_exploration',
+    'family_investment',
+    'milestone_celebration'
+  ];
 
   return (
     <div className="space-y-8">
@@ -83,7 +130,7 @@ export const AchievementsPage: React.FC = () => {
         ))}
       </AnimatePresence>
 
-      {/* Header */}
+      {/* Header - AGGIORNATO con focus family */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -94,14 +141,15 @@ export const AchievementsPage: React.FC = () => {
             {currentLevel.icon}
           </div>
           <div className="text-left">
-            <h1 className="text-3xl font-bold text-slate-800">Traguardi Zen</h1>
-            <p className="text-slate-600">Il tuo percorso di crescita finanziaria</p>
+            <h1 className="text-3xl font-bold text-slate-800">Traguardi Famiglia</h1>
+            <p className="text-slate-600">Il tuo percorso nella pianificazione familiare</p>
           </div>
         </div>
       </motion.div>
 
       {/* Stats Header */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {/* Livello Attuale - AGGIORNATO con livelli temporali */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -142,7 +190,7 @@ export const AchievementsPage: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-emerald-100 text-sm">Punti Zen Totali</p>
+              <p className="text-emerald-100 text-sm">Punti Famiglia</p>
               <p className="text-3xl font-bold">{userStats.totalZenPoints}</p>
             </div>
             <Award className="w-8 h-8 text-emerald-200" />
@@ -172,7 +220,7 @@ export const AchievementsPage: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm">Serie Attuale</p>
+              <p className="text-purple-100 text-sm">Serie Costanza</p>
               <p className="text-3xl font-bold">{userStats.currentStreakDays}</p>
             </div>
             <Zap className="w-8 h-8 text-purple-200" />
@@ -180,7 +228,7 @@ export const AchievementsPage: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Filters */}
+      {/* Filters - AGGIORNATO con nuove categorie */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -190,6 +238,7 @@ export const AchievementsPage: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
           {/* Category Filters */}
           <div className="flex flex-wrap gap-2">
+            {/* Pulsante "Tutti" */}
             <button
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -202,14 +251,19 @@ export const AchievementsPage: React.FC = () => {
               Tutti ({achievements.length})
             </button>
             
-            {Object.entries(categoryLabels).map(([key, label]) => {
+            {/* AGGIORNATO: Mostra prima le categorie family, poi le altre */}
+            {priorityCategories.map((key) => {
               const IconComponent = categoryIcons[key as keyof typeof categoryIcons];
-              const count = achievements.filter(a => a.category === key).length;
+              const label = categoryLabels[key as keyof typeof categoryLabels];
+              const count = getCategoryCount(key as FilterType);
+              
+              // Mostra solo se ci sono achievement in questa categoria
+              if (count === 0) return null;
               
               return (
                 <button
                   key={key}
-                  onClick={() => setFilter(key as any)}
+                  onClick={() => setFilter(key as FilterType)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     filter === key
                       ? 'bg-emerald-500 text-white'
@@ -258,7 +312,7 @@ export const AchievementsPage: React.FC = () => {
         transition={{ delay: 0.6 }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
-{filteredAchievements.map((achievement, index) => {
+        {filteredAchievements.map((achievement, index) => {
           return (
             <motion.div
               key={achievement.id}
@@ -275,23 +329,32 @@ export const AchievementsPage: React.FC = () => {
         })}
       </motion.div>
 
-      {/* Empty State */}
+      {/* Empty State - AGGIORNATO con tono family-friendly */}
       {filteredAchievements.length === 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="text-center py-16"
         >
-          <Award className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+          <Heart className="w-16 h-16 text-slate-400 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-slate-800 mb-2">
             Nessun traguardo trovato
           </h3>
           <p className="text-slate-600">
-            Prova a modificare i filtri o continua a usare l'app per sbloccare nuovi traguardi!
+            Continua a pianificare per la tua famiglia per sbloccare nuovi traguardi!
           </p>
         </motion.div>
       )}
 
+      {/* NUOVO: Motivational Quote */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8 }}
+        className="text-center"
+      >
+        <ZenQuote />
+      </motion.div>
     </div>
   );
 };
