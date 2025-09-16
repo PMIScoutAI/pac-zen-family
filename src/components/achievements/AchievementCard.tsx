@@ -19,25 +19,66 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
   const progress = achievement.progressCurrent;
   const progressPercentage = Math.min((progress / achievement.progressTarget) * 100, 100);
 
+  // AGGIORNATO: Supporto per nuove categorie family + backward compatibility
   const getCategoryColor = (category: string) => {
     switch (category) {
+      // Nuove categorie family-themed
+      case 'family_planning': return 'emerald';
+      case 'parenting_consistency': return 'blue';
+      case 'goal_exploration': return 'amber';
+      case 'family_investment': return 'purple';
+      case 'milestone_celebration': return 'pink';
+      
+      // Categorie esistenti (backward compatibility)
       case 'knowledge': return 'emerald';
-      case 'consistency': return 'orange';
-      case 'exploration': return 'blue';
+      case 'consistency': return 'blue';
+      case 'exploration': return 'amber';
       case 'real_investment': return 'purple';
-      case 'secret': return 'gray';
+      case 'secret': return 'pink';
+      
       default: return 'slate';
     }
   };
 
+  // AGGIORNATO: Gradienti family-friendly
   const getCategoryBg = (category: string) => {
     switch (category) {
-      case 'knowledge': return 'from-emerald-500 to-green-600';
-      case 'consistency': return 'from-orange-500 to-red-600';
-      case 'exploration': return 'from-blue-500 to-indigo-600';
-      case 'real_investment': return 'from-purple-500 to-pink-600';
-      case 'secret': return 'from-gray-500 to-slate-600';
+      // Nuove categorie family-themed con colori warm
+      case 'family_planning': return 'from-emerald-500 to-teal-600';
+      case 'parenting_consistency': return 'from-blue-500 to-indigo-600';
+      case 'goal_exploration': return 'from-amber-500 to-orange-600';
+      case 'family_investment': return 'from-purple-500 to-violet-600';
+      case 'milestone_celebration': return 'from-pink-500 to-rose-600';
+      
+      // Categorie esistenti
+      case 'knowledge': return 'from-emerald-500 to-teal-600';
+      case 'consistency': return 'from-blue-500 to-indigo-600';
+      case 'exploration': return 'from-amber-500 to-orange-600';
+      case 'real_investment': return 'from-purple-500 to-violet-600';
+      case 'secret': return 'from-pink-500 to-rose-600';
+      
       default: return 'from-slate-500 to-gray-600';
+    }
+  };
+
+  // NUOVO: Messaggi di sblocco più family-friendly
+  const getUnlockMessage = (category: string, unlockLevel: number) => {
+    const baseMessage = `Raggiungi il livello ${unlockLevel} per sbloccare`;
+    
+    // Messaggi contestualizzati per le categorie family
+    switch (category) {
+      case 'family_planning':
+        return `Continua a pianificare per sbloccare (Livello ${unlockLevel})`;
+      case 'parenting_consistency':
+        return `Mantieni la costanza per sbloccare (Livello ${unlockLevel})`;
+      case 'goal_exploration':
+        return `Esplora di più per sbloccare (Livello ${unlockLevel})`;
+      case 'family_investment':
+        return `Affina le tue strategie per sbloccare (Livello ${unlockLevel})`;
+      case 'milestone_celebration':
+        return `Traguardo speciale - Livello ${unlockLevel} richiesto`;
+      default:
+        return baseMessage;
     }
   };
 
@@ -105,7 +146,10 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
         <p className={`text-sm ${
           isCompleted ? 'text-white/90' : isLocked ? 'text-slate-400' : 'text-slate-600'
         }`}>
-          {isLocked ? `Raggiungi il livello ${achievement.unlockLevel} per sbloccare` : achievement.description}
+          {isLocked 
+            ? getUnlockMessage(achievement.category, achievement.unlockLevel)
+            : achievement.description
+          }
         </p>
       </div>
 
@@ -142,11 +186,11 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
         </div>
       )}
 
-      {/* Secret Badge */}
+      {/* Secret Badge - AGGIORNATO con emoji più family-friendly */}
       {achievement.isHidden && !isLocked && (
         <div className="absolute -top-2 -right-2">
-          <div className="bg-yellow-500 text-white text-xs px-2 py-1 rounded-full font-medium shadow-lg">
-            🎁 Segreto
+          <div className="bg-amber-500 text-white text-xs px-2 py-1 rounded-full font-medium shadow-lg">
+            ⭐ Speciale
           </div>
         </div>
       )}
