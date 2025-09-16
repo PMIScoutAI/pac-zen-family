@@ -203,9 +203,6 @@ const LandingPage: React.FC = () => {
           </div>
 
           <div className="text-center mt-8">
-            <p className="text-sm text-slate-500 mb-4">
-              ✨ Simulazioni realistiche • 📊 Piani personalizzati • 🧘 Approccio sereno
-            </p>
             <a
               href="/register"
               className="inline-flex items-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
