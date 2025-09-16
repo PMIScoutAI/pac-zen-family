@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TrendingUp, Target, Calendar, Scaling as Seedling, X, GraduationCap, Home, Plane } from 'lucide-react';
 import { useUserStore } from '../../stores/userStore';
@@ -7,6 +7,24 @@ import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { useLocalInvestmentStore } from '../../stores/localInvestmentStore';
 import { ZenButton } from '../shared/ZenButton';
 import { Link } from 'react-router-dom';
+
+// Tipi per i dati investimenti reali
+interface RealInvestment {
+  id: string;
+  amount: number;
+  investment_date: string;
+  investment_tool: string;
+  notes?: string;
+  created_at: string;
+}
+
+interface RealInvestmentStats {
+  total: number;
+  count: number;
+  average: number;
+  thisYear: number;
+  thisMonth: number;
+}
 
 // Import del form investimenti
 const InvestmentForm: React.FC<{ userId: string; onInvestmentCreated: (data: any) => void }> = ({ userId, onInvestmentCreated }) => {
@@ -173,10 +191,79 @@ export const WealthGarden: React.FC = () => {
   const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats, getCompletedAchievements } = useLocalAchievementStore();
   const { getStats } = useLocalInvestmentStore();
   
-  // Stato per gestire la modale
+  // Stati per gestire investimenti reali e modale
+  const [realInvestments, setRealInvestments] = useState<RealInvestment[]>([]);
+  const [realInvestmentsLoading, setRealInvestmentsLoading] = useState(true);
   const [showInvestmentModal, setShowInvestmentModal] = useState(false);
+
+  // Carica investimenti reali da API
+  const loadRealInvestments = useCallback(async () => {
+    if (!user) {
+      setRealInvestments([]);
+      setRealInvestmentsLoading(false);
+      return;
+    }
+
+    try {
+      setRealInvestmentsLoading(true);
+      const response = await fetch(`/api/investments/get?user_id=${user.id}`);
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
+        setRealInvestments(result.data.investments || []);
+      } else {
+        console.error('Errore nel caricamento investimenti:', result.error);
+        setRealInvestments([]);
+      }
+    } catch (error) {
+      console.error('Errore nel caricamento investimenti:', error);
+      setRealInvestments([]);
+    } finally {
+      setRealInvestmentsLoading(false);
+    }
+  }, [user]);
+
+  // Carica investimenti all'inizio
+  useEffect(() => {
+    loadRealInvestments();
+  }, [loadRealInvestments]);
+
+  // Ascolta eventi di nuovi investimenti
+  useEffect(() => {
+    const handleInvestmentAdded = () => {
+      loadRealInvestments();
+    };
+
+    window.addEventListener('investmentAdded', handleInvestmentAdded);
+    return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
+  }, [loadRealInvestments]);
+
+  // Calcola statistiche investimenti reali
+  const getRealInvestmentStats = (): RealInvestmentStats => {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+
+    const total = realInvestments.reduce((sum, inv) => sum + inv.amount, 0);
+    const count = realInvestments.length;
+    const average = count > 0 ? total / count : 0;
+
+    const thisYear = realInvestments
+      .filter(inv => new Date(inv.investment_date).getFullYear() === currentYear)
+      .reduce((sum, inv) => sum + inv.amount, 0);
+
+    const thisMonth = realInvestments
+      .filter(inv => {
+        const date = new Date(inv.investment_date);
+        return date.getFullYear() === currentYear && date.getMonth() === currentMonth;
+      })
+      .reduce((sum, inv) => sum + inv.amount, 0);
+
+    return { total, count, average, thisYear, thisMonth };
+  };
   
-  const investmentStats = getStats();
+  const investmentStats = getStats(); // Stats locali (simulazioni)
+  const realStats = getRealInvestmentStats(); // Stats reali (da API)
   const currentLevel = getCurrentLevel();
   const nextLevelProgress = getNextLevelProgress();
 
@@ -216,12 +303,16 @@ export const WealthGarden: React.FC = () => {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
-              <div className="text-3xl font-bold">{formatCurrency(investmentStats.total)}</div>
-              <div className="text-emerald-200">Capitale per il Futuro</div>
+              <div className="text-3xl font-bold">
+                {realInvestmentsLoading ? '...' : formatCurrency(realStats.total)}
+              </div>
+              <div className="text-emerald-200">Obiettivi Familiari</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold">{userStats.totalSimulations}</div>
-              <div className="text-emerald-200">Piani Famiglia Attivi</div>
+              <div className="text-3xl font-bold">
+                {realInvestmentsLoading ? '...' : formatCurrency(realStats.thisYear)}
+              </div>
+              <div className="text-emerald-200">Investito Quest'Anno</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">{userStats.totalZenPoints}</div>
@@ -278,7 +369,9 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Obiettivi Familiari</p>
-              <p className="text-2xl font-bold text-slate-800">{formatCurrency(investmentStats.total)}</p>
+              <p className="text-2xl font-bold text-slate-800">
+                {realInvestmentsLoading ? '...' : formatCurrency(realStats.total)}
+              </p>
               <p className="text-xs text-slate-500">Investimenti per i figli</p>
             </div>
             <Target className="w-8 h-8 text-teal-500" />
@@ -295,7 +388,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Costanza nel Piano</p>
               <p className="text-2xl font-bold text-slate-800">
-                {Math.max(1, Math.floor((userStats.totalSimulations + investmentStats.count + userStats.exportsGenerated) / 3))} mesi
+                {Math.max(1, Math.floor((userStats.totalSimulations + realStats.count + userStats.exportsGenerated) / 3))} mesi
               </p>
               <p className="text-xs text-slate-500">Attività costante</p>
             </div>
@@ -313,7 +406,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Passi Concreti</p>
               <p className="text-2xl font-bold text-slate-800">
-                {userStats.totalSimulations + investmentStats.count + userStats.exportsGenerated + getCompletedAchievements().length}
+                {userStats.totalSimulations + realStats.count + userStats.exportsGenerated + getCompletedAchievements().length}
               </p>
               <p className="text-xs text-slate-500">Azioni per la famiglia</p>
             </div>
