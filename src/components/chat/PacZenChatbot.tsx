@@ -6,7 +6,6 @@ interface ChatMessage {
   type: 'bot' | 'user';
   content: string;
   timestamp: Date;
-  options?: { id: string; text: string }[];
 }
 
 interface ConversationStep {
@@ -32,7 +31,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
   const conversationFlow: ConversationStep[] = [
     {
       id: 'knowledge-check',
-      botMessage: 'Sono qui per aiutarti a capire come funzionano i Piani di Accumulo del Capitale.\n\nHai mai sentito parlare dei PAC?',
+      botMessage: 'Ciao! 👋 Sono qui per aiutarti a capire come funzionano i Piani di Accumulo del Capitale.\n\nHai mai sentito parlare dei PAC?',
       options: [
         { id: 'mai-sentito', text: 'Mai sentito, cosa sono?' },
         { id: 'sentito-poco', text: 'Ne ho sentito parlare vagamente' },
@@ -90,23 +89,25 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
     if (!isStarted) {
       setIsStarted(true);
       setTimeout(() => {
-        const firstQuestion = conversationFlow[0];
-        addBotMessage(firstQuestion.botMessage as string, firstQuestion.options || null);
+        addBotMessage("Ciao! Sono qui per spiegarti come funzionano i Piani di Accumulo del Capitale (PAC).\n\nVuoi scoprire se possono essere utili per i tuoi obiettivi?");
       }, 500);
     }
   }, [isStarted]);
 
-  const addBotMessage = (message: string, options: { id: string; text: string }[] | null = null, delay = 1500) => {
+  const addBotMessage = (message: string, showOptionsAfter = false, delay = 1500) => {
     setIsTyping(true);
     
     setTimeout(() => {
       setMessages(prev => [...prev, { 
         type: 'bot', 
         content: message, 
-        timestamp: new Date(),
-        options: options // Aggiungiamo le opzioni al messaggio
+        timestamp: new Date() 
       }]);
       setIsTyping(false);
+      
+      if (showOptionsAfter) {
+        setTimeout(() => setShowOptions(true), 300);
+      }
     }, delay);
   };
 
@@ -119,12 +120,18 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
   };
 
   const handleStart = () => {
-    // Rimuovere questa funzione - non è più necessaria
-    console.log('handleStart called but not needed anymore');
+    addUserMessage("Sì, spiegami!");
+    setShowOptions(false);
+    
+    setTimeout(() => {
+      const firstQuestion = conversationFlow[0];
+      addBotMessage(firstQuestion.botMessage as string, true);
+    }, 500);
   };
 
   const handleAnswer = (optionId: string, optionText: string) => {
     addUserMessage(optionText);
+    setShowOptions(false);
     
     const newAnswers = { ...answers, [conversationFlow[currentStep].id]: optionId };
     setAnswers(newAnswers);
@@ -144,10 +151,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
         }
         
         setCurrentStep(nextStep);
-        
-        // Passa le opzioni al messaggio se non è il passo finale
-        const options = nextQuestion.isFinal ? null : (nextQuestion.options || null);
-        addBotMessage(botMessage, options);
+        addBotMessage(botMessage, !nextQuestion.isFinal);
       }, 1000);
     }
   };
@@ -247,8 +251,17 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
 
         {isTyping && <TypingIndicator />}
 
-        {/* Initial Start Button - Rimuovere questo blocco */}
-        {/* Non serve più il pulsante iniziale perché iniziamo direttamente con le opzioni */}
+        {/* Initial Start Button */}
+        {messages.length === 1 && !isTyping && (
+          <div className="text-center">
+            <button
+              onClick={handleStart}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-105"
+            >
+              Sì, spiegami! 📚
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Options */}
