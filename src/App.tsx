@@ -156,6 +156,66 @@ const LandingPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Video Demo Section */}
+      <div className="relative bg-gradient-to-br from-slate-50 to-emerald-50 py-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Guarda PAC-Zen Family in azione
+            </h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Scopri in 20 secondi come pianificare serenamente il futuro dei tuoi figli
+            </p>
+          </div>
+
+          <div className="relative max-w-4xl mx-auto">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white p-2">
+              <video
+                className="w-full h-auto rounded-xl"
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+                style={{ aspectRatio: '16/9' }}
+              >
+                <source 
+                  src="https://antoniozennaro.it/wp-content/uploads/2025/09/video-output-92406EE8-DCC7-4329-AA7E-9D230F6BFBC0.mp4" 
+                  type="video/mp4" 
+                />
+                <p className="text-slate-600 text-center py-8">
+                  Il tuo browser non supporta il video. 
+                  <a 
+                    href="https://antoniozennaro.it/wp-content/uploads/2025/09/video-output-92406EE8-DCC7-4329-AA7E-9D230F6BFBC0.mp4" 
+                    className="text-emerald-600 hover:text-emerald-700 underline ml-1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Clicca qui per guardarlo
+                  </a>
+                </p>
+              </video>
+            </div>
+            
+            {/* Decorative elements */}
+            <div className="absolute -top-4 -left-4 w-24 h-24 bg-emerald-200 rounded-full opacity-20 blur-xl"></div>
+            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-teal-200 rounded-full opacity-20 blur-xl"></div>
+          </div>
+
+          <div className="text-center mt-8">
+            <p className="text-sm text-slate-500 mb-4">
+              ✨ Simulazioni realistiche • 📊 Piani personalizzati • 🧘 Approccio sereno
+            </p>
+            <a
+              href="/register"
+              className="inline-flex items-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+            >
+              Inizia anche tu il Piano Famiglia
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Sezione Chat - Design moderno aggiornato */}
       <div className="relative bg-white/60 backdrop-blur-sm py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
