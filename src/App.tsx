@@ -85,7 +85,7 @@ const LandingPage: React.FC = () => {
             <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 shadow-lg">
               <div className="flex items-center mb-6">
                 <img 
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
                   alt="Marco e Elena"
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
                 />
@@ -146,10 +146,10 @@ const LandingPage: React.FC = () => {
                 </div>
               </div>
               <blockquote className="text-slate-700 italic mb-4">
-                "Abbiamo iniziato quando Alice aveva 2 anni. Ora che è in arrivo il secondo figlio, sappiamo già come organizzarci. È bellissimo vedere crescere il loro futuro mese dopo mese."
+                "Abbiamo iniziato con i Pac quando Alice aveva 2 anni. Ora che è in arrivo il secondo figlio, sappiamo già come organizzarci. È bellissimo vedere crescere il loro futuro mese dopo mese."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Roma • 👥 PAC Famiglia da 2 anni
+                📍 Roma
               </p>
             </div>
           </div>
