@@ -30,64 +30,55 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
 
   const conversationFlow: ConversationStep[] = [
     {
-      id: 'hook',
-      botMessage: 'Benvenuto su Pac-Zen! 👋.\n\nTi è mai capitato di guardare il tuo conto in banca e pensare: "Dovrei fare qualcosa di più con questi soldi"?',
+      id: 'knowledge-check',
+      botMessage: 'Ciao! 👋 Sono qui per aiutarti a capire come funzionano i Piani di Accumulo del Capitale.\n\nHai mai sentito parlare dei PAC?',
       options: [
-        { id: 'spesso', text: 'Spesso, ma non so come' },
-        { id: 'qualche-volta', text: 'Qualche volta ci penso' },
-        { id: 'raramente', text: 'Raramente, sono soddisfatto/a così' }
+        { id: 'mai-sentito', text: 'Mai sentito, cosa sono?' },
+        { id: 'sentito-poco', text: 'Ne ho sentito parlare vagamente' },
+        { id: 'conosco-teoria', text: 'Li conosco in teoria ma mai provati' }
       ]
     },
     {
-      id: 'agitazione',
+      id: 'explanation',
       botMessage: {
-        'spesso': 'Capisco perfettamente. È frustrante vedere i soldi fermi mentre l\'inflazione li erode piano piano, vero?',
-        'qualche-volta': 'È normale. Ma sai cosa succede mentre "ci pensiamo"? I nostri soldi perdono valore ogni anno che passa.',
-        'raramente': 'Rispetto la tua scelta. Ma se ti dicessi che anche lasciando tutto com\'è, i tuoi soldi stanno già "lavorando"... solo che lo fanno per le banche, non per te?'
+        'mai-sentito': 'Perfetto! Ti spiego in parole semplici 📚\n\nUn PAC è come mettere da parte una piccola somma ogni mese in automatico, investendola gradualmente. Invece di investire tutto in una volta, lo fai poco alla volta.\n\nÈ come riempire un salvadanaio, ma più intelligente!',
+        'sentito-poco': 'Ottimo! Approfondiamo insieme 🎯\n\nUn PAC funziona così: decidi di investire una somma fissa ogni mese (es. 100€). Il vantaggio? Non devi preoccuparti di "quando" investire - lo fai sempre, sia quando i mercati salgono che quando scendono.',
+        'conosco-teoria': 'Capisco! Molti li conoscono ma non li hanno mai sperimentati 💡\n\nLa teoria è semplice: versamenti regolari che sfruttano le oscillazioni del mercato. Il bello è vedere come piccole somme crescono nel tempo grazie al "costo medio".'
       },
       options: [
-        { id: 'si-vero', text: 'È proprio così' },
-        { id: 'non-ci-pensavo', text: 'Non ci avevo mai pensato' },
-        { id: 'interessante', text: 'Interessante...' }
+        { id: 'interessante', text: 'Interessante, dimmi di più' },
+        { id: 'vantaggi', text: 'Quali sono i vantaggi?' },
+        { id: 'come-iniziare', text: 'Come si inizia?' }
       ]
     },
     {
-      id: 'aspirazione',
-      botMessage: 'Perfetto! 💡\n\nImmagina di poter guardare il tuo estratto conto tra 10 anni e vedere che quei soldi sono cresciuti da soli, senza stress o decisioni complicate.\n\nTi interesserebbe?',
+      id: 'family-context',
+      botMessage: 'Ecco il bello dei PAC! 🌟\n\nSono particolarmente utili per obiettivi a lungo termine. Ad esempio, molte famiglie li usano per:\n- Università dei figli\n- Prima casa\n- Viaggi studio\n\nHai figli o stai pianificando di averne?',
       options: [
-        { id: 'assolutamente-si', text: 'Assolutamente sì' },
-        { id: 'dipende-da-come', text: 'Dipende da come' },
-        { id: 'troppo-bello', text: 'Suona troppo bello per essere vero' }
+        { id: 'ho-figli', text: 'Sì, ho figli' },
+        { id: 'planifico', text: 'Stiamo pianificando' },
+        { id: 'no-figli', text: 'No, ma mi interessa per me' }
       ]
     },
     {
-      id: 'rivelazione',
+      id: 'objectives',
       botMessage: {
-        'assolutamente-si': 'La buona notizia è che non serve essere un esperto di finanza o avere migliaia di euro. 🎯\n\nBastano piccole somme regolari e il "pilota automatico" giusto.\n\nVuoi scoprire come?',
-        'dipende-da-come': 'Giusto essere prudenti! 🤔\n\nTi dico solo questo: il metodo più semplice richiede 5 minuti per impostarlo e poi lavora da solo per anni.\n\nCurioso/a di sapere qual è?',
-        'troppo-bello': 'Capisco il tuo scetticismo. 📊\n\nTi dico solo questo: chi ha iniziato 15 anni fa mettendo da parte 100€ al mese, oggi si ritrova con oltre 30.000€.\n\nMatematica, non magia. Vuoi vedere come?'
+        'ho-figli': 'Fantastico! 👨‍👩‍👧‍👦\n\nQuando i figli sono piccoli, abbiamo un grande vantaggio: il TEMPO. Un PAC di 15-18 anni può crescere molto prima che servano i soldi per l\'università.\n\nHai mai calcolato quanto potrebbe costare l\'università?',
+        'planifico': 'Che bello! 🍼\n\nPianificare in anticipo è la scelta più intelligente. Iniziare un PAC prima che nascano ti dà 18+ anni di crescita potenziale.\n\nTi sei mai chiesto/a quanto investire ogni mese?',
+        'no-figli': 'Va benissimo! 🎯\n\nI PAC funzionano per qualsiasi obiettivo a lungo termine: casa, pensione integrativa, viaggi importanti.\n\nHai un obiettivo particolare in mente?'
       },
       options: [
-        { id: 'si-dimmi', text: 'Sì, dimmi di più' },
-        { id: 'curioso-scettico', text: 'Sono curioso/a ma scettico/a' },
-        { id: 'non-per-me', text: 'Non credo sia per me' }
+        { id: 'mai-calcolato', text: 'No, mai calcolato seriamente' },
+        { id: 'idea-vaga', text: 'Ho un\'idea vaga' },
+        { id: 'voglio-sapere', text: 'Sì, voglio sapere i numeri' }
       ]
     },
     {
-      id: 'segmentazione',
-      botMessage: 'Eccoti la risposta! ⚡\n\nSi chiama Piano di Accumulo Capitale (PAC). In pratica, investi una piccola somma fissa ogni mese in automatico.\n\nNiente stress, niente decisioni da prendere ogni giorno.\n\nQuanto ne sai di questo metodo?',
-      options: [
-        { id: 'mai-sentito', text: 'Mai sentito, ma mi incuriosisce' },
-        { id: 'sentito-vagamente', text: 'Ne ho sentito parlare vagamente' },
-        { id: 'conosco-non-provato', text: 'Lo conosco ma non l\'ho mai provato' }
-      ]
-    },
-    {
-      id: 'cta',
+      id: 'simulation-offer',
       botMessage: {
-        'mai-sentito': 'Perfetto! 🚀\n\nHo creato un calcolatore gratuito che ti mostra esattamente quanto potresti accumulare con piccole somme mensili.\n\nVuoi provarlo?',
-        'sentito-vagamente': 'Ottimo! 📈\n\nAllora ti piacerà il mio calcolatore gratuito: inserisci quanto puoi mettere da parte ogni mese e scopri quanto potresti avere tra 10-20 anni.\n\nInteressante, no?',
-        'conosco-non-provato': 'Capisco perfettamente! 💪\n\nSpesso si rimanda perché non si sa da dove iniziare. Il mio calcolatore ti aiuta a vedere i numeri reali basati sulla tua situazione.\n\nVuoi dare un\'occhiata?'
+        'mai-calcolato': 'È normalissimo! 📊\n\nLa maggior parte delle famiglie non calcola mai questi costi. Ma sapere i numeri aiuta a pianificare meglio.\n\nVorresti provare un simulatore che ti mostra quanto mettere da parte ogni mese per diversi obiettivi?',
+        'idea-vaga': 'Perfetto! Avere un\'idea è già un buon inizio 💪\n\nUn simulatore può aiutarti a trasformare quell\'idea vaga in un piano concreto con numeri reali.\n\nTi piacerebbe vedere alcune simulazioni?',
+        'voglio-sapere': 'Ottima mentalità! 🎯\n\nConoscere i numeri è il primo passo per un piano solido. Ho preparato un simulatore gratuito che calcola diversi scenari.\n\nVuoi provarlo?'
       },
       isFinal: true
     }
@@ -98,7 +89,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
     if (!isStarted) {
       setIsStarted(true);
       setTimeout(() => {
-        addBotMessage("Benvenuto su Pac-Zen! 👋.\n\nPosso aiutarti a capire se i PAC sono giusti per te con alcune domande veloci.\n\nIniziamo? 🚀");
+        addBotMessage("Ciao! Sono qui per spiegarti come funzionano i Piani di Accumulo del Capitale (PAC).\n\nVuoi scoprire se possono essere utili per i tuoi obiettivi?");
       }, 500);
     }
   }, [isStarted]);
@@ -129,7 +120,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
   };
 
   const handleStart = () => {
-    addUserMessage("Sì, iniziamo!");
+    addUserMessage("Sì, spiegami!");
     setShowOptions(false);
     
     setTimeout(() => {
@@ -267,7 +258,7 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
               onClick={handleStart}
               className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 transform hover:scale-105"
             >
-              Sì, iniziamo! 🚀
+              Sì, spiegami! 📚
             </button>
           </div>
         )}
@@ -295,26 +286,30 @@ export const PacZenChatbot: React.FC<PacZenChatbotProps> = ({ onClose, className
         <div className="p-4 bg-gradient-to-br from-emerald-50 to-blue-50 border-t border-slate-200">
           <div className="text-center">
             <h4 className="text-lg font-semibold text-slate-800 mb-3">
-              🎯 Prova il Calcolatore PAC Gratuito
+              📊 Prova il Simulatore PAC Educativo
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-sm">
               <div className="flex items-center justify-center text-slate-600">
-                <span className="mr-2">💰</span>
-                Quanto accumuli
+                <span className="mr-2">🎓</span>
+                Obiettivi università
               </div>
               <div className="flex items-center justify-center text-slate-600">
-                <span className="mr-2">📊</span>
-                Importo ideale
+                <span className="mr-2">🏠</span>
+                Prima casa
               </div>
               <div className="flex items-center justify-center text-slate-600">
-                <span className="mr-2">⏰</span>
-                Tempi obiettivo
+                <span className="mr-2">✈️</span>
+                Viaggi studio
               </div>
             </div>
             
             <button className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 mb-3">
-              Calcola il mio PAC gratis
+              Esplora il Simulatore Gratuito
             </button>
+            
+            <p className="text-xs text-slate-500 mt-2">
+              Solo a scopo educativo - Non è consulenza finanziaria
+            </p>
           </div>
         </div>
       )}
