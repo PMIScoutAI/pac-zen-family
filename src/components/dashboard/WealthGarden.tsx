@@ -170,7 +170,7 @@ const InvestmentForm: React.FC<{ userId: string; onInvestmentCreated: (data: any
 
 export const WealthGarden: React.FC = () => {
   const { user } = useUserStore();
-  const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats } = useLocalAchievementStore();
+  const { userStats, getCurrentLevel, getNextLevelProgress, updateUserStats, getCompletedAchievements } = useLocalAchievementStore();
   const { getStats } = useLocalInvestmentStore();
   
   // Stato per gestire la modale
@@ -279,6 +279,7 @@ export const WealthGarden: React.FC = () => {
             <div>
               <p className="text-slate-600 text-sm">Obiettivi Familiari</p>
               <p className="text-2xl font-bold text-slate-800">{formatCurrency(investmentStats.total)}</p>
+              <p className="text-xs text-slate-500">Investimenti per i figli</p>
             </div>
             <Target className="w-8 h-8 text-teal-500" />
           </div>
@@ -293,7 +294,10 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Costanza nel Piano</p>
-              <p className="text-2xl font-bold text-slate-800">{userStats.currentStreakDays}</p>
+              <p className="text-2xl font-bold text-slate-800">
+                {Math.max(1, Math.floor((userStats.totalSimulations + investmentStats.count + userStats.exportsGenerated) / 3))} mesi
+              </p>
+              <p className="text-xs text-slate-500">Attività costante</p>
             </div>
             <Calendar className="w-8 h-8 text-cyan-500" />
           </div>
@@ -308,7 +312,10 @@ export const WealthGarden: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-slate-600 text-sm">Passi Concreti</p>
-              <p className="text-2xl font-bold text-slate-800">{investmentStats.count}</p>
+              <p className="text-2xl font-bold text-slate-800">
+                {userStats.totalSimulations + investmentStats.count + userStats.exportsGenerated + getCompletedAchievements().length}
+              </p>
+              <p className="text-xs text-slate-500">Azioni per la famiglia</p>
             </div>
             <Seedling className="w-8 h-8 text-blue-500" />
           </div>
