@@ -315,47 +315,80 @@ export const WealthGarden: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Obiettivi Familiari Preview */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
-      >
-        <h3 className="text-xl font-semibold text-slate-800 mb-6">Obiettivi per i Tuoi Figli</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Università */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
-            <div className="flex items-center mb-3">
-              <GraduationCap className="w-6 h-6 text-blue-600 mr-2" />
-              <h4 className="font-semibold text-slate-800">Università</h4>
-            </div>
-            <p className="text-sm text-slate-600 mb-2">Garantisci ai tuoi figli l'istruzione che meritano</p>
-            <p className="text-xs text-slate-500">Da €30.000 (Italia) a €80.000 (Estero)</p>
-          </div>
-
-          {/* Prima Casa */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200">
-            <div className="flex items-center mb-3">
-              <Home className="w-6 h-6 text-green-600 mr-2" />
-              <h4 className="font-semibold text-slate-800">Prima Casa</h4>
-            </div>
-            <p className="text-sm text-slate-600 mb-2">Un anticipo per la loro indipendenza</p>
-            <p className="text-xs text-slate-500">Da €50.000 a €150.000</p>
-          </div>
-
-          {/* Esperienze */}
-          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-4 border border-orange-200">
-            <div className="flex items-center mb-3">
-              <Plane className="w-6 h-6 text-orange-600 mr-2" />
-              <h4 className="font-semibold text-slate-800">Esperienze</h4>
-            </div>
-            <p className="text-sm text-slate-600 mb-2">Viaggi studio, Erasmus, master</p>
-            <p className="text-xs text-slate-500">Da €10.000 a €25.000</p>
-          </div>
+{/* Obiettivi Familiari Preview */}
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.6 }}
+  className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
+>
+  <div className="flex justify-between items-center mb-6">
+    <h3 className="text-xl font-semibold text-slate-800">Obiettivi per i Tuoi Figli</h3>
+    <Link to="/simulator">
+      <ZenButton variant="zen" size="sm">
+        Calcola Piani
+      </ZenButton>
+    </Link>
+  </div>
+  
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {/* Università */}
+    <Link to="/simulator?goal=university" className="block transform hover:scale-105 transition-transform duration-200">
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200 hover:border-blue-300 cursor-pointer h-full">
+        <div className="flex items-center mb-3">
+          <GraduationCap className="w-6 h-6 text-blue-600 mr-2" />
+          <h4 className="font-semibold text-slate-800">Università</h4>
         </div>
-      </motion.div>
+        <p className="text-sm text-slate-600 mb-2">Garantisci ai tuoi figli l'istruzione che meritano</p>
+        <p className="text-xs text-slate-500 mb-2">Da €30.000 (Italia) a €80.000 (Estero)</p>
+        <div className="flex items-center text-xs text-blue-600 font-medium">
+          <span>Simula piano →</span>
+        </div>
+      </div>
+    </Link>
+
+    {/* Prima Casa */}
+    <Link to="/simulator?goal=house" className="block transform hover:scale-105 transition-transform duration-200">
+      <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200 hover:border-green-300 cursor-pointer h-full">
+        <div className="flex items-center mb-3">
+          <Home className="w-6 h-6 text-green-600 mr-2" />
+          <h4 className="font-semibold text-slate-800">Prima Casa</h4>
+        </div>
+        <p className="text-sm text-slate-600 mb-2">Un anticipo per la loro indipendenza</p>
+        <p className="text-xs text-slate-500 mb-2">Da €50.000 a €150.000</p>
+        <div className="flex items-center text-xs text-green-600 font-medium">
+          <span>Simula piano →</span>
+        </div>
+      </div>
+    </Link>
+
+    {/* Esperienze */}
+    <Link to="/simulator?goal=experiences" className="block transform hover:scale-105 transition-transform duration-200">
+      <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-4 border border-orange-200 hover:border-orange-300 cursor-pointer h-full">
+        <div className="flex items-center mb-3">
+          <Plane className="w-6 h-6 text-orange-600 mr-2" />
+          <h4 className="font-semibold text-slate-800">Esperienze</h4>
+        </div>
+        <p className="text-sm text-slate-600 mb-2">Viaggi studio, Erasmus, master</p>
+        <p className="text-xs text-slate-500 mb-2">Da €10.000 a €25.000</p>
+        <div className="flex items-center text-xs text-orange-600 font-medium">
+          <span>Simula piano →</span>
+        </div>
+      </div>
+    </Link>
+  </div>
+
+  <div className="mt-6 text-center">
+    <p className="text-sm text-slate-600 mb-3">
+      Ogni obiettivo ha i suoi tempi e importi. Scopri quanto versare ogni mese.
+    </p>
+    <Link to="/simulator">
+      <ZenButton variant="outline" size="md">
+        Vai al Simulatore Completo
+      </ZenButton>
+    </Link>
+  </div>
+</motion.div>
 
       {/* Call to Action */}
       <motion.div
