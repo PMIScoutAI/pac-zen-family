@@ -85,7 +85,7 @@ const LandingPage: React.FC = () => {
             <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 shadow-lg">
               <div className="flex items-center mb-6">
                 <img 
-                  src="https://images.unsplash.com/photo-1494790108755-2616c5b0e67a?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
                   alt="Marco e Elena"
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
                 />
@@ -101,7 +101,7 @@ const LandingPage: React.FC = () => {
                 "Finalmente un piano che ci fa dormire tranquilli. Sapere che stiamo mettendo da parte per l'università dei nostri figli ci dà una serenità incredibile. Il simulatore ci ha aperto gli occhi su quanto costa davvero il futuro."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Milano • 👥 PAC Famiglia da 18 mesi
+                📍 Milano
               </p>
             </div>
 
@@ -109,7 +109,7 @@ const LandingPage: React.FC = () => {
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100 shadow-lg">
               <div className="flex items-center mb-6">
                 <img 
-                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
                   alt="Andrea"
                   className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
                 />
@@ -125,7 +125,7 @@ const LandingPage: React.FC = () => {
                 "Come genitore single, ogni euro conta. PAC-Zen mi ha aiutato a capire che anche con 150€ al mese posso garantire a mio figlio una buona università. L'approccio zen mi ha tolto l'ansia degli investimenti."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Torino • 👥 PAC Famiglia da 8 mesi
+                📍 Torino
               </p>
             </div>
 
