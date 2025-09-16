@@ -304,9 +304,9 @@ export const WealthGarden: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
               <div className="text-3xl font-bold">
-                {realInvestmentsLoading ? '...' : formatCurrency(realStats.total)}
+                {realInvestmentsLoading ? '...' : formatCurrency(realStats.average)}
               </div>
-              <div className="text-emerald-200">Obiettivi Familiari</div>
+              <div className="text-emerald-200">Media Mensile</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">
@@ -372,7 +372,7 @@ export const WealthGarden: React.FC = () => {
               <p className="text-2xl font-bold text-slate-800">
                 {realInvestmentsLoading ? '...' : formatCurrency(realStats.total)}
               </p>
-              <p className="text-xs text-slate-500">Investimenti per i figli</p>
+              <p className="text-xs text-slate-500">Totale investito</p>
             </div>
             <Target className="w-8 h-8 text-teal-500" />
           </div>
