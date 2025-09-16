@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Euro, Calendar, TrendingUp, Shield, GraduationCap, Home, Heart, Settings } from 'lucide-react';
+import { Euro, Calendar, TrendingUp, Shield, GraduationCap, Home, Heart, Settings, Minus, Plus, Clock, Target } from 'lucide-react';
 import { PACSimulation } from '../../types/simulation.types';
 import { getStrategyDefaults } from '../../utils/pacCalculations';
 
@@ -12,6 +12,228 @@ interface ParameterInputsProps {
 
 type QuickGoal = 'university' | 'house' | 'general' | 'custom';
 
+// AgeCounter Component
+interface AgeCounterProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  hint?: string;
+  icon?: string;
+}
+
+const AgeCounter: React.FC<AgeCounterProps> = ({ 
+  label, 
+  value, 
+  onChange, 
+  min, 
+  max, 
+  hint,
+  icon 
+}) => {
+  const handleDecrement = () => {
+    if (value > min) {
+      onChange(value - 1);
+    }
+  };
+
+  const handleIncrement = () => {
+    if (value < max) {
+      onChange(value + 1);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-slate-700">
+        {icon && <span className="mr-1">{icon}</span>}
+        {label}
+      </label>
+      
+      <div className="flex items-center justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">
+        {/* Bottone - */}
+        <motion.button
+          whileTap={{ scale: 0.95 }}
+          onClick={handleDecrement}
+          disabled={value <= min}
+          className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg transition-all ${
+            value <= min
+              ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 shadow-sm active:shadow-none'
+          }`}
+        >
+          <Minus className="w-5 h-5" />
+        </motion.button>
+
+        {/* Display valore */}
+        <div className="flex-1 text-center px-4">
+          <div className="text-2xl font-bold text-slate-800">
+            {value}
+          </div>
+          <div className="text-xs text-slate-600">
+            {value === 1 ? 'anno' : 'anni'}
+          </div>
+        </div>
+
+        {/* Bottone + */}
+        <motion.button
+          whileTap={{ scale: 0.95 }}
+          onClick={handleIncrement}
+          disabled={value >= max}
+          className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg transition-all ${
+            value >= max
+              ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 shadow-sm active:shadow-none'
+          }`}
+        >
+          <Plus className="w-5 h-5" />
+        </motion.button>
+      </div>
+
+      {/* Hint contextuale */}
+      {hint && (
+        <div className="text-center">
+          <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">
+            {hint}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// AgePlanningWidget Component
+interface AgePlanningWidgetProps {
+  childAge: number;
+  targetAge: number;
+  onChildAgeChange: (age: number) => void;
+  onTargetAgeChange: (age: number) => void;
+  goalType?: string;
+}
+
+const AgePlanningWidget: React.FC<AgePlanningWidgetProps> = ({
+  childAge,
+  targetAge,
+  onChildAgeChange,
+  onTargetAgeChange,
+  goalType
+}) => {
+  const yearsToTarget = Math.max(1, targetAge - childAge);
+
+  // Context hints basati sull'età
+  const getChildAgeHint = (age: number) => {
+    if (age <= 5) return '👶 Prima infanzia';
+    if (age <= 10) return '📚 Scuola elementare';
+    if (age <= 13) return '📖 Scuola media';
+    if (age <= 18) return '🎓 Scuola superiore';
+    return '👤 Giovane adulto';
+  };
+
+  const getTargetAgeHint = (age: number) => {
+    if (age <= 18) return '🎓 Diploma';
+    if (age <= 22) return '🎓 Università';
+    if (age <= 25) return '💼 Primo lavoro';
+    if (age <= 30) return '🏠 Indipendenza';
+    return '🎯 Obiettivo';
+  };
+
+  // Determina traguardo principale
+  const getMilestone = () => {
+    if (goalType === 'university') return '🎓 Università';
+    if (goalType === 'house') return '🏠 Prima Casa';
+    if (goalType === 'general') return '💝 Sicurezza';
+    
+    // Fallback basato su età target
+    if (targetAge <= 18) return '🎓 Studi';
+    if (targetAge <= 25) return '🏠 Indipendenza';
+    return '🎯 Obiettivo';
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Età corrente */}
+      <AgeCounter
+        label="Età attuale di tuo figlio"
+        value={childAge}
+        onChange={onChildAgeChange}
+        min={0}
+        max={Math.min(25, targetAge - 1)}
+        hint={getChildAgeHint(childAge)}
+        icon="👶"
+      />
+
+      {/* Età obiettivo */}
+      <AgeCounter
+        label="Età obiettivo"
+        value={targetAge}
+        onChange={onTargetAgeChange}
+        min={childAge + 1}
+        max={30}
+        hint={getTargetAgeHint(targetAge)}
+        icon="🎯"
+      />
+
+      {/* Piano Summary Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        key={`${childAge}-${targetAge}`} // Re-anima al cambio
+        className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-4 border border-emerald-200"
+      >
+        <div className="text-center">
+          <div className="flex items-center justify-center mb-2">
+            <Clock className="w-5 h-5 text-emerald-600 mr-2" />
+            <span className="font-semibold text-slate-800">
+              Piano di {yearsToTarget} {yearsToTarget === 1 ? 'anno' : 'anni'}
+            </span>
+          </div>
+          
+          <div className="text-sm text-slate-600 mb-3">
+            Da {childAge} anni a {targetAge} anni
+          </div>
+
+          <div className="flex items-center justify-center">
+            <Target className="w-4 h-4 text-emerald-600 mr-2" />
+            <span className="text-emerald-700 font-medium">
+              {getMilestone()}
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Timeline visuale semplice */}
+      <div className="relative">
+        <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+          <span>Oggi</span>
+          <span>Obiettivo</span>
+        </div>
+        
+        <div className="relative h-2 bg-slate-200 rounded-full overflow-hidden">
+          <motion.div
+            className="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full"
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          />
+        </div>
+        
+        <div className="flex items-center justify-between text-xs text-slate-600 mt-2">
+          <div className="text-center">
+            <div className="font-medium">{childAge} anni</div>
+            <div className="text-slate-500">Partenza</div>
+          </div>
+          <div className="text-center">
+            <div className="font-medium">{targetAge} anni</div>
+            <div className="text-slate-500">Traguardo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Main Component
 export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, onUpdate, onAgeChange }) => {
   const [selectedQuickGoal, setSelectedQuickGoal] = useState<QuickGoal | null>(null);
   const [childAge, setChildAge] = useState(8);
@@ -358,35 +580,14 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({ simulation, on
           </div>
         </div>
 
-        {/* Ages - Visibili e Modificabili */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Età attuale di tuo figlio
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="17"
-              value={childAge}
-              onChange={(e) => handleChildAgeChange(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Età obiettivo
-            </label>
-            <input
-              type="number"
-              min={childAge + 1}
-              max="30"
-              value={targetAge}
-              onChange={(e) => handleTargetAgeChange(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-        </div>
+        {/* Ages - SOSTITUITO CON AgePlanningWidget */}
+        <AgePlanningWidget
+          childAge={childAge}
+          targetAge={targetAge}
+          onChildAgeChange={handleChildAgeChange}
+          onTargetAgeChange={handleTargetAgeChange}
+          goalType={selectedQuickGoal}
+        />
 
         {/* Plan Summary - Aggiornamento Real-time */}
         <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-200">
