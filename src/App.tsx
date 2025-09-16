@@ -67,91 +67,94 @@ const LandingPage: React.FC = () => {
           </div>
         </div>
       </div>
-{/* Social Proof Section */}
-<div className="relative bg-white py-16">
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div className="text-center mb-12">
-      <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-        Famiglie che già pianificano con serenità
-      </h2>
-      <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-        Genitori come te stanno già costruendo il futuro dei loro figli. Ecco cosa dicono.
-      </p>
-    </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {/* Testimonial 1 */}
-      <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 shadow-lg">
-        <div className="flex items-center mb-6">
-          <img 
-            src="https://images.unsplash.com/photo-1494790108755-2616c5b0e67a?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
-            alt="Marco e Elena"
-            className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
-          />
-          <div>
-            <h4 className="font-semibold text-slate-800 text-lg">Marco & Elena</h4>
-            <p className="text-slate-600 text-sm">Genitori di Luca (8 anni) e Sofia (5 anni)</p>
-            <div className="flex text-yellow-400 mt-2">
-              ⭐⭐⭐⭐⭐
+      {/* Social Proof Section */}
+      <div className="relative bg-white py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Famiglie che già pianificano con serenità
+            </h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Genitori come te stanno già costruendo il futuro dei loro figli. Ecco cosa dicono.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Testimonial 1 */}
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border border-emerald-100 shadow-lg">
+              <div className="flex items-center mb-6">
+                <img 
+                  src="https://images.unsplash.com/photo-1494790108755-2616c5b0e67a?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  alt="Marco e Elena"
+                  className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
+                />
+                <div>
+                  <h4 className="font-semibold text-slate-800 text-lg">Marco & Elena</h4>
+                  <p className="text-slate-600 text-sm">Genitori di Luca (8 anni) e Sofia (5 anni)</p>
+                  <div className="flex text-yellow-400 mt-2">
+                    ⭐⭐⭐⭐⭐
+                  </div>
+                </div>
+              </div>
+              <blockquote className="text-slate-700 italic mb-4">
+                "Finalmente un piano che ci fa dormire tranquilli. Sapere che stiamo mettendo da parte per l'università dei nostri figli ci dà una serenità incredibile. Il simulatore ci ha aperto gli occhi su quanto costa davvero il futuro."
+              </blockquote>
+              <p className="text-sm text-slate-500 font-medium">
+                📍 Milano • 👥 PAC Famiglia da 18 mesi
+              </p>
+            </div>
+
+            {/* Testimonial 2 */}
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100 shadow-lg">
+              <div className="flex items-center mb-6">
+                <img 
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  alt="Andrea"
+                  className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
+                />
+                <div>
+                  <h4 className="font-semibold text-slate-800 text-lg">Andrea</h4>
+                  <p className="text-slate-600 text-sm">Papà single di Matteo (12 anni)</p>
+                  <div className="flex text-yellow-400 mt-2">
+                    ⭐⭐⭐⭐⭐
+                  </div>
+                </div>
+              </div>
+              <blockquote className="text-slate-700 italic mb-4">
+                "Come genitore single, ogni euro conta. PAC-Zen mi ha aiutato a capire che anche con 150€ al mese posso garantire a mio figlio una buona università. L'approccio zen mi ha tolto l'ansia degli investimenti."
+              </blockquote>
+              <p className="text-sm text-slate-500 font-medium">
+                📍 Torino • 👥 PAC Famiglia da 8 mesi
+              </p>
+            </div>
+
+            {/* Testimonial 3 */}
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border border-purple-100 shadow-lg">
+              <div className="flex items-center mb-6">
+                <img 
+                  src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
+                  alt="Francesca e Roberto"
+                  className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
+                />
+                <div>
+                  <h4 className="font-semibold text-slate-800 text-lg">Francesca & Roberto</h4>
+                  <p className="text-slate-600 text-sm">Genitori di Alice (3 anni) e in attesa</p>
+                  <div className="flex text-yellow-400 mt-2">
+                    ⭐⭐⭐⭐⭐
+                  </div>
+                </div>
+              </div>
+              <blockquote className="text-slate-700 italic mb-4">
+                "Abbiamo iniziato quando Alice aveva 2 anni. Ora che è in arrivo il secondo figlio, sappiamo già come organizzarci. È bellissimo vedere crescere il loro futuro mese dopo mese."
+              </blockquote>
+              <p className="text-sm text-slate-500 font-medium">
+                📍 Roma • 👥 PAC Famiglia da 2 anni
+              </p>
             </div>
           </div>
         </div>
-        <blockquote className="text-slate-700 italic mb-4">
-          "Finalmente un piano che ci fa dormire tranquilli. Sapere che stiamo mettendo da parte per l'università dei nostri figli ci dà una serenità incredibile. Il simulatore ci ha aperto gli occhi su quanto costa davvero il futuro."
-        </blockquote>
-        <p className="text-sm text-slate-500 font-medium">
-          📍 Milano • 👥 PAC Famiglia da 18 mesi
-        </p>
       </div>
-
-      {/* Testimonial 2 */}
-      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100 shadow-lg">
-        <div className="flex items-center mb-6">
-          <img 
-            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
-            alt="Andrea"
-            className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
-          />
-          <div>
-            <h4 className="font-semibold text-slate-800 text-lg">Andrea</h4>
-            <p className="text-slate-600 text-sm">Papà single di Matteo (12 anni)</p>
-            <div className="flex text-yellow-400 mt-2">
-              ⭐⭐⭐⭐⭐
-            </div>
-          </div>
-        </div>
-        <blockquote className="text-slate-700 italic mb-4">
-          "Come genitore single, ogni euro conta. PAC-Zen mi ha aiutato a capire che anche con 150€ al mese posso garantire a mio figlio una buona università. L'approccio zen mi ha tolto l'ansia degli investimenti."
-        </blockquote>
-        <p className="text-sm text-slate-500 font-medium">
-          📍 Torino • 👥 PAC Famiglia da 8 mesi
-        </p>
-      </div>
-
-      {/* Testimonial 3 */}
-      <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border border-purple-100 shadow-lg">
-        <div className="flex items-center mb-6">
-          <img 
-            src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150&q=80"
-            alt="Francesca e Roberto"
-            className="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md mr-4"
-          />
-          <div>
-            <h4 className="font-semibold text-slate-800 text-lg">Francesca & Roberto</h4>
-            <p className="text-slate-600 text-sm">Genitori di Alice (3 anni) e in attesa</p>
-            <div className="flex text-yellow-400 mt-2">
-              ⭐⭐⭐⭐⭐
-            </div>
-          </div>
-        </div>
-        <blockquote className="text-slate-700 italic mb-4">
-          "Abbiamo iniziato quando Alice aveva 2 anni. Ora che è in arrivo il secondo figlio, sappiamo già come organizzarci. È bellissimo vedere crescere il loro futuro mese dopo mese."
-        </blockquote>
-        <p className="text-sm text-slate-500 font-medium">
-          📍 Roma • 👥 PAC Famiglia da 2 anni
-        </p>
-      </div>
-    </div>
 
       {/* Sezione Chat - Design moderno aggiornato */}
       <div className="relative bg-white/60 backdrop-blur-sm py-16">
