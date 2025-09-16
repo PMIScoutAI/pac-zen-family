@@ -13,9 +13,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useUserStore();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await logout();  // Aspetta che il logout completi
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Forza la navigazione anche in caso di errore
+      navigate('/login');
+    }
   };
 
   return (
