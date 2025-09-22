@@ -22,8 +22,8 @@ export const PACSimulator: React.FC = () => {
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
     name: 'Piano per i Miei Figli',
-    monthlyAmount: 300,
-    duration: 10,
+    monthlyAmount: 250, // CAMBIATO: da 300 a 250
+    duration: 16, // CAMBIATO: da 10 a 16 (più realistico per età 2→18)
     expectedReturn: 6,
     inflationRate: 2,
     initialAmount: 1000,
@@ -33,7 +33,7 @@ export const PACSimulator: React.FC = () => {
   });
 
   // Stati per goal-driven approach - AGGIORNATI per sync
-  const [childAge, setChildAge] = useState(8);
+  const [childAge, setChildAge] = useState(2); // CAMBIATO: da 8 a 2
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
   const [selectedGoalType, setSelectedGoalType] = useState<string | null>(null);
