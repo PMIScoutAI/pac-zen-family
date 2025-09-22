@@ -5,6 +5,7 @@ import { ZenQuote } from './components/shared/ZenQuote';
 import { useUserStore } from './stores/userStore';
 import { supabase } from './lib/supabase';
 import { PacZenChatbot } from './components/chat/PacZenChatbot';
+import CookieBanner from './components/CookieBanner';
 
 // Components
 import { Layout } from './components/shared/Layout';
@@ -44,7 +45,7 @@ const LandingPage: React.FC = () => {
               Investi per dare un futuro a chi ami.
             </p>
             <p className="text-base text-slate-400 mb-8 max-w-lg mx-auto">
-              Dalla prima nascita all'università: costruisci il loro domani con serenità
+              Dalla prima nascita all'universitÃ : costruisci il loro domani con serenitÃ 
             </p>
             
             {/* CTA Buttons con design moderno */}
@@ -73,10 +74,10 @@ const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-              Famiglie che già pianificano con serenità
+              Famiglie che giÃ  pianificano con serenitÃ 
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Genitori come te stanno già costruendo il futuro dei loro figli. Ecco cosa dicono.
+              Genitori come te stanno giÃ  costruendo il futuro dei loro figli. Ecco cosa dicono.
             </p>
           </div>
 
@@ -93,15 +94,15 @@ const LandingPage: React.FC = () => {
                   <h4 className="font-semibold text-slate-800 text-lg">Marco & Elena</h4>
                   <p className="text-slate-600 text-sm">Genitori di Luca (8 anni) e Sofia (5 anni)</p>
                   <div className="flex text-yellow-400 mt-2">
-                    ⭐⭐⭐⭐⭐
+                    â­â­â­â­â­
                   </div>
                 </div>
               </div>
               <blockquote className="text-slate-700 italic mb-4">
-                "Finalmente un piano che ci fa dormire tranquilli. Sapere che stiamo mettendo da parte per l'università dei nostri figli ci dà una serenità incredibile. Il simulatore ci ha aperto gli occhi su quanto costa davvero il futuro."
+                "Finalmente un piano che ci fa dormire tranquilli. Sapere che stiamo mettendo da parte per l'universitÃ  dei nostri figli ci dÃ  una serenitÃ  incredibile. Il simulatore ci ha aperto gli occhi su quanto costa davvero il futuro."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Milano
+                ðŸ" Milano
               </p>
             </div>
 
@@ -115,17 +116,17 @@ const LandingPage: React.FC = () => {
                 />
                 <div>
                   <h4 className="font-semibold text-slate-800 text-lg">Andrea</h4>
-                  <p className="text-slate-600 text-sm">Papà single di Matteo (12 anni)</p>
+                  <p className="text-slate-600 text-sm">PapÃ  single di Matteo (12 anni)</p>
                   <div className="flex text-yellow-400 mt-2">
-                    ⭐⭐⭐⭐⭐
+                    â­â­â­â­â­
                   </div>
                 </div>
               </div>
               <blockquote className="text-slate-700 italic mb-4">
-                "Come genitore single, ogni euro conta. PAC-Zen mi ha aiutato a capire che anche con 150€ al mese posso garantire a mio figlio una buona università. L'approccio zen mi ha tolto l'ansia degli investimenti."
+                "Come genitore single, ogni euro conta. PAC-Zen mi ha aiutato a capire che anche con 150â‚¬ al mese posso garantire a mio figlio una buona universitÃ . L'approccio zen mi ha tolto l'ansia degli investimenti."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Torino
+                ðŸ" Torino
               </p>
             </div>
 
@@ -141,15 +142,15 @@ const LandingPage: React.FC = () => {
                   <h4 className="font-semibold text-slate-800 text-lg">Francesca & Roberto</h4>
                   <p className="text-slate-600 text-sm">Genitori di Alice (3 anni) e in attesa</p>
                   <div className="flex text-yellow-400 mt-2">
-                    ⭐⭐⭐⭐⭐
+                    â­â­â­â­â­
                   </div>
                 </div>
               </div>
               <blockquote className="text-slate-700 italic mb-4">
-                "Abbiamo iniziato con i Pac quando Alice aveva 2 anni. Ora che è in arrivo il secondo figlio, sappiamo già come organizzarci. È bellissimo vedere crescere il loro futuro mese dopo mese."
+                "Abbiamo iniziato con i Pac quando Alice aveva 2 anni. Ora che Ã¨ in arrivo il secondo figlio, sappiamo giÃ  come organizzarci. Ãˆ bellissimo vedere crescere il loro futuro mese dopo mese."
               </blockquote>
               <p className="text-sm text-slate-500 font-medium">
-                📍 Roma
+                ðŸ" Roma
               </p>
             </div>
           </div>
@@ -230,7 +231,7 @@ const LandingPage: React.FC = () => {
                   Il futuro dei tuoi figli <span className="text-emerald-600">inizia con una domanda</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  L'assistente AI ti aiuterà a capire come fare per garantire università, casa e sicurezza economica ai tuoi figli.
+                  L'assistente AI ti aiuterÃ  a capire come fare per garantire universitÃ , casa e sicurezza economica ai tuoi figli.
                 </p>
               </div>
 
@@ -238,30 +239,30 @@ const LandingPage: React.FC = () => {
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">💰</span>
+                    <span className="text-2xl">ðŸ'°</span>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">Quanto costa davvero il futuro?</h3>
-                    <p className="text-slate-600">Calcola università, casa, viaggi studio per i tuoi figli</p>
+                    <p className="text-slate-600">Calcola universitÃ , casa, viaggi studio per i tuoi figli</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">📊</span>
+                    <span className="text-2xl">ðŸ"Š</span>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">Piani realistici per ogni famiglia</h3>
-                    <p className="text-slate-600">Simulazioni basate sull'età dei tuoi figli e i tuoi obiettivi</p>
+                    <p className="text-slate-600">Simulazioni basate sull'etÃ  dei tuoi figli e i tuoi obiettivi</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">🧘</span>
+                    <span className="text-2xl">ðŸ§˜</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Investi con serenità, non con ansia</h3>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Investi con serenitÃ, non con ansia</h3>
                     <p className="text-slate-600">Pianifica il futuro senza stress, un piccolo passo alla volta</p>
                   </div>
                 </div>
@@ -285,7 +286,7 @@ const LandingPage: React.FC = () => {
             <div className="flex items-start space-x-4">
               <div className="flex-shrink-0">
                 <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
-                  <span className="text-amber-600 font-semibold">⚠️</span>
+                  <span className="text-amber-600 font-semibold">âš ï¸</span>
                 </div>
               </div>
               <div className="flex-1">
@@ -293,7 +294,7 @@ const LandingPage: React.FC = () => {
                   Importante per i Genitori che Pianificano
                 </h3>
                 <p className="text-sm text-slate-700 mb-6 font-medium">
-                  PAC-Zen Family è uno strumento di simulazione educativa dedicato alle famiglie che vogliono pianificare il futuro dei propri figli.
+                  PAC-Zen Family Ã¨ uno strumento di simulazione educativa dedicato alle famiglie che vogliono pianificare il futuro dei propri figli.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
@@ -305,7 +306,7 @@ const LandingPage: React.FC = () => {
                       <strong className="text-slate-700">Rischi degli investimenti:</strong> Ogni investimento comporta il rischio di perdite. I rendimenti passati non sono indicativi di quelli futuri
                     </p>
                     <p>
-                      <strong className="text-slate-700">Ogni famiglia è unica:</strong> Consulta sempre un consulente per decisioni importanti sui tuoi risparmi
+                      <strong className="text-slate-700">Ogni famiglia Ã¨ unica:</strong> Consulta sempre un consulente per decisioni importanti sui tuoi risparmi
                     </p>
                   </div>
                   <div className="space-y-4">
@@ -403,7 +404,7 @@ function App() {
             <AuthRoute>
               <AuthLayout 
                 title="Inizia il Piano per i Tuoi Figli" 
-                subtitle="Scopri come garantire università, casa e sicurezza ai tuoi figli"
+                subtitle="Scopri come garantire universitÃ , casa e sicurezza ai tuoi figli"
               >
                 <RegisterForm />
               </AuthLayout>
@@ -451,6 +452,8 @@ function App() {
         {/* Catch all route */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      
+      <CookieBanner />
     </Router>
   );
 }
