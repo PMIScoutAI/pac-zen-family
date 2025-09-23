@@ -38,7 +38,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
 
-  // NUOVO: Preset goals con calcolo automatico della rata
+  // NUOVO: Preset goals semplificati
   const getPresetGoals = () => {
     const duration = Math.max(1, targetAge - childAge);
     const expectedReturn = 6; // Moderato come default
@@ -94,8 +94,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
       return {
         ...goal,
         monthlyPayment: Math.round(paymentCalc.monthlyPayment),
-        duration,
-        isAffordable: paymentCalc.monthlyPayment <= 500 // Soglia di affordabilità
+        duration
       };
     });
   };
@@ -135,84 +134,65 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
     setShowAdvanced(true);
   };
 
-  // Gestione cambio età figlio
+  // SEMPLIFICATA: Gestione cambio età figlio (meno ricalcoli automatici)
   const handleChildAgeChange = (newAge: number) => {
     setChildAge(newAge);
     const newDuration = Math.max(1, targetAge - newAge);
     
-    // Ricalcola automaticamente la rata se c'è un goal selezionato
-    if (selectedQuickGoal && goalAmount > 0) {
-      const paymentCalc = calculateMonthlyPaymentForGoal(
-        goalAmount,
-        newDuration,
-        simulation.expectedReturn,
-        simulation.initialAmount
-      );
-      
-      onUpdate({
-        ...simulation,
-        monthlyAmount: Math.round(paymentCalc.monthlyPayment),
-        duration: newDuration
-      });
-    }
+    // Aggiorna solo la durata, non ricalcola automaticamente la rata
+    onUpdate({
+      ...simulation,
+      duration: newDuration
+    });
     
     if (onAgeChange) {
       onAgeChange(newAge, targetAge, goalAmount, selectedQuickGoal || undefined);
     }
   };
 
-  // Gestione cambio età target
+  // SEMPLIFICATA: Gestione cambio età target
   const handleTargetAgeChange = (newAge: number) => {
     setTargetAge(newAge);
     const newDuration = Math.max(1, newAge - childAge);
     
-    // Ricalcola automaticamente la rata se c'è un goal selezionato
-    if (selectedQuickGoal && goalAmount > 0) {
-      const paymentCalc = calculateMonthlyPaymentForGoal(
-        goalAmount,
-        newDuration,
-        simulation.expectedReturn,
-        simulation.initialAmount
-      );
-      
-      onUpdate({
-        ...simulation,
-        monthlyAmount: Math.round(paymentCalc.monthlyPayment),
-        duration: newDuration
-      });
-    }
+    // Aggiorna solo la durata, non ricalcola automaticamente la rata
+    onUpdate({
+      ...simulation,
+      duration: newDuration
+    });
     
     if (onAgeChange) {
       onAgeChange(childAge, newAge, goalAmount, selectedQuickGoal || undefined);
     }
   };
 
-  // Gestione cambio importo obiettivo
-const handleGoalAmountChange = (newAmount: number) => {
-  setGoalAmount(newAmount);
-  const duration = Math.max(1, targetAge - childAge);
-  
-  // SEMPRE calcola automaticamente la rata per raggiungere l'importo esatto
-  const paymentCalc = calculateMonthlyPaymentForGoal(
-    newAmount,
-    duration,
-    simulation.expectedReturn,
-    simulation.initialAmount
-  );
-  
-  // Arrotonda a cifra tonda più vicina per semplicità (es. 227€ → 230€)
-  const roundedPayment = Math.round(paymentCalc.monthlyPayment / 5) * 5;
-  
-  onUpdate({
-    ...simulation,
-    monthlyAmount: roundedPayment,
-    duration: duration
-  });
-  
-  if (onAgeChange) {
-    onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
-  }
-};
+  // SEMPLIFICATA: Gestione cambio importo obiettivo (solo quando utente preme invio o esce dal campo)
+  const handleGoalAmountChange = (newAmount: number) => {
+    setGoalAmount(newAmount);
+    
+    if (onAgeChange) {
+      onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
+    }
+  };
+
+  // NUOVA: Ricalcola rata solo quando utente finisce di editare
+  const handleGoalAmountBlur = () => {
+    const duration = Math.max(1, targetAge - childAge);
+    
+    // Ricalcola automaticamente la rata solo quando l'utente esce dal campo
+    const paymentCalc = calculateMonthlyPaymentForGoal(
+      goalAmount,
+      duration,
+      simulation.expectedReturn,
+      simulation.initialAmount
+    );
+    
+    onUpdate({
+      ...simulation,
+      monthlyAmount: Math.round(paymentCalc.monthlyPayment),
+      duration: duration
+    });
+  };
 
   // Strategie di investimento
   const strategies = [
@@ -249,29 +229,11 @@ const handleGoalAmountChange = (newAmount: number) => {
     
     const newExpectedReturn = returnRates[strategy];
     
-    // Se c'è un goal attivo, ricalcola la rata con il nuovo rendimento
-    if (selectedQuickGoal && goalAmount > 0) {
-      const duration = Math.max(1, targetAge - childAge);
-      const paymentCalc = calculateMonthlyPaymentForGoal(
-        goalAmount,
-        duration,
-        newExpectedReturn,
-        simulation.initialAmount
-      );
-      
-      onUpdate({
-        ...simulation,
-        strategy,
-        expectedReturn: newExpectedReturn,
-        monthlyAmount: Math.round(paymentCalc.monthlyPayment)
-      });
-    } else {
-      onUpdate({
-        ...simulation,
-        strategy,
-        expectedReturn: newExpectedReturn
-      });
-    }
+    onUpdate({
+      ...simulation,
+      strategy,
+      expectedReturn: newExpectedReturn
+    });
   };
 
   // Mostra Quick Start con preset goals
@@ -290,7 +252,7 @@ const handleGoalAmountChange = (newAmount: number) => {
         {/* Controlli età - SEMPRE VISIBILI */}
         <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mb-6">
           <h4 className="font-semibold text-slate-800 mb-3 text-center">
-            👶 Prima, parlami di tuo figlio
+            Prima, parlami di tuo figlio
           </h4>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -325,7 +287,7 @@ const handleGoalAmountChange = (newAmount: number) => {
           </div>
         </div>
 
-        {/* Preset Goals Cards */}
+        {/* Preset Goals Cards - RIMOSSO "Accessibile" */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {presetGoals.map((goal) => {
             const IconComponent = goal.icon;
@@ -337,7 +299,7 @@ const handleGoalAmountChange = (newAmount: number) => {
                   selectedQuickGoal === goal.id
                     ? 'border-emerald-500 bg-emerald-50'
                     : 'border-slate-200 hover:border-slate-300 hover:shadow-lg'
-                } ${!goal.isAffordable ? 'opacity-75' : ''}`}
+                }`}
                 onClick={() => handlePresetGoalSelect(goal)}
               >
                 {goal.popular && (
@@ -366,12 +328,9 @@ const handleGoalAmountChange = (newAmount: number) => {
                     </div>
                   </div>
                   
-                  <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    goal.isAffordable 
-                      ? 'bg-emerald-100 text-emerald-700' 
-                      : 'bg-amber-100 text-amber-700'
-                  }`}>
-                    {goal.isAffordable ? 'Accessibile' : 'Impegnativo'}
+                  {/* RIMOSSO il badge "Accessibile/Impegnativo" */}
+                  <div className="text-xs text-slate-500">
+                    Piano calcolato
                   </div>
                 </div>
                 
@@ -401,7 +360,7 @@ const handleGoalAmountChange = (newAmount: number) => {
   // Mostra i parametri avanzati
   return (
     <div className="space-y-6">
-      {/* Back Button con RESET COMPLETO */}
+      {/* Back Button */}
       <button
         onClick={() => {
           setSelectedQuickGoal(null);
@@ -455,7 +414,7 @@ const handleGoalAmountChange = (newAmount: number) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
-              👶 Età Attuale Figlio
+              Età Attuale Figlio
             </label>
             <div className="relative">
               <input
@@ -473,7 +432,7 @@ const handleGoalAmountChange = (newAmount: number) => {
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">
-              🎯 Età Obiettivo
+              Età Obiettivo
             </label>
             <div className="relative">
               <input
@@ -490,10 +449,10 @@ const handleGoalAmountChange = (newAmount: number) => {
           </div>
         </div>
 
-        {/* Importo Obiettivo */}
+        {/* MIGLIORATO: Importo Obiettivo con onBlur */}
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2">
-            💰 Importo Obiettivo
+            Importo Obiettivo
           </label>
           <div className="relative">
             <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-500" />
@@ -501,10 +460,18 @@ const handleGoalAmountChange = (newAmount: number) => {
               type="number"
               value={goalAmount}
               onChange={(e) => handleGoalAmountChange(Number(e.target.value))}
+              onBlur={handleGoalAmountBlur}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleGoalAmountBlur();
+                  e.currentTarget.blur();
+                }
+              }}
               className="w-full pl-10 pr-4 py-3 text-lg font-semibold border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               min="5000"
               max="200000"
               step="1000"
+              placeholder="Es. 50000"
             />
           </div>
           <div className="mt-2">
@@ -514,7 +481,11 @@ const handleGoalAmountChange = (newAmount: number) => {
               max="100000"
               step="5000"
               value={Math.min(goalAmount, 100000)}
-              onChange={(e) => handleGoalAmountChange(Number(e.target.value))}
+              onChange={(e) => {
+                const newAmount = Number(e.target.value);
+                handleGoalAmountChange(newAmount);
+                handleGoalAmountBlur(); // Ricalcola immediatamente per lo slider
+              }}
               className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
             />
             <div className="flex justify-between text-xs text-slate-500 mt-1">
@@ -523,11 +494,14 @@ const handleGoalAmountChange = (newAmount: number) => {
               <span>€100k+</span>
             </div>
           </div>
+          <p className="text-xs text-slate-500 mt-2">
+            Premi Invio o clicca fuori per ricalcolare il piano
+          </p>
         </div>
 
         {/* Piano Summary con calcolo automatico */}
         <div className="bg-white rounded-lg p-3 border border-emerald-300">
-          <div className="text-sm font-medium text-slate-800 mb-2">📋 Piano Calcolato Automaticamente</div>
+          <div className="text-sm font-medium text-slate-800 mb-2">Riepilogo Piano</div>
           <div className="grid grid-cols-3 gap-4 text-xs">
             <div className="text-center">
               <div className="text-slate-600">Durata</div>
@@ -538,12 +512,9 @@ const handleGoalAmountChange = (newAmount: number) => {
               <div className="font-bold text-blue-600">€{goalAmount.toLocaleString()}</div>
             </div>
             <div className="text-center">
-              <div className="text-slate-600">Rata Calcolata</div>
+              <div className="text-slate-600">Rata Mensile</div>
               <div className="font-bold text-slate-800">€{simulation.monthlyAmount}/mese</div>
             </div>
-          </div>
-          <div className="text-xs text-emerald-600 text-center mt-2">
-            ✅ La rata è calcolata per raggiungere esattamente l'obiettivo
           </div>
         </div>
       </div>
@@ -592,7 +563,7 @@ const handleGoalAmountChange = (newAmount: number) => {
         </div>
       </div>
 
-      {/* Parametri Tecnici Avanzati */}
+      {/* Parametri Tecnici */}
       <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
         <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center">
           <Settings className="w-5 h-5 text-slate-600 mr-2" />
@@ -608,26 +579,7 @@ const handleGoalAmountChange = (newAmount: number) => {
           <input
             type="number"
             value={simulation.initialAmount}
-            onChange={(e) => {
-              const newInitial = Number(e.target.value);
-              // Ricalcola la rata quando cambia il capitale iniziale
-              if (selectedQuickGoal && goalAmount > 0) {
-                const duration = Math.max(1, targetAge - childAge);
-                const paymentCalc = calculateMonthlyPaymentForGoal(
-                  goalAmount,
-                  duration,
-                  simulation.expectedReturn,
-                  newInitial
-                );
-                onUpdate({ 
-                  ...simulation, 
-                  initialAmount: newInitial,
-                  monthlyAmount: Math.round(paymentCalc.monthlyPayment)
-                });
-              } else {
-                onUpdate({ ...simulation, initialAmount: newInitial });
-              }
-            }}
+            onChange={(e) => onUpdate({ ...simulation, initialAmount: Number(e.target.value) })}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             min="0"
             step="100"
@@ -635,34 +587,26 @@ const handleGoalAmountChange = (newAmount: number) => {
           <p className="text-xs text-slate-500 mt-1">Quanto hai già messo da parte</p>
         </div>
 
-        {/* Monthly Amount - Solo visualizzazione se c'è un goal attivo */}
+        {/* Monthly Amount - Modificabile */}
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2">
             <Euro className="w-4 h-4 inline mr-1" />
             Versamento Mensile (€)
           </label>
-          {selectedQuickGoal ? (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-              <div className="text-2xl font-bold text-emerald-600 text-center">
-                €{simulation.monthlyAmount}
-              </div>
-              <div className="text-sm text-emerald-600 text-center">
-                Calcolato automaticamente per il tuo obiettivo
-              </div>
-            </div>
-          ) : (
-            <input
-              type="number"
-              value={simulation.monthlyAmount}
-              onChange={(e) => onUpdate({ ...simulation, monthlyAmount: Number(e.target.value) })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-              min="50"
-              step="50"
-            />
-          )}
+          <input
+            type="number"
+            value={simulation.monthlyAmount}
+            onChange={(e) => onUpdate({ ...simulation, monthlyAmount: Number(e.target.value) })}
+            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            min="50"
+            step="50"
+          />
+          <p className="text-xs text-slate-500 mt-1">
+            Modifica manualmente se necessario
+          </p>
         </div>
 
-        {/* Duration - Calcolata automaticamente */}
+        {/* Duration - Solo visualizzazione */}
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2">
             <Calendar className="w-4 h-4 inline mr-1" />
@@ -676,7 +620,7 @@ const handleGoalAmountChange = (newAmount: number) => {
           </div>
         </div>
 
-        {/* Expected Return - Solo visualizzazione se strategia selezionata */}
+        {/* Expected Return */}
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2">
             <TrendingUp className="w-4 h-4 inline mr-1" />
@@ -709,9 +653,6 @@ const handleGoalAmountChange = (newAmount: number) => {
               <span>5%</span>
             </div>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Considera l'aumento dei costi nel tempo
-          </p>
         </div>
       </div>
     </div>
