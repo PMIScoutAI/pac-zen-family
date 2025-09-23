@@ -188,28 +188,31 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   };
 
   // Gestione cambio importo obiettivo
-  const handleGoalAmountChange = (newAmount: number) => {
-    setGoalAmount(newAmount);
-    const duration = Math.max(1, targetAge - childAge);
-    
-    // Ricalcola automaticamente la rata
-    const paymentCalc = calculateMonthlyPaymentForGoal(
-      newAmount,
-      duration,
-      simulation.expectedReturn,
-      simulation.initialAmount
-    );
-    
-    onUpdate({
-      ...simulation,
-      monthlyAmount: Math.round(paymentCalc.monthlyPayment),
-      duration: duration
-    });
-    
-    if (onAgeChange) {
-      onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
-    }
-  };
+const handleGoalAmountChange = (newAmount: number) => {
+  setGoalAmount(newAmount);
+  const duration = Math.max(1, targetAge - childAge);
+  
+  // SEMPRE calcola automaticamente la rata per raggiungere l'importo esatto
+  const paymentCalc = calculateMonthlyPaymentForGoal(
+    newAmount,
+    duration,
+    simulation.expectedReturn,
+    simulation.initialAmount
+  );
+  
+  // Arrotonda a cifra tonda più vicina per semplicità (es. 227€ → 230€)
+  const roundedPayment = Math.round(paymentCalc.monthlyPayment / 5) * 5;
+  
+  onUpdate({
+    ...simulation,
+    monthlyAmount: roundedPayment,
+    duration: duration
+  });
+  
+  if (onAgeChange) {
+    onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
+  }
+};
 
   // Strategie di investimento
   const strategies = [
