@@ -376,34 +376,37 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
         </div>
       </div>
 
-      <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-        <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center"><Settings className="w-5 h-5 text-slate-600 mr-2" />Parametri Tecnici</h3>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Capitale Iniziale (€)</label>
-          <input type="number" value={simulation.initialAmount} onChange={(e) => { const newInitial = Number(e.target.value); recalculatePlan(goalAmount, Math.max(1, targetAge - childAge), simulation.expectedReturn, newInitial); onUpdate({...simulation, initialAmount: newInitial}) }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="0" step="100" />
-          <p className="text-xs text-slate-500 mt-1">Quanto hai già messo da parte</p>
-        </div>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Versamento Mensile (€)</label>
-          {selectedQuickGoal ? (<div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div className="text-2xl font-bold text-emerald-600 text-center">€{simulation.monthlyAmount}</div><div className="text-sm text-emerald-600 text-center">Calcolato automaticamente per il tuo obiettivo</div></div>) : (<input type="number" value={simulation.monthlyAmount} onChange={(e) => onUpdate({ ...simulation, monthlyAmount: Number(e.target.value) })} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="50" step="50" />)}
-        </div>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-700 mb-2"><Calendar className="w-4 h-4 inline mr-1" />Durata Piano (anni)</label>
-          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div className="text-center"><div className="text-2xl font-bold text-emerald-600">{Math.max(1, targetAge - childAge)} anni</div><div className="text-sm text-slate-600">Da {childAge} anni a {targetAge} anni</div></div></div>
-        </div>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-700 mb-2"><TrendingUp className="w-4 h-4 inline mr-1" />Rendimento Atteso Annuo (%)</label>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center"><div className="text-2xl font-bold text-blue-600">{simulation.expectedReturn}%</div><div className="text-sm text-blue-600">Strategia {simulation.strategy}</div></div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Tasso di Inflazione (%)</label>
-          <div className="space-y-2">
-            <input type="range" min="0" max="5" step="0.1" value={simulation.inflationRate} onChange={(e) => onUpdate({ ...simulation, inflationRate: Number(e.target.value) })} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
-            <div className="flex justify-between text-xs text-slate-600"><span>0%</span><span className="font-medium text-orange-600">{simulation.inflationRate}%</span><span>5%</span></div>
+      {/* Conditionally render Technical Parameters only on desktop */}
+      {!isMobile && (
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center"><Settings className="w-5 h-5 text-slate-600 mr-2" />Parametri Tecnici</h3>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Capitale Iniziale (€)</label>
+            <input type="number" value={simulation.initialAmount} onChange={(e) => { const newInitial = Number(e.target.value); recalculatePlan(goalAmount, Math.max(1, targetAge - childAge), simulation.expectedReturn, newInitial); onUpdate({...simulation, initialAmount: newInitial}) }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="0" step="100" />
+            <p className="text-xs text-slate-500 mt-1">Quanto hai già messo da parte</p>
           </div>
-          <p className="text-xs text-slate-500 mt-1">Considera l'aumento dei costi nel tempo</p>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Versamento Mensile (€)</label>
+            {selectedQuickGoal ? (<div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div className="text-2xl font-bold text-emerald-600 text-center">€{simulation.monthlyAmount}</div><div className="text-sm text-emerald-600 text-center">Calcolato automaticamente per il tuo obiettivo</div></div>) : (<input type="number" value={simulation.monthlyAmount} onChange={(e) => onUpdate({ ...simulation, monthlyAmount: Number(e.target.value) })} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="50" step="50" />)}
+          </div>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-slate-700 mb-2"><Calendar className="w-4 h-4 inline mr-1" />Durata Piano (anni)</label>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div className="text-center"><div className="text-2xl font-bold text-emerald-600">{Math.max(1, targetAge - childAge)} anni</div><div className="text-sm text-slate-600">Da {childAge} anni a {targetAge} anni</div></div></div>
+          </div>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-slate-700 mb-2"><TrendingUp className="w-4 h-4 inline mr-1" />Rendimento Atteso Annuo (%)</label>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center"><div className="text-2xl font-bold text-blue-600">{simulation.expectedReturn}%</div><div className="text-sm text-blue-600">Strategia {simulation.strategy}</div></div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Tasso di Inflazione (%)</label>
+            <div className="space-y-2">
+              <input type="range" min="0" max="5" step="0.1" value={simulation.inflationRate} onChange={(e) => onUpdate({ ...simulation, inflationRate: Number(e.target.value) })} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+              <div className="flex justify-between text-xs text-slate-600"><span>0%</span><span className="font-medium text-orange-600">{simulation.inflationRate}%</span><span>5%</span></div>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">Considera l'aumento dei costi nel tempo</p>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
