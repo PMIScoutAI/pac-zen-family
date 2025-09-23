@@ -60,7 +60,7 @@ const pickerStyles = `
   }
 `;
 
-// --- WheelPicker Component ---
+// --- WheelPicker Component (for Mobile) ---
 const WheelPicker = ({ min, max, value, onChange, label, unit }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollTimeout = useRef<number | null>(null);
@@ -80,16 +80,14 @@ const WheelPicker = ({ min, max, value, onChange, label, unit }) => {
   }, [value, numbers]);
 
   const handleScroll = () => {
-    if (scrollTimeout.current) {
-      clearTimeout(scrollTimeout.current);
-    }
+    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+    
     scrollTimeout.current = window.setTimeout(() => {
       if (scrollRef.current) {
         const scrollTop = scrollRef.current.scrollTop;
         const index = Math.round(scrollTop / ITEM_HEIGHT);
         const newValue = numbers[index];
         
-        // Snap to position
         scrollRef.current.scrollTo({ top: index * ITEM_HEIGHT, behavior: 'smooth' });
 
         if (newValue !== undefined && newValue !== value) {
@@ -103,18 +101,10 @@ const WheelPicker = ({ min, max, value, onChange, label, unit }) => {
     <div className="flex flex-col items-center space-y-2">
       <label className="block text-sm font-medium text-slate-700">{label}</label>
       <div className="relative" style={{ height: `${CONTAINER_HEIGHT}px`, width: '100px' }}>
-        <div
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="picker-container h-full w-full overflow-y-scroll"
-        >
+        <div ref={scrollRef} onScroll={handleScroll} className="picker-container h-full w-full overflow-y-scroll">
           <div style={{ height: `${PADDING}px` }}></div>
           {numbers.map((num) => (
-            <div
-              key={num}
-              className="flex items-center justify-center text-2xl text-slate-500"
-              style={{ height: `${ITEM_HEIGHT}px` }}
-            >
+            <div key={num} className="flex items-center justify-center text-2xl text-slate-500" style={{ height: `${ITEM_HEIGHT}px` }}>
               {num}
             </div>
           ))}
@@ -140,13 +130,21 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   onUpdate, 
   onAgeChange 
 }) => {
-  // Inject picker styles into the document head
+  // --- State and Hooks ---
+  const [isMobile, setIsMobile] = useState(false);
+
   useEffect(() => {
     const styleTag = document.createElement("style");
     styleTag.innerHTML = pickerStyles;
     document.head.appendChild(styleTag);
+
+    const checkScreenSize = () => setIsMobile(window.innerWidth < 768);
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
     return () => {
       document.head.removeChild(styleTag);
+      window.removeEventListener('resize', checkScreenSize);
     };
   }, []);
 
@@ -158,15 +156,23 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
 
+  // Temp states for desktop inputs to update on blur
+  const [tempChildAge, setTempChildAge] = useState(childAge);
+  const [tempTargetAge, setTempTargetAge] = useState(targetAge);
+
+  useEffect(() => setTempChildAge(childAge), [childAge]);
+  useEffect(() => setTempTargetAge(targetAge), [targetAge]);
+
+  // --- Data and Calculations ---
   const getPresetGoals = () => {
     const duration = Math.max(1, targetAge - childAge);
     const expectedReturn = 6;
     
     const goals = [
-      { id: 'university', title: 'Università Pubblica', amount: 30000, icon: GraduationCap, description: 'Tasse universitarie + spese di vita per 5 anni', color: 'from-blue-500 to-indigo-600', popular: true },
-      { id: 'university_premium', title: 'Università Privata', amount: 50000, icon: Star, description: 'Università privata o master all\'estero', color: 'from-purple-500 to-pink-600', popular: true },
-      { id: 'house_deposit', title: 'Prima Casa', amount: 75000, icon: Home, description: 'Anticipo per acquisto prima casa', color: 'from-emerald-500 to-teal-600', popular: false },
-      { id: 'security_fund', title: 'Fondo Sicurezza', amount: 100000, icon: Shield, description: 'Capitale di sicurezza per il futuro', color: 'from-amber-500 to-orange-600', popular: false }
+        { id: 'university', title: 'Università Pubblica', amount: 30000, icon: GraduationCap, description: 'Tasse universitarie + spese di vita per 5 anni', color: 'from-blue-500 to-indigo-600', popular: true },
+        { id: 'university_premium', title: 'Università Privata', amount: 50000, icon: Star, description: 'Università privata o master all\'estero', color: 'from-purple-500 to-pink-600', popular: true },
+        { id: 'house_deposit', title: 'Prima Casa', amount: 75000, icon: Home, description: 'Anticipo per acquisto prima casa', color: 'from-emerald-500 to-teal-600', popular: false },
+        { id: 'security_fund', title: 'Fondo Sicurezza', amount: 100000, icon: Shield, description: 'Capitale di sicurezza per il futuro', color: 'from-amber-500 to-orange-600', popular: false }
     ];
 
     return goals.map(goal => {
@@ -177,51 +183,30 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
 
   const presetGoals = getPresetGoals();
 
-  const handlePresetGoalSelect = (goal: any) => {
-    setSelectedQuickGoal(goal.id);
-    setGoalAmount(goal.amount);
-    
-    const duration = Math.max(1, targetAge - childAge);
-    const paymentCalc = calculateMonthlyPaymentForGoal(goal.amount, duration, simulation.expectedReturn, simulation.initialAmount);
-    
-    const updatedSimulation = { ...simulation, name: `${goal.title} - €${goal.amount.toLocaleString()}`, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration };
-    onUpdate(updatedSimulation);
-    if (onAgeChange) onAgeChange(childAge, targetAge, goal.amount, goal.id);
-    setShowAdvanced(true);
-  };
-
+  const strategies = [
+    { value: 'conservativo', label: 'Conservativo', description: 'Sicurezza prima di tutto', rate: '4', icon: Shield },
+    { value: 'moderato', label: 'Moderato', description: 'Equilibrio rischio-rendimento', rate: '6', icon: Target },
+    { value: 'aggressivo', label: 'Aggressivo', description: 'Massimizza la crescita', rate: '8', icon: TrendingUp }
+  ];
+  
+  // --- Event Handlers ---
   const handleChildAgeChange = (newAge: number) => {
     setChildAge(newAge);
-    // Assicura che l'età obiettivo sia sempre maggiore dell'età del figlio
     const newTargetAge = Math.max(newAge + 1, targetAge);
     if(newTargetAge !== targetAge) setTargetAge(newTargetAge);
-
+    
     const newDuration = Math.max(1, newTargetAge - newAge);
-    
-    if (selectedQuickGoal && goalAmount > 0) {
-      const paymentCalc = calculateMonthlyPaymentForGoal(goalAmount, newDuration, simulation.expectedReturn, simulation.initialAmount);
-      onUpdate({ ...simulation, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration: newDuration });
-    } else {
-       onUpdate({ ...simulation, duration: newDuration });
-    }
-    
+    recalculatePlan(goalAmount, newDuration, simulation.expectedReturn, simulation.initialAmount);
     if (onAgeChange) onAgeChange(newAge, newTargetAge, goalAmount, selectedQuickGoal || undefined);
   };
 
   const handleTargetAgeChange = (newAge: number) => {
     setTargetAge(newAge);
     const newDuration = Math.max(1, newAge - childAge);
-    
-    if (selectedQuickGoal && goalAmount > 0) {
-      const paymentCalc = calculateMonthlyPaymentForGoal(goalAmount, newDuration, simulation.expectedReturn, simulation.initialAmount);
-      onUpdate({ ...simulation, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration: newDuration });
-    } else {
-      onUpdate({ ...simulation, duration: newDuration });
-    }
-    
+    recalculatePlan(goalAmount, newDuration, simulation.expectedReturn, simulation.initialAmount);
     if (onAgeChange) onAgeChange(childAge, newAge, goalAmount, selectedQuickGoal || undefined);
   };
-
+  
   const handleGoalAmountChange = (newAmount: number) => {
     setGoalAmount(newAmount);
     const duration = Math.max(1, targetAge - childAge);
@@ -231,23 +216,57 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
     if (onAgeChange) onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
   };
 
-  const strategies = [
-    { value: 'conservativo', label: 'Conservativo', description: 'Sicurezza prima di tutto', rate: '4', icon: Shield },
-    { value: 'moderato', label: 'Moderato', description: 'Equilibrio rischio-rendimento', rate: '6', icon: Target },
-    { value: 'aggressivo', label: 'Aggressivo', description: 'Massimizza la crescita', rate: '8', icon: TrendingUp }
-  ];
-
   const handleStrategyChange = (strategy: PACSimulation['strategy']) => {
     const returnRates = { 'conservativo': 4, 'moderato': 6, 'aggressivo': 8 };
     const newExpectedReturn = returnRates[strategy];
-    
-    if (selectedQuickGoal && goalAmount > 0) {
-      const duration = Math.max(1, targetAge - childAge);
-      const paymentCalc = calculateMonthlyPaymentForGoal(goalAmount, duration, newExpectedReturn, simulation.initialAmount);
-      onUpdate({ ...simulation, strategy, expectedReturn: newExpectedReturn, monthlyAmount: Math.round(paymentCalc.monthlyPayment) });
+    const duration = Math.max(1, targetAge - childAge);
+    recalculatePlan(goalAmount, duration, newExpectedReturn, simulation.initialAmount, strategy);
+  };
+
+  const handlePresetGoalSelect = (goal: any) => {
+    setSelectedQuickGoal(goal.id);
+    setGoalAmount(goal.amount);
+    const duration = Math.max(1, targetAge - childAge);
+    const paymentCalc = calculateMonthlyPaymentForGoal(goal.amount, duration, simulation.expectedReturn, simulation.initialAmount);
+    const updatedSimulation = { ...simulation, name: `${goal.title} - €${goal.amount.toLocaleString()}`, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration };
+    onUpdate(updatedSimulation);
+    if (onAgeChange) onAgeChange(childAge, targetAge, goal.amount, goal.id);
+    setShowAdvanced(true);
+  };
+
+  const recalculatePlan = (currentGoalAmount, duration, expectedReturn, initialAmount, strategy = simulation.strategy) => {
+    if (selectedQuickGoal && currentGoalAmount > 0) {
+      const paymentCalc = calculateMonthlyPaymentForGoal(currentGoalAmount, duration, expectedReturn, initialAmount);
+      onUpdate({ ...simulation, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration, expectedReturn, strategy });
     } else {
-      onUpdate({ ...simulation, strategy, expectedReturn: newExpectedReturn });
+       onUpdate({ ...simulation, duration, expectedReturn, strategy });
     }
+  };
+
+
+  // --- Render Logic ---
+  const renderAgeInputs = (isAdvanced = false) => {
+    if (isMobile) {
+      return (
+        <div className={`flex justify-center items-start gap-4 ${isAdvanced ? 'mb-4' : ''}`}>
+           <WheelPicker label={isAdvanced ? "👶 Età Attuale Figlio/a" : "Età attuale"} min={0} max={25} value={childAge} onChange={handleChildAgeChange} unit="anni" />
+           <WheelPicker label={isAdvanced ? "🎯 Età Obiettivo" : "Età obiettivo"} min={childAge + 1} max={30} value={targetAge} onChange={handleTargetAgeChange} unit="anni" />
+        </div>
+      );
+    }
+
+    return (
+      <div className={`grid grid-cols-2 gap-4 ${isAdvanced ? 'w-full' : ''}`}>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">{isAdvanced ? "👶 Età Attuale Figlio/a" : "Età attuale"}</label>
+          <input type="number" value={tempChildAge} onChange={(e) => setTempChildAge(Number(e.target.value))} onBlur={() => handleChildAgeChange(tempChildAge)} onKeyDown={(e) => { if(e.key === 'Enter') handleChildAgeChange(tempChildAge) }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"/>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">{isAdvanced ? "🎯 Età Obiettivo" : "Età obiettivo"}</label>
+          <input type="number" value={tempTargetAge} onChange={(e) => setTempTargetAge(Number(e.target.value))} onBlur={() => handleTargetAgeChange(tempTargetAge)} onKeyDown={(e) => { if(e.key === 'Enter') handleTargetAgeChange(tempTargetAge) }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500" min={childAge + 1}/>
+        </div>
+      </div>
+    );
   };
 
   if (showQuickStart && !showAdvanced) {
@@ -260,10 +279,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
 
         <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mb-6">
           <h4 className="font-semibold text-slate-800 mb-3 text-center">👶 Prima, parlami di tuo figlio/a</h4>
-          <div className="flex justify-center items-center gap-4">
-            <WheelPicker label="Età attuale" min={0} max={25} value={childAge} onChange={handleChildAgeChange} unit="anni" />
-            <WheelPicker label="Età obiettivo" min={childAge + 1} max={30} value={targetAge} onChange={handleTargetAgeChange} unit="anni" />
-          </div>
+          {renderAgeInputs()}
           <div className="text-center mt-3 text-sm text-slate-600">
             Hai <strong>{Math.max(1, targetAge - childAge)} anni</strong> per raggiungere l'obiettivo
           </div>
@@ -316,10 +332,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
       <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
         <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center"><Heart className="w-5 h-5 text-emerald-600 mr-2" />Obiettivo Famiglia</h3>
         
-        <div className="flex justify-center items-start gap-4 mb-4">
-             <WheelPicker label="👶 Età Attuale Figlio/a" min={0} max={25} value={childAge} onChange={handleChildAgeChange} unit="anni" />
-             <WheelPicker label="🎯 Età Obiettivo" min={childAge + 1} max={30} value={targetAge} onChange={handleTargetAgeChange} unit="anni" />
-        </div>
+        {renderAgeInputs(true)}
 
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2">💰 Importo Obiettivo</label>
@@ -367,7 +380,7 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
         <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center"><Settings className="w-5 h-5 text-slate-600 mr-2" />Parametri Tecnici</h3>
         <div className="mb-4">
           <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Capitale Iniziale (€)</label>
-          <input type="number" value={simulation.initialAmount} onChange={(e) => { const newInitial = Number(e.target.value); if (selectedQuickGoal && goalAmount > 0) { const duration = Math.max(1, targetAge - childAge); const paymentCalc = calculateMonthlyPaymentForGoal(goalAmount, duration, simulation.expectedReturn, newInitial); onUpdate({ ...simulation, initialAmount: newInitial, monthlyAmount: Math.round(paymentCalc.monthlyPayment) }); } else { onUpdate({ ...simulation, initialAmount: newInitial }); } }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="0" step="100" />
+          <input type="number" value={simulation.initialAmount} onChange={(e) => { const newInitial = Number(e.target.value); recalculatePlan(goalAmount, Math.max(1, targetAge - childAge), simulation.expectedReturn, newInitial); onUpdate({...simulation, initialAmount: newInitial}) }} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="0" step="100" />
           <p className="text-xs text-slate-500 mt-1">Quanto hai già messo da parte</p>
         </div>
         <div className="mb-4">
