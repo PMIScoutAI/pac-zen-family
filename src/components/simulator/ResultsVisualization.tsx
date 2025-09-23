@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, Target, Clock, Gift, ChevronDown, ChevronUp } from 'lucide-react';
+import { TrendingUp, Target, Clock, Gift, ChevronDown, ChevronUp, AlertTriangle, CheckCircle, Lightbulb } from 'lucide-react';
 import { SimulationResult, PACSimulation } from '../../types/simulation.types';
+import { validatePlan, calculateMonthlyPaymentForGoal, PRESET_AMOUNTS } from '../../utils/pacCalculations';
 
 interface ResultsVisualizationProps {
   result: SimulationResult;
@@ -30,12 +31,35 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     }).format(value);
   };
 
-  // AGGIORNATO: Genera milestone dinamici basati su età reali del figlio
+  // NUOVO: Usa la funzione di validazione per verificare se il piano raggiunge l'obiettivo
+  const planValidation = validatePlan(simulation, goalAmount);
+  const isPresetAmount = PRESET_AMOUNTS.includes(goalAmount);
+
+  // NUOVO: Calcola la rata suggerita se il piano non è sufficiente
+  const getSuggestedPayment = () => {
+    if (planValidation.isGoalMet) return null;
+    
+    const suggestedCalc = calculateMonthlyPaymentForGoal(
+      goalAmount,
+      simulation.duration,
+      simulation.expectedReturn,
+      simulation.initialAmount
+    );
+    
+    return {
+      monthlyPayment: Math.round(suggestedCalc.monthlyPayment),
+      message: suggestedCalc.message
+    };
+  };
+
+  const suggestedPayment = getSuggestedPayment();
+
+  // Genera milestone dinamici basati su età reali del figlio
   const generateDynamicMilestones = () => {
     const milestones = [];
     const yearsToTarget = targetAge - childAge;
     
-    // Milestone sempre presente: oggi (AGGIORNATO con età dinamica)
+    // Milestone sempre presente: oggi
     milestones.push({
       year: 0,
       age: childAge,
@@ -98,7 +122,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     }
     
     milestones.push({
-      year: yearsToTarget,
+      year: Math.max(1, targetAge - childAge),
       age: targetAge,
       event: `${finalEvent} - ${targetAge} anni`,
       description: `Capitale finale: ${formatCurrency(result.finalValue)}`,
@@ -111,19 +135,18 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
 
   const milestones = generateDynamicMilestones();
 
-  // Determina se il piano è sufficiente per l'obiettivo
-  const isGoalMet = result.finalValue >= goalAmount;
-  const surplus = result.finalValue - goalAmount;
-  const shortfall = goalAmount - result.finalValue;
-
   return (
     <div className="space-y-6">
-      {/* Hero Result - Dinamico con età corrette */}
+      {/* Hero Result - Dinamico con validazione */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1 }}
-        className="bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 rounded-2xl p-8 text-white text-center"
+        className={`bg-gradient-to-br rounded-2xl p-8 text-white text-center ${
+          planValidation.isGoalMet 
+            ? 'from-emerald-500 via-teal-600 to-cyan-700'
+            : 'from-amber-500 via-orange-600 to-red-700'
+        }`}
       >
         <div className="mb-4">
           <Gift className="w-16 h-16 mx-auto mb-4 opacity-90" />
@@ -146,22 +169,70 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
           </div>
         </div>
 
-        {/* Success/Warning Indicator - Dinamico con calcolo esatto */}
+        {/* NUOVO: Indicatore risultato con logica migliorata */}
         <div className={`mt-6 p-4 rounded-xl ${
-          isGoalMet 
+          planValidation.isGoalMet 
             ? 'bg-white/20' 
             : 'bg-yellow-500/20'
         }`}>
           <div className="text-sm font-medium">
-            {isGoalMet 
-              ? `✅ Obiettivo ${formatCurrency(goalAmount)} raggiunto con ${formatCurrency(surplus)} di margine!`
-              : `⚠️ Mancano ${formatCurrency(shortfall)} - aumenta il versamento di ${formatCurrency(Math.ceil(shortfall / (simulation.duration * 12)))}/mese`
-            }
+            {planValidation.message}
           </div>
+          
+          {/* NUOVO: Suggerimento per importi preimpostati */}
+          {!planValidation.isGoalMet && isPresetAmount && suggestedPayment && (
+            <div className="mt-2 text-xs opacity-90">
+              💡 Prova con {formatCurrency(suggestedPayment.monthlyPayment)}/mese per raggiungere esattamente {formatCurrency(goalAmount)}
+            </div>
+          )}
         </div>
       </motion.div>
 
-      {/* Timeline Dinamica - AGGIORNATA con età reali */}
+      {/* NUOVO: Alert per obiettivi non raggiunti con azioni concrete */}
+      {!planValidation.isGoalMet && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-amber-50 border border-amber-200 rounded-xl p-6"
+        >
+          <div className="flex items-start">
+            <AlertTriangle className="w-6 h-6 text-amber-600 mr-3 mt-1 flex-shrink-0" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-800 mb-2">
+                Piano da Aggiustare
+              </h3>
+              <p className="text-amber-700 text-sm mb-4">
+                Con il versamento attuale di {formatCurrency(simulation.monthlyAmount)}/mese, 
+                accumulerai {formatCurrency(result.finalValue)} invece di {formatCurrency(goalAmount)}.
+                Mancano {formatCurrency(planValidation.shortfall)}.
+              </p>
+              
+              {suggestedPayment && (
+                <div className="bg-white rounded-lg p-4 border border-amber-300">
+                  <h4 className="font-medium text-amber-800 mb-2 flex items-center">
+                    <Lightbulb className="w-4 h-4 mr-2" />
+                    Soluzione Raccomandata
+                  </h4>
+                  <div className="text-sm text-amber-700">
+                    <p className="mb-2">
+                      <strong>Versamento consigliato:</strong> {formatCurrency(suggestedPayment.monthlyPayment)}/mese
+                    </p>
+                    <p className="mb-2">
+                      <strong>Differenza:</strong> +{formatCurrency(suggestedPayment.monthlyPayment - simulation.monthlyAmount)}/mese
+                    </p>
+                    <p className="text-xs text-amber-600">
+                      Così raggiungerai esattamente {formatCurrency(goalAmount)} a {targetAge} anni
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Timeline Dinamica */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -209,7 +280,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Chart Semplificato con età reali */}
+      {/* Chart con linea obiettivo */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -237,7 +308,8 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
               <Tooltip
                 formatter={(value: number, name: string) => [
                   formatCurrency(value),
-                  name === 'invested' ? 'Versato' : 'Valore Totale'
+                  name === 'invested' ? 'Versato' : 
+                  name === 'value' ? 'Valore Totale' : 'Obiettivo'
                 ]}
                 labelFormatter={(label) => `Anno ${label} (${childAge + Number(label)} anni)`}
                 contentStyle={{
@@ -248,15 +320,15 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                 }}
               />
               
-              {/* Linea obiettivo */}
+              {/* NUOVO: Linea obiettivo sempre visibile */}
               <Line
                 type="monotone"
                 dataKey={() => goalAmount}
-                stroke="#f59e0b"
-                strokeWidth={2}
+                stroke={planValidation.isGoalMet ? "#10b981" : "#f59e0b"}
+                strokeWidth={3}
                 strokeDasharray="8 4"
                 dot={false}
-                name="Obiettivo"
+                name="goal"
               />
               
               <Line
@@ -282,8 +354,10 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
 
         <div className="mt-4 flex justify-center space-x-6 text-sm">
           <div className="flex items-center">
-            <div className="w-4 h-0.5 bg-amber-500 mr-2" style={{borderStyle: 'dashed'}}></div>
-            <span className="text-slate-600">Obiettivo</span>
+            <div className={`w-4 h-0.5 mr-2 ${
+              planValidation.isGoalMet ? 'bg-emerald-500' : 'bg-amber-500'
+            }`} style={{borderStyle: 'dashed'}}></div>
+            <span className="text-slate-600">Obiettivo ({formatCurrency(goalAmount)})</span>
           </div>
           <div className="flex items-center">
             <div className="w-4 h-0.5 bg-slate-500 mr-2" style={{borderStyle: 'dashed'}}></div>
@@ -296,7 +370,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Dettagli Espandibili - AGGIORNATI dinamicamente */}
+      {/* Dettagli Espandibili */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -343,6 +417,15 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                       <span className="text-slate-600">Rendimento totale:</span>
                       <span className="font-medium">{((result.totalGain / result.totalInvested) * 100).toFixed(1)}%</span>
                     </div>
+                    {/* NUOVO: Mostra gap/surplus */}
+                    <div className="flex justify-between pt-2 border-t border-slate-200">
+                      <span className="text-slate-600">vs Obiettivo:</span>
+                      <span className={`font-medium ${
+                        planValidation.isGoalMet ? 'text-emerald-600' : 'text-amber-600'
+                      }`}>
+                        {planValidation.isGoalMet ? '+' : ''}{formatCurrency(result.finalValue - goalAmount)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -353,11 +436,17 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                   <div className="text-sm text-slate-600">
                     <p className="mb-2">
                       Versando {formatCurrency(simulation.monthlyAmount)} al mese da quando ha {childAge} anni 
-                      fino a {targetAge} anni, gli garantisci {formatCurrency(result.finalValue)}.
+                      fino a {targetAge} anni, {planValidation.isGoalMet ? 'gli garantisci' : 'accumulerai'} {formatCurrency(result.finalValue)}.
                     </p>
-                    <p>
-                      L'interesse composto trasforma la tua costanza in opportunità concrete per il suo futuro.
-                    </p>
+                    {planValidation.isGoalMet ? (
+                      <p className="text-emerald-600">
+                        L'interesse composto trasforma la tua costanza in opportunità concrete per il suo futuro.
+                      </p>
+                    ) : (
+                      <p className="text-amber-600">
+                        Per raggiungere {formatCurrency(goalAmount)}, considera di aumentare il versamento a {formatCurrency(suggestedPayment?.monthlyPayment || 0)}/mese.
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
