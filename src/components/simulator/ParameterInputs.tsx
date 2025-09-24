@@ -205,9 +205,18 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   const handleGoalAmountChange = (newAmount: number) => {
     setGoalAmount(newAmount);
     const duration = Math.max(1, targetAge - childAge);
+    
+    // SEMPRE ricalcola la rata mensile quando cambia l'obiettivo
     const paymentCalc = calculateMonthlyPaymentForGoal(newAmount, duration, simulation.expectedReturn, simulation.initialAmount);
-    const roundedPayment = Math.round(paymentCalc.monthlyPayment / 5) * 5;
-    onUpdate({ ...simulation, monthlyAmount: roundedPayment, duration });
+    const roundedPayment = Math.max(50, Math.round(paymentCalc.monthlyPayment / 5) * 5); // Minimo €50/mese
+    
+    // Aggiorna la simulazione con la nuova rata calcolata
+    onUpdate({ 
+      ...simulation, 
+      monthlyAmount: roundedPayment, 
+      duration: duration
+    });
+    
     if (onAgeChange) onAgeChange(childAge, targetAge, newAmount, selectedQuickGoal || undefined);
   };
 
@@ -230,11 +239,19 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
   };
 
   const recalculatePlan = (currentGoalAmount, duration, expectedReturn, initialAmount, strategy = simulation.strategy) => {
-    if (selectedQuickGoal && currentGoalAmount > 0) {
+    // SEMPRE ricalcola se c'è un goal amount (anche senza selectedQuickGoal)
+    if (currentGoalAmount > 0) {
       const paymentCalc = calculateMonthlyPaymentForGoal(currentGoalAmount, duration, expectedReturn, initialAmount);
-      onUpdate({ ...simulation, monthlyAmount: Math.round(paymentCalc.monthlyPayment), duration, expectedReturn, strategy });
+      const roundedPayment = Math.max(50, Math.round(paymentCalc.monthlyPayment / 5) * 5);
+      onUpdate({ 
+        ...simulation, 
+        monthlyAmount: roundedPayment, 
+        duration, 
+        expectedReturn, 
+        strategy 
+      });
     } else {
-       onUpdate({ ...simulation, duration, expectedReturn, strategy });
+      onUpdate({ ...simulation, duration, expectedReturn, strategy });
     }
   };
 
