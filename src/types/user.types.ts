@@ -1,3 +1,4 @@
+// User interfaces (già presenti)
 export interface UserProfile {
   id: string;
   username: string;
@@ -21,4 +22,48 @@ export interface UserProgress {
   experiencePoints: number;
   nextLevelThreshold: number;
   unlockedFeatures: string[];
+}
+
+// Simulation interfaces (AGGIUNGI QUESTE)
+export interface PACSimulation {
+  id: string;
+  name: string;
+  monthlyAmount: number;
+  duration: number;
+  expectedReturn: number;
+  inflationRate: number;
+  initialAmount: number;
+  strategy: 'conservativo' | 'moderato' | 'aggressivo';
+  createdAt: Date;
+  userId: string;
+}
+
+export interface YearlyBreakdown {
+  year: number;
+  invested: number;
+  value: number;
+  gain: number;
+  realValue: number;
+}
+
+export interface SimulationResult {
+  finalValue: number;
+  totalInvested: number;
+  totalGain: number;
+  yearlyBreakdown: YearlyBreakdown[];
+}
+
+// Family-specific interfaces (per l'export Excel)
+export interface FamilyGoalData {
+  childAge: number;
+  targetAge: number;
+  goalAmount: number;
+  goalType?: string;
+}
+
+export interface ExportData {
+  simulation: PACSimulation;
+  result: SimulationResult;
+  familyData?: FamilyGoalData;
+  exportDate: string;
 }
