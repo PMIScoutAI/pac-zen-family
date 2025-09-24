@@ -42,34 +42,37 @@ export const PACSimulator: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // FIX: Centralized logic to update simulation when goal parameters change
+  // Centralized logic to recalculate monthly payment when goal parameters change
   const handleAgeAndGoalChange = (newChildAge: number, newTargetAge: number, newGoalAmount: number, goalType?: string) => {
     setChildAge(newChildAge);
     setTargetAge(newTargetAge);
     setGoalAmount(newGoalAmount);
+    
     if (goalType) {
       setSelectedGoalType(goalType);
     }
 
-    const duration = Math.max(1, newTargetAge - newChildAge);
+    // Calculate new duration and monthly payment
+    const newDuration = Math.max(1, newTargetAge - newChildAge);
     
-    // Recalculate monthly payment based on the new goal
     const paymentCalc = calculateMonthlyPaymentForGoal(
-        newGoalAmount,
-        duration,
-        simulation.expectedReturn,
-        simulation.initialAmount
+      newGoalAmount,
+      newDuration,
+      simulation.expectedReturn,
+      simulation.initialAmount
     );
+    
     const newMonthlyAmount = Math.max(50, Math.round(paymentCalc.monthlyPayment));
 
-    // Update the main simulation state, which will trigger recalculations
+    // Update simulation with recalculated values
     setSimulation(prev => ({
-        ...prev,
-        monthlyAmount: newMonthlyAmount,
-        duration: duration,
+      ...prev,
+      monthlyAmount: newMonthlyAmount,
+      duration: newDuration
     }));
   };
-  
+
+  // Calculate PAC result whenever simulation changes
   useEffect(() => {
     const result = calculatePAC(simulation);
     setCurrentResult(result);
@@ -332,4 +335,3 @@ export const PACSimulator: React.FC = () => {
     </div>
   );
 };
-
