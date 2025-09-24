@@ -12,7 +12,7 @@ import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
 import { exportToPDF } from '../../utils/pdfExport';
-import { exportToExcel } from '../../utils/exportToExcel';
+import { exportToCSV } from '../../utils/exportToCSV';
 import { PACSimulation } from '../../types/simulation.types';
 
 export const PACSimulator: React.FC = () => {
@@ -194,7 +194,7 @@ export const PACSimulator: React.FC = () => {
         exportDate: new Date().toISOString()
       };
       
-      const result = exportToExcel(exportData);
+const result = exportToCSV(exportData); // Rimuovi await
       
       if (result.success) {
         checkAchievements({
