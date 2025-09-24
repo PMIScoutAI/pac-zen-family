@@ -12,7 +12,6 @@ import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
 import { exportToPDF } from '../../utils/pdfExport';
-import { exportToCSV } from '../../utils/exportToCSV';
 import { PACSimulation } from '../../types/simulation.types';
 
 export const PACSimulator: React.FC = () => {
