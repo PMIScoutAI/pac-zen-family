@@ -6,22 +6,30 @@ export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
-    include: ['xlsx'] // Aggiungo xlsx per il pre-bundling
+    include: ['xlsx']
   },
   build: {
+    commonjsOptions: {
+      // Fix per librerie CommonJS come xlsx
+      transformMixedEsModules: true,
+      include: [/xlsx/, /node_modules/]
+    },
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          xlsx: ['xlsx'] // Separa xlsx in un chunk dedicato
+        manualChunks: (id) => {
+          // Mette xlsx in un chunk separato per evitare conflitti
+          if (id.includes('xlsx')) {
+            return 'xlsx';
+          }
+          if (id.includes('node_modules')) {
+            return 'vendor';
+          }
         }
       }
     }
   },
-  resolve: {
-    alias: {
-      // Fix per compatibilità xlsx
-      './cptable': './cptable.js'
-    }
+  define: {
+    // Fix per variabili globali richieste da xlsx
+    global: 'globalThis'
   }
 });
