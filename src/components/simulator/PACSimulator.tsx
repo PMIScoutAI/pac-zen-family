@@ -296,9 +296,9 @@ export const PACSimulator: React.FC = () => {
         >
           <div className="text-center mb-8">
             <h3 className="text-2xl font-bold text-slate-800 mb-2">
-              Parliamo di tuo figlio
+              Definiamo i tempi
             </h3>
-            <p className="text-slate-600">Quanti anni ha ora e quando avrà bisogno dei soldi?</p>
+            <p className="text-slate-600">Età attuale e quando serviranno i soldi</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
@@ -378,7 +378,7 @@ export const PACSimulator: React.FC = () => {
           </div>
           
           <div className="text-2xl font-semibold mb-4">
-            = €{goalAmount.toLocaleString()} quando tuo figlio ha {Math.round(calculations.actualTargetAge)} anni
+            = €{goalAmount.toLocaleString()} quando ne avrai bisogno (a {Math.round(calculations.actualTargetAge)} anni)
           </div>
 
           {calculations.usingCustomAmount && calculations.actualTargetAge > targetAge + 2 && (
@@ -486,7 +486,7 @@ export const PACSimulator: React.FC = () => {
                     {calculations.usingCustomAmount && (
                       <div className="mt-3 p-3 bg-blue-50 rounded-lg text-sm text-blue-800">
                         Con €{customMonthlyAmount}/mese raggiungi l'obiettivo in {Math.round(calculations.actualYearsNeeded)} anni 
-                        (figlio avrà {Math.round(calculations.actualTargetAge)} anni)
+                        (all'età di {Math.round(calculations.actualTargetAge)} anni)
                       </div>
                     )}
                   </div>
@@ -562,7 +562,7 @@ export const PACSimulator: React.FC = () => {
               <p className="mb-2">
                 Investendo <strong>€{Math.round(calculations.actualMonthlyAmount)} al mese</strong> con strategia <strong>{calculations.currentStrategy.label}</strong> 
                 ({calculations.currentStrategy.rate}% annuo), in {Math.round(calculations.actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()}</strong> 
-                per tuo figlio.
+                per il tuo obiettivo.
               </p>
               <p className="text-sm">
                 L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
