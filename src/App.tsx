@@ -279,6 +279,68 @@ const LandingPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Tech Stack Section */}
+      <div className="relative bg-gradient-to-r from-slate-100 to-emerald-50 py-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="text-sm font-medium text-slate-600 mb-6">
+              Sviluppato con tecnologie di sicurezza enterprise
+            </p>
+            <div className="flex items-center justify-center space-x-8 md:space-x-12">
+              {/* Supabase Logo */}
+              <div className="flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-xl px-6 py-3 shadow-sm border border-slate-200/50">
+                <svg className="w-8 h-8" viewBox="0 0 109 113" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M63.7076 110.284C60.8481 113.885 55.0502 111.912 54.9813 107.314L53.9738 40.0627L99.1935 40.0627C107.384 40.0627 111.952 49.5228 106.859 55.9374L63.7076 110.284Z" fill="url(#paint0_linear)"/>
+                  <path d="M63.7076 110.284C60.8481 113.885 55.0502 111.912 54.9813 107.314L53.9738 40.0627L99.1935 40.0627C107.384 40.0627 111.952 49.5228 106.859 55.9374L63.7076 110.284Z" fill="url(#paint1_linear)" fillOpacity="0.2"/>
+                  <path d="M45.317 2.07103C48.1765 -1.53037 53.9745 0.442937 54.0434 5.041L54.4849 72.2922H9.83113C1.64038 72.2922 -2.92775 62.8321 2.1655 56.4175L45.317 2.07103Z" fill="#3ECF8E"/>
+                  <defs>
+                    <linearGradient id="paint0_linear" x1="53.9738" y1="54.974" x2="94.1635" y2="71.8295" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#249361"/>
+                      <stop offset="1" stopColor="#3ECF8E"/>
+                    </linearGradient>
+                    <linearGradient id="paint1_linear" x1="36.1558" y1="30.578" x2="54.4844" y2="65.0806" gradientUnits="userSpaceOnUse">
+                      <stop/>
+                      <stop offset="1" stopOpacity="0"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="text-left">
+                  <p className="text-xs font-semibold text-slate-800">Supabase</p>
+                  <p className="text-xs text-slate-600">Database Sicuro</p>
+                </div>
+              </div>
+
+              {/* Vercel Logo */}
+              <div className="flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-xl px-6 py-3 shadow-sm border border-slate-200/50">
+                <svg className="w-8 h-8" viewBox="0 0 116 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path fillRule="evenodd" clipRule="evenodd" d="M57.5 0L115 100H0L57.5 0Z" fill="currentColor"/>
+                </svg>
+                <div className="text-left">
+                  <p className="text-xs font-semibold text-slate-800">Vercel</p>
+                  <p className="text-xs text-slate-600">Hosting Veloce</p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Trust Badges */}
+            <div className="flex items-center justify-center space-x-6 mt-6 text-xs text-slate-500">
+              <div className="flex items-center space-x-1">
+                <span className="text-green-600">🔒</span>
+                <span>Crittografia SSL</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <span className="text-blue-600">🛡️</span>
+                <span>GDPR Compliant</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <span className="text-purple-600">🚀</span>
+                <span>99.9% Uptime</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Disclaimer Section */}
       <div className="bg-slate-50 py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
