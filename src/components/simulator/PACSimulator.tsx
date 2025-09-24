@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TrendingUp, FileText, GraduationCap, Heart, Shield, Target, Home, Star, Settings, ChevronDown, ChevronUp } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
@@ -40,6 +40,7 @@ const calculateTimeToGoal = (goalAmount: number, monthlyAmount: number, annualRe
 };
 
 export const PACSimulator: React.FC = () => {
+  // Tutti gli hooks sempre nello stesso ordine
   const { user } = useUserStore();
   const { addSimulation, setCurrentSimulation, setCurrentResult, currentResult } = useSimulationStore();
   const { checkAchievements, updateUserStats } = useLocalAchievementStore();
@@ -59,8 +60,8 @@ export const PACSimulator: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Preset goals
-  const presetGoals = [
+  // Preset goals - spostati fuori dal componente per evitare ricreazione
+  const presetGoals = useMemo(() => [
     { 
       id: 'university', 
       title: 'Università Pubblica', 
@@ -97,45 +98,68 @@ export const PACSimulator: React.FC = () => {
       color: 'from-amber-500 to-orange-600',
       popular: false
     }
-  ];
+  ], []);
 
-  const strategies = [
+  const strategies = useMemo(() => [
     { value: 'conservativo', label: 'Conservativo', rate: 4, icon: Shield, color: 'blue' },
     { value: 'moderato', label: 'Moderato', rate: 6, icon: Target, color: 'emerald' },
     { value: 'aggressivo', label: 'Aggressivo', rate: 8, icon: TrendingUp, color: 'orange' }
-  ];
+  ], []);
 
-  const currentStrategy = strategies.find(s => s.value === strategy)!;
-  
-  // Calculations
-  const yearsAvailable = Math.max(1, targetAge - childAge);
-  const requiredMonthlyAmount = calculateMonthlyPayment(goalAmount, yearsAvailable, currentStrategy.rate, initialAmount);
-  
-  const usingCustomAmount = customMonthlyAmount !== null && customMonthlyAmount > 0;
-  const actualMonthlyAmount = usingCustomAmount ? customMonthlyAmount! : requiredMonthlyAmount;
-  const actualYearsNeeded = usingCustomAmount ? 
-    calculateTimeToGoal(goalAmount, customMonthlyAmount!, currentStrategy.rate, initialAmount) : 
-    yearsAvailable;
-  const actualTargetAge = childAge + actualYearsNeeded;
+  // Memoizziamo i calcoli per evitare ricalcoli inutili
+  const calculations = useMemo(() => {
+    const currentStrategy = strategies.find(s => s.value === strategy)!;
+    const yearsAvailable = Math.max(1, targetAge - childAge);
+    const requiredMonthlyAmount = calculateMonthlyPayment(goalAmount, yearsAvailable, currentStrategy.rate, initialAmount);
+    
+    const usingCustomAmount = customMonthlyAmount !== null && customMonthlyAmount > 0;
+    const actualMonthlyAmount = usingCustomAmount ? customMonthlyAmount : requiredMonthlyAmount;
+    const actualYearsNeeded = usingCustomAmount ? 
+      calculateTimeToGoal(goalAmount, customMonthlyAmount, currentStrategy.rate, initialAmount) : 
+      yearsAvailable;
+    const actualTargetAge = childAge + actualYearsNeeded;
 
-  // Generate simulation for results
-  const simulation = {
+    return {
+      currentStrategy,
+      yearsAvailable,
+      requiredMonthlyAmount,
+      usingCustomAmount,
+      actualMonthlyAmount,
+      actualYearsNeeded,
+      actualTargetAge
+    };
+  }, [goalAmount, childAge, targetAge, strategy, initialAmount, customMonthlyAmount, strategies]);
+
+  // Memoizziamo la simulazione
+  const simulation = useMemo(() => ({
     id: '',
     name: selectedPreset ? presetGoals.find(p => p.id === selectedPreset)?.title || 'Piano Personalizzato' : 'Piano Personalizzato',
-    monthlyAmount: Math.round(actualMonthlyAmount),
-    duration: Math.round(actualYearsNeeded),
-    expectedReturn: currentStrategy.rate,
+    monthlyAmount: Math.round(calculations.actualMonthlyAmount),
+    duration: Math.round(calculations.actualYearsNeeded),
+    expectedReturn: calculations.currentStrategy.rate,
     inflationRate: 2,
     initialAmount: initialAmount,
     strategy: strategy,
     createdAt: new Date(),
     userId: user?.id || ''
-  };
+  }), [selectedPreset, presetGoals, calculations, initialAmount, strategy, user?.id]);
 
+  // useEffect per il calcolo del risultato
   useEffect(() => {
-    const result = calculatePAC(simulation);
-    setCurrentResult(result);
-  }, [simulation]);
+    try {
+      const result = calculatePAC(simulation);
+      setCurrentResult(result);
+    } catch (error) {
+      console.error('Errore nel calcolo PAC:', error);
+      // Impostiamo un risultato di default per evitare crash
+      setCurrentResult({
+        finalValue: simulation.monthlyAmount * simulation.duration * 12,
+        totalInvested: simulation.monthlyAmount * simulation.duration * 12 + simulation.initialAmount,
+        totalGain: 0,
+        yearlyBreakdown: []
+      });
+    }
+  }, [simulation, setCurrentResult]);
 
   const handlePresetSelect = (preset: typeof presetGoals[0]) => {
     setSelectedPreset(preset.id);
@@ -170,7 +194,13 @@ export const PACSimulator: React.FC = () => {
 
       checkAchievements({
         type: 'family_goal_created',
-        data: { goalType: selectedPreset || 'custom', goalAmount, childAge, targetAge: Math.round(actualTargetAge), time: new Date() }
+        data: { 
+          goalType: selectedPreset || 'custom', 
+          goalAmount, 
+          childAge, 
+          targetAge: Math.round(calculations.actualTargetAge), 
+          time: new Date() 
+        }
       });
       
     } catch (error) {
@@ -289,7 +319,7 @@ export const PACSimulator: React.FC = () => {
 
             <div className="text-center">
               <div className="text-lg font-semibold text-slate-600 mb-2">Tempo disponibile</div>
-              <div className="text-4xl font-bold text-blue-600">{yearsAvailable}</div>
+              <div className="text-4xl font-bold text-blue-600">{calculations.yearsAvailable}</div>
               <div className="text-sm text-slate-500">anni per risparmiare</div>
             </div>
 
@@ -340,20 +370,20 @@ export const PACSimulator: React.FC = () => {
         >
           <div className="mb-6">
             <div className="text-5xl md:text-6xl font-bold mb-2">
-              €{Math.round(actualMonthlyAmount)}<span className="text-2xl">/mese</span>
+              €{Math.round(calculations.actualMonthlyAmount)}<span className="text-2xl">/mese</span>
             </div>
             <div className="text-xl text-emerald-100">
-              per {Math.round(actualYearsNeeded)} anni
+              per {Math.round(calculations.actualYearsNeeded)} anni
             </div>
           </div>
           
           <div className="text-2xl font-semibold mb-4">
-            = €{goalAmount.toLocaleString()} quando tuo figlio ha {Math.round(actualTargetAge)} anni
+            = €{goalAmount.toLocaleString()} quando tuo figlio ha {Math.round(calculations.actualTargetAge)} anni
           </div>
 
-          {usingCustomAmount && actualTargetAge > targetAge + 2 && (
+          {calculations.usingCustomAmount && calculations.actualTargetAge > targetAge + 2 && (
             <div className="bg-white/20 rounded-xl p-4 text-sm">
-              💡 Con €{Math.round(requiredMonthlyAmount)}/mese li avresti a {targetAge} anni
+              💡 Con €{Math.round(calculations.requiredMonthlyAmount)}/mese li avresti a {targetAge} anni
             </div>
           )}
         </motion.div>
@@ -447,16 +477,16 @@ export const PACSimulator: React.FC = () => {
                         type="number"
                         value={customMonthlyAmount || ''}
                         onChange={(e) => setCustomMonthlyAmount(e.target.value ? Number(e.target.value) : null)}
-                        placeholder={`Automatico: €${Math.round(requiredMonthlyAmount)}`}
+                        placeholder={`Automatico: €${Math.round(calculations.requiredMonthlyAmount)}`}
                         className="flex-1 px-4 py-3 text-lg border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         min="50"
                         step="50"
                       />
                     </div>
-                    {usingCustomAmount && (
+                    {calculations.usingCustomAmount && (
                       <div className="mt-3 p-3 bg-blue-50 rounded-lg text-sm text-blue-800">
-                        Con €{customMonthlyAmount}/mese raggiungi l'obiettivo in {Math.round(actualYearsNeeded)} anni 
-                        (figlio avrà {Math.round(actualTargetAge)} anni)
+                        Con €{customMonthlyAmount}/mese raggiungi l'obiettivo in {Math.round(calculations.actualYearsNeeded)} anni 
+                        (figlio avrà {Math.round(calculations.actualTargetAge)} anni)
                       </div>
                     )}
                   </div>
@@ -530,8 +560,8 @@ export const PACSimulator: React.FC = () => {
 
             <div className="text-center text-slate-600">
               <p className="mb-2">
-                Investendo <strong>€{Math.round(actualMonthlyAmount)} al mese</strong> con strategia <strong>{currentStrategy.label}</strong> 
-                ({currentStrategy.rate}% annuo), in {Math.round(actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()}</strong> 
+                Investendo <strong>€{Math.round(calculations.actualMonthlyAmount)} al mese</strong> con strategia <strong>{calculations.currentStrategy.label}</strong> 
+                ({calculations.currentStrategy.rate}% annuo), in {Math.round(calculations.actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()}</strong> 
                 per tuo figlio.
               </p>
               <p className="text-sm">
