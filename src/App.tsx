@@ -45,7 +45,7 @@ const LandingPage: React.FC = () => {
               Investi per dare un futuro a chi ami.
             </p>
             <p className="text-base text-slate-400 mb-8 max-w-lg mx-auto">
-              Dalla prima nascita all'universitÃ : costruisci il loro domani con serenitÃ 
+              Dalla prima nascita all'università: costruisci il loro domani con serenità
             </p>
             
             {/* CTA Buttons con design moderno */}
@@ -231,7 +231,7 @@ const LandingPage: React.FC = () => {
                   Il futuro dei tuoi figli <span className="text-emerald-600">inizia con una domanda</span>
                 </h2>
                 <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-                  L'assistente AI ti aiuterÃ  a capire come fare per garantire universitÃ , casa e sicurezza economica ai tuoi figli.
+                  L'assistente AI ti aiuterà a capire come fare per garantire università, casa e sicurezza economica ai tuoi figli.
                 </p>
               </div>
 
@@ -239,30 +239,30 @@ const LandingPage: React.FC = () => {
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">ðŸ'°</span>
+                    <span className="text-2xl">💰</span>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">Quanto costa davvero il futuro?</h3>
-                    <p className="text-slate-600">Calcola universitÃ , casa, viaggi studio per i tuoi figli</p>
+                    <p className="text-slate-600">Calcola università, casa, viaggi studio per i tuoi figli</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">ðŸ"Š</span>
+                    <span className="text-2xl">📊</span>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">Piani realistici per ogni famiglia</h3>
-                    <p className="text-slate-600">Simulazioni basate sull'etÃ  dei tuoi figli e i tuoi obiettivi</p>
+                    <p className="text-slate-600">Simulazioni basate sull'età dei tuoi figli e i tuoi obiettivi</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
-                    <span className="text-2xl">ðŸ§˜</span>
+                    <span className="text-2xl">🧘</span>
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Investi con serenitÃ, non con ansia</h3>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Investi con serenità, non con ansia</h3>
                     <p className="text-slate-600">Pianifica il futuro senza stress, un piccolo passo alla volta</p>
                   </div>
                 </div>
@@ -286,7 +286,7 @@ const LandingPage: React.FC = () => {
             <div className="flex items-start space-x-4">
               <div className="flex-shrink-0">
                 <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
-                  <span className="text-amber-600 font-semibold">âš ï¸</span>
+                  <span className="text-amber-600 font-semibold">⚠️</span>
                 </div>
               </div>
               <div className="flex-1">
@@ -294,7 +294,7 @@ const LandingPage: React.FC = () => {
                   Importante per i Genitori che Pianificano
                 </h3>
                 <p className="text-sm text-slate-700 mb-6 font-medium">
-                  PAC-Zen Family Ã¨ uno strumento di simulazione educativa dedicato alle famiglie che vogliono pianificare il futuro dei propri figli.
+                  PAC-Zen Family è uno strumento di simulazione educativa dedicato alle famiglie che vogliono pianificare il futuro dei propri figli.
                 </p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
@@ -306,7 +306,7 @@ const LandingPage: React.FC = () => {
                       <strong className="text-slate-700">Rischi degli investimenti:</strong> Ogni investimento comporta il rischio di perdite. I rendimenti passati non sono indicativi di quelli futuri
                     </p>
                     <p>
-                      <strong className="text-slate-700">Ogni famiglia Ã¨ unica:</strong> Consulta sempre un consulente per decisioni importanti sui tuoi risparmi
+                      <strong className="text-slate-700">Ogni famiglia è unica:</strong> Consulta sempre un consulente per decisioni importanti sui tuoi risparmi
                     </p>
                   </div>
                   <div className="space-y-4">
@@ -404,7 +404,7 @@ function App() {
             <AuthRoute>
               <AuthLayout 
                 title="Inizia il Piano per i Tuoi Figli" 
-                subtitle="Scopri come garantire universitÃ , casa e sicurezza ai tuoi figli"
+                subtitle="Scopri come garantire università, casa e sicurezza ai tuoi figli"
               >
                 <RegisterForm />
               </AuthLayout>
