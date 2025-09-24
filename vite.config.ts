@@ -6,30 +6,16 @@ export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
-    include: ['xlsx']
+    include: ['exceljs'] // Cambiato da xlsx a exceljs
   },
   build: {
-    commonjsOptions: {
-      // Fix per librerie CommonJS come xlsx
-      transformMixedEsModules: true,
-      include: [/xlsx/, /node_modules/]
-    },
     rollupOptions: {
       output: {
-        manualChunks: (id) => {
-          // Mette xlsx in un chunk separato per evitare conflitti
-          if (id.includes('xlsx')) {
-            return 'xlsx';
-          }
-          if (id.includes('node_modules')) {
-            return 'vendor';
-          }
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          excel: ['exceljs'] // Cambiato da xlsx a exceljs
         }
       }
     }
-  },
-  define: {
-    // Fix per variabili globali richieste da xlsx
-    global: 'globalThis'
   }
 });
