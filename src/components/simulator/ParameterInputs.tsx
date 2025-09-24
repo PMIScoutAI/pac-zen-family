@@ -243,6 +243,13 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
     }
   };
 
+  // NUOVA FUNZIONE: Handler per modifica manuale versamento mensile
+  const handleManualMonthlyAmountChange = (newAmount: number) => {
+    // Quando l'utente modifica manualmente la rata mensile, rimuoviamo il goal automatico
+    setSelectedQuickGoal(null);
+    onUpdate({ ...simulation, monthlyAmount: newAmount });
+    if (onAgeChange) onAgeChange(childAge, targetAge, goalAmount, undefined);
+  };
 
   // --- Render Logic ---
   const renderAgeInputs = (isAdvanced = false) => {
@@ -387,7 +394,27 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
           </div>
           <div className="mb-4">
             <label className="block text-sm font-medium text-slate-700 mb-2"><Euro className="w-4 h-4 inline mr-1" />Versamento Mensile (€)</label>
-            {selectedQuickGoal ? (<div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div className="text-2xl font-bold text-emerald-600 text-center">€{simulation.monthlyAmount}</div><div className="text-sm text-emerald-600 text-center">Calcolato automaticamente per il tuo obiettivo</div></div>) : (<input type="number" value={simulation.monthlyAmount} onChange={(e) => onUpdate({ ...simulation, monthlyAmount: Number(e.target.value) })} className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" min="50" step="50" />)}
+            {selectedQuickGoal && selectedQuickGoal !== 'custom' ? (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                <div className="text-2xl font-bold text-emerald-600 text-center">€{simulation.monthlyAmount}</div>
+                <div className="text-sm text-emerald-600 text-center mb-2">Calcolato automaticamente per il tuo obiettivo</div>
+                <button 
+                  onClick={() => setSelectedQuickGoal('custom')}
+                  className="text-xs text-slate-600 underline hover:text-slate-800 w-full text-center"
+                >
+                  Modifica manualmente
+                </button>
+              </div>
+            ) : (
+              <input 
+                type="number" 
+                value={simulation.monthlyAmount} 
+                onChange={(e) => handleManualMonthlyAmountChange(Number(e.target.value))} 
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" 
+                min="50" 
+                step="50" 
+              />
+            )}
           </div>
           <div className="mb-4">
             <label className="block text-sm font-medium text-slate-700 mb-2"><Calendar className="w-4 h-4 inline mr-1" />Durata Piano (anni)</label>
@@ -410,4 +437,3 @@ export const ParameterInputs: React.FC<ParameterInputsProps> = ({
     </div>
   );
 };
-
