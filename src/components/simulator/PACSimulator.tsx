@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator, TrendingUp, Download, FileText, GraduationCap, Heart } from 'lucide-react';
+import { Calculator, TrendingUp, FileText, GraduationCap, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ParameterInputs } from './ParameterInputs';
 import { ResultsVisualization } from './ResultsVisualization';
@@ -22,8 +22,8 @@ export const PACSimulator: React.FC = () => {
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
     name: 'Piano per i Miei Figli',
-    monthlyAmount: 250, // CAMBIATO: da 300 a 250
-    duration: 16, // CAMBIATO: da 10 a 16 (più realistico per età 2→18)
+    monthlyAmount: 250,
+    duration: 16,
     expectedReturn: 6,
     inflationRate: 2,
     initialAmount: 1000,
@@ -32,8 +32,7 @@ export const PACSimulator: React.FC = () => {
     userId: user?.id || ''
   });
 
-  // Stati per goal-driven approach - AGGIORNATI per sync
-  const [childAge, setChildAge] = useState(2); // CAMBIATO: da 8 a 2
+  const [childAge, setChildAge] = useState(2);
   const [targetAge, setTargetAge] = useState(18);
   const [goalAmount, setGoalAmount] = useState(30000);
   const [selectedGoalType, setSelectedGoalType] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export const PACSimulator: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // NUOVO: Callback per gestire i cambiamenti dal ParameterInputs
   const handleAgeAndGoalChange = (newChildAge: number, newTargetAge: number, newGoalAmount: number, goalType?: string) => {
     setChildAge(newChildAge);
     setTargetAge(newTargetAge);
@@ -53,10 +51,8 @@ export const PACSimulator: React.FC = () => {
     }
   };
 
-  // Hook per tracciare i cambiamenti nel nome della simulazione e estrarre metadati goal
   useEffect(() => {
     if (simulation.name && simulation.name !== 'Piano per i Miei Figli') {
-      // Estrai informazioni goal dal nome simulazione
       if (simulation.name.includes('€')) {
         const amountMatch = simulation.name.match(/€([\d,.]+)/);
         if (amountMatch) {
@@ -67,13 +63,11 @@ export const PACSimulator: React.FC = () => {
         }
       }
       
-      // Aggiorna età target basata su durata se diversa
       const calculatedTargetAge = childAge + simulation.duration;
       if (calculatedTargetAge !== targetAge) {
         setTargetAge(calculatedTargetAge);
       }
       
-      // Identifica tipo di goal dal nome
       if (simulation.name.includes('Università') && selectedGoalType !== 'university') {
         setSelectedGoalType('university');
       } else if (simulation.name.includes('Casa') && selectedGoalType !== 'house') {
@@ -102,7 +96,6 @@ export const PACSimulator: React.FC = () => {
     setIsSaving(true);
     
     try {
-      // Prepara dati per il salvataggio con metadati goal
       const simulationData = {
         user_id: user.id,
         name: simulation.name,
@@ -112,7 +105,6 @@ export const PACSimulator: React.FC = () => {
         inflation_rate: simulation.inflationRate,
         initial_amount: simulation.initialAmount,
         strategy: simulation.strategy,
-        // Metadati goal-driven
         child_age: childAge,
         target_age: targetAge,
         goal_amount: goalAmount,
@@ -133,7 +125,6 @@ export const PACSimulator: React.FC = () => {
         throw new Error(result.error || 'Errore nel salvataggio');
       }
 
-      // Aggiorna lo store locale
       const savedSimulation = {
         ...simulation,
         id: result.data.id,
@@ -144,14 +135,12 @@ export const PACSimulator: React.FC = () => {
       addSimulation(savedSimulation);
       setCurrentSimulation(savedSimulation);
       
-      // Update user stats
       const currentStats = useLocalAchievementStore.getState().userStats;
       updateUserStats({
         totalSimulations: currentStats.totalSimulations + 1,
         lastActivityDate: new Date()
       });
       
-      // Check achievements specifici per family goals
       const newAchievements = checkAchievements({
         type: 'family_goal_created',
         data: {
@@ -173,46 +162,12 @@ export const PACSimulator: React.FC = () => {
     }
   };
 
-  const handleExport = () => {
-    if (!currentResult) return;
-    
-    const exportData = {
-      simulation,
-      result: currentResult,
-      familyGoal: {
-        childAge,
-        targetAge,
-        goalAmount,
-        goalType: selectedGoalType
-      },
-      exportDate: new Date().toISOString()
-    };
-    
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `piano-famiglia-${goalAmount}-${selectedGoalType || 'custom'}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    
-    checkAchievements({
-      type: 'export',
-      data: {
-        exportType: 'json',
-        goalType: selectedGoalType,
-        time: new Date()
-      }
-    });
-  };
-
   const handleExportPDF = async () => {
     if (!currentResult) return;
     
     try {
       setIsExporting(true);
       
-      // Estendi l'export PDF con informazioni family
       const pdfData = {
         simulation,
         result: currentResult,
@@ -243,7 +198,6 @@ export const PACSimulator: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -262,7 +216,6 @@ export const PACSimulator: React.FC = () => {
           Ogni piccolo versamento costante diventa una grande opportunità per il loro domani.
         </p>
 
-        {/* Goal Summary - Appare quando è stato selezionato un obiettivo */}
         {selectedGoalType && goalAmount && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -287,7 +240,6 @@ export const PACSimulator: React.FC = () => {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Input Parameters */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -300,7 +252,6 @@ export const PACSimulator: React.FC = () => {
               <h2 className="text-xl font-semibold text-slate-800">Obiettivi Familiari</h2>
             </div>
             
-            {/* ParameterInputs con callback aggiornato */}
             <ParameterInputs
               simulation={simulation}
               onUpdate={setSimulation}
@@ -327,33 +278,20 @@ export const PACSimulator: React.FC = () => {
                   Confronta Scenari
                 </ZenButton>
                 
-                <div className="flex space-x-1">
-                  <ZenButton
-                    onClick={handleExportPDF}
-                    variant="outline"
-                    disabled={!currentResult || isExporting}
-                    className="px-3"
-                    title="Esporta Piano Famiglia PDF"
-                  >
-                    <FileText className="w-4 h-4" />
-                  </ZenButton>
-                  
-                  <ZenButton
-                    onClick={handleExport}
-                    variant="outline"
-                    disabled={!currentResult}
-                    className="px-3"
-                    title="Scarica Dati Piano Famiglia"
-                  >
-                    <Download className="w-4 h-4" />
-                  </ZenButton>
-                </div>
+                <ZenButton
+                  onClick={handleExportPDF}
+                  variant="outline"
+                  disabled={!currentResult || isExporting}
+                  className="px-3"
+                  title="Esporta Piano Famiglia PDF"
+                >
+                  <FileText className="w-4 h-4" />
+                </ZenButton>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* Results */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -389,7 +327,6 @@ export const PACSimulator: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Scenario Comparison */}
       {showComparison && scenarios && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -400,7 +337,6 @@ export const PACSimulator: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Educational Note con Focus Famiglia */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
