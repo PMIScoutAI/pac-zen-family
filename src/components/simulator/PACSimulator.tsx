@@ -10,14 +10,14 @@ import { ZenQuote } from '../shared/ZenQuote';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
-import { calculatePAC, generateScenarios } from '../../utils/pacCalculations';
+import { calculatePAC, generateScenarios, calculateMonthlyPaymentForGoal } from '../../utils/pacCalculations';
 import { exportToPDF } from '../../utils/pdfExport';
-import { PACSimulation } from '../../types/simulation.types';
+import { PACSimulation, SimulationResult, ScenarioComparison as ScenarioComparisonType } from '../../types/simulation.types';
 
 export const PACSimulator: React.FC = () => {
   const { user } = useUserStore();
   const { addSimulation, setCurrentSimulation, setCurrentResult, currentResult } = useSimulationStore();
-  const { checkAchievements, updateUserStats, userStats } = useLocalAchievementStore();
+  const { checkAchievements, updateUserStats } = useLocalAchievementStore();
   
   const [simulation, setSimulation] = useState<PACSimulation>({
     id: '',
@@ -38,10 +38,11 @@ export const PACSimulator: React.FC = () => {
   const [selectedGoalType, setSelectedGoalType] = useState<string | null>(null);
 
   const [showComparison, setShowComparison] = useState(false);
-  const [scenarios, setScenarios] = useState<any>(null);
+  const [scenarios, setScenarios] = useState<ScenarioComparisonType | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  // FIX: Centralized logic to update simulation when goal parameters change
   const handleAgeAndGoalChange = (newChildAge: number, newTargetAge: number, newGoalAmount: number, goalType?: string) => {
     setChildAge(newChildAge);
     setTargetAge(newTargetAge);
@@ -49,44 +50,33 @@ export const PACSimulator: React.FC = () => {
     if (goalType) {
       setSelectedGoalType(goalType);
     }
+
+    const duration = Math.max(1, newTargetAge - newChildAge);
+    
+    // Recalculate monthly payment based on the new goal
+    const paymentCalc = calculateMonthlyPaymentForGoal(
+        newGoalAmount,
+        duration,
+        simulation.expectedReturn,
+        simulation.initialAmount
+    );
+    const newMonthlyAmount = Math.max(50, Math.round(paymentCalc.monthlyPayment));
+
+    // Update the main simulation state, which will trigger recalculations
+    setSimulation(prev => ({
+        ...prev,
+        monthlyAmount: newMonthlyAmount,
+        duration: duration,
+    }));
   };
-
+  
   useEffect(() => {
-    if (simulation.name && simulation.name !== 'Piano per i Miei Figli') {
-      if (simulation.name.includes('€')) {
-        const amountMatch = simulation.name.match(/€([\d,.]+)/);
-        if (amountMatch) {
-          const amount = parseInt(amountMatch[1].replace(/[,.]/g, ''));
-          if (amount !== goalAmount) {
-            setGoalAmount(amount);
-          }
-        }
-      }
-      
-      const calculatedTargetAge = childAge + simulation.duration;
-      if (calculatedTargetAge !== targetAge) {
-        setTargetAge(calculatedTargetAge);
-      }
-      
-      if (simulation.name.includes('Università') && selectedGoalType !== 'university') {
-        setSelectedGoalType('university');
-      } else if (simulation.name.includes('Casa') && selectedGoalType !== 'house') {
-        setSelectedGoalType('house');
-      } else if (simulation.name.includes('Sicurezza') && selectedGoalType !== 'general') {
-        setSelectedGoalType('general');
-      }
-    }
-  }, [simulation.name, simulation.duration]);
-
-  useEffect(() => {
-    if (simulation.monthlyAmount && simulation.duration) {
-      const result = calculatePAC(simulation);
-      setCurrentResult(result);
-      
-      if (showComparison) {
-        const scenarioResults = generateScenarios(simulation);
-        setScenarios(scenarioResults);
-      }
+    const result = calculatePAC(simulation);
+    setCurrentResult(result);
+    
+    if (showComparison) {
+      const scenarioResults = generateScenarios(simulation);
+      setScenarios(scenarioResults);
     }
   }, [simulation, showComparison, setCurrentResult]);
 
@@ -104,26 +94,17 @@ export const PACSimulator: React.FC = () => {
         expected_return: simulation.expectedReturn,
         inflation_rate: simulation.inflationRate,
         initial_amount: simulation.initialAmount,
-        strategy: simulation.strategy,
-        child_age: childAge,
-        target_age: targetAge,
-        goal_amount: goalAmount,
-        goal_type: selectedGoalType
+        strategy: simulation.strategy
       };
 
       const response = await fetch('/api/simulations/create', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(simulationData)
       });
 
       const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Errore nel salvataggio');
-      }
+      if (!response.ok) throw new Error(result.error || 'Errore nel salvataggio');
 
       const savedSimulation = {
         ...simulation,
@@ -141,7 +122,7 @@ export const PACSimulator: React.FC = () => {
         lastActivityDate: new Date()
       });
       
-      const newAchievements = checkAchievements({
+      checkAchievements({
         type: 'family_goal_created',
         data: {
           goalType: selectedGoalType,
@@ -151,8 +132,6 @@ export const PACSimulator: React.FC = () => {
           time: new Date()
         }
       });
-      
-      console.log('Piano famiglia salvato con successo:', result.data);
       
     } catch (error) {
       console.error('Errore nel salvataggio:', error);
@@ -167,19 +146,7 @@ export const PACSimulator: React.FC = () => {
     
     try {
       setIsExporting(true);
-      
-      const pdfData = {
-        simulation,
-        result: currentResult,
-        familyData: {
-          childAge,
-          targetAge,
-          goalAmount,
-          goalType: selectedGoalType
-        }
-      };
-      
-      await exportToPDF(pdfData.simulation, pdfData.result);
+      await exportToPDF(simulation, currentResult);
       
       checkAchievements({
         type: 'export',
@@ -216,7 +183,7 @@ export const PACSimulator: React.FC = () => {
           Ogni piccolo versamento costante diventa una grande opportunità per il loro domani.
         </p>
 
-        {selectedGoalType && goalAmount && (
+        {selectedGoalType && goalAmount > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -228,7 +195,7 @@ export const PACSimulator: React.FC = () => {
                 {selectedGoalType === 'house' && <span className="text-emerald-600 mr-2">🏠</span>}
                 {selectedGoalType === 'general' && <Heart className="w-5 h-5 text-emerald-600 mr-2" />}
                 <span className="font-medium text-emerald-800">
-                  Obiettivo: {goalAmount.toLocaleString()}€ per tuo figlio a {targetAge} anni
+                  Obiettivo: {goalAmount.toLocaleString('it-IT')}€ per tuo figlio a {targetAge} anni
                 </span>
               </div>
               <p className="text-xs text-emerald-600">
@@ -365,3 +332,4 @@ export const PACSimulator: React.FC = () => {
     </div>
   );
 };
+
