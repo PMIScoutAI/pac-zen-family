@@ -1,281 +1,470 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, Leaf, Cpu, Building, Info, ChevronRight, Search } from 'lucide-react';
+import React, { useState } from 'react';
+import { Globe, TrendingUp, Brain, ArrowLeft, Play, DollarSign, Calendar, Target } from 'lucide-react';
+import { usePortfolio } from '../hooks/usePortfolio.js';
 
-// --- DATI DIDATTICI ---
-// Questi dati sono hardcoded per semplicità e per scopi educativi.
-const educationalData = {
-  regions: {
-    global: {
-      title: 'Investire nel Mondo',
-      explanation: "Un ETF 'Mondo' (o 'All-World') ti permette di investire con un unico strumento in migliaia di aziende leader a livello globale. È la forma più semplice ed efficace di diversificazione geografica, riducendo il rischio legato a un singolo paese o a una singola economia.",
-      etfs: [
-        { symbol: 'VWCE', name: 'Vanguard FTSE All-World' },
-        { symbol: 'IWDA', name: 'iShares Core MSCI World' },
-        { symbol: 'SWDA', name: 'SPDR MSCI World' }
-      ]
-    },
-    north_america: {
-      title: 'Investire in Nord America',
-      explanation: "Gli ETF focalizzati sul Nord America, e in particolare sugli USA, danno accesso alle più grandi aziende tecnologiche e di consumo del mondo, come Apple, Microsoft e Amazon. Storicamente, è stato uno dei mercati più performanti.",
-      etfs: [
-        { symbol: 'VOO', name: 'Vanguard S&P 500' },
-        { symbol: 'VTI', name: 'Vanguard Total Stock Market' },
-        { symbol: 'QQQ', name: 'Invesco QQQ Trust (Nasdaq-100)' }
-      ]
-    },
-    europe: {
-      title: 'Investire in Europa',
-      explanation: "L'Europa ospita aziende consolidate in settori come il lusso, la farmaceutica e l'industria. Investire qui significa puntare su un'economia matura e diversificata, con marchi conosciuti in tutto il mondo.",
-      etfs: [
-        { symbol: 'EXSA', name: 'iShares Core MSCI Europe' },
-        { symbol: 'STXE', name: 'SPDR EURO STOXX 50' }
-      ]
-    },
-    asia: {
-      title: 'Investire nei Mercati Emergenti',
-      explanation: "Quest'area include economie in rapida crescita come Cina, India e Brasile. Offre un potenziale di rendimento più elevato, ma anche un rischio maggiore. È una componente importante per una diversificazione completa.",
-      etfs: [
-        { symbol: 'EIMI', name: 'iShares Core MSCI Emerging Markets' },
-        { symbol: 'VFEA', name: 'Vanguard FTSE Emerging Markets' }
-      ]
-    }
-  },
-  sectors: {
-    technology: {
-      title: 'Investire in Tecnologia',
-      explanation: "Il settore tecnologico è il motore dell'innovazione globale. Un ETF tematico su questo settore ti permette di investire contemporaneamente in aziende leader nell'intelligenza artificiale, nel software, e nell'hardware.",
-      etfs: [
-        { symbol: 'IUIT', name: 'iShares S&P 500 Information Technology' },
-        { symbol: 'XDWT', name: 'Xtrackers MSCI World Information Tech' }
-      ]
-    },
-    green_energy: {
-      title: 'Investire in Energia Pulita',
-      explanation: "Questo settore include aziende che lavorano nelle energie rinnovabili, come solare ed eolico, e nella mobilità elettrica. È un investimento tematico che punta sulla transizione ecologica globale.",
-      etfs: [
-        { symbol: 'INRG', name: 'iShares Global Clean Energy' },
-        { symbol: 'RENW', name: 'L&G Clean Energy' }
-      ]
-    },
-    real_estate: {
-      title: 'Investire nel Settore Immobiliare',
-      explanation: "Gli ETF immobiliari investono in società che possiedono e gestiscono proprietà commerciali (uffici, centri commerciali, magazzini). Offrono un modo per diversificare nel mercato immobiliare senza acquistare direttamente una proprietà.",
-      etfs: [
-        { symbol: 'IPRP', name: 'iShares Developed Markets Property Yield' },
-        { symbol: 'XDER', name: 'Xtrackers FTSE Developed Europe Real Estate' }
-      ]
-    }
-  }
-};
+export const PortfolioLab = () => {
+  const {
+    currentView,
+    selectedRegion,
+    selectedSector,
+    selectedETF,
+    etfData,
+    whatIfResults,
+    aiInsights,
+    loadingETF,
+    loadingWhatIf,
+    loadingAI,
+    error,
+    monthlyAmount,
+    selectedCrisis,
+    
+    // Methods
+    selectRegion,
+    selectSector,
+    loadETFData,
+    runWhatIfSimulation,
+    analyzeETFWithAI,
+    getAvailableETFs,
+    getAvailableCrises,
+    setCurrentView,
+    updateSettings,
+    clearError,
+    reset
+  } = usePortfolio();
 
+  const [localMonthlyAmount, setLocalMonthlyAmount] = useState(monthlyAmount);
 
-// --- COMPONENTI INTERNI ---
+  // ================== RENDER METHODS ==================
 
-const WorldMap = ({ selectedRegion, onSelectRegion }) => {
-  const regions = [
-    { id: 'north_america', name: 'Nord America', top: '35%', left: '22%' },
-    { id: 'europe', name: 'Europa', top: '30%', left: '52%' },
-    { id: 'asia', name: 'Asia & Emergenti', top: '45%', left: '75%' },
-  ];
+  /**
+   * Mappa Mondiale Interattiva
+   */
+  const renderWorldMap = () => {
+    const regions = [
+      { key: 'global', name: '🌍 Mondo', color: 'bg-blue-500' },
+      { key: 'usa', name: '🇺🇸 USA', color: 'bg-green-500' },
+      { key: 'europe', name: '🇪🇺 Europa', color: 'bg-purple-500' },
+    ];
 
-  return (
-    <div className="relative aspect-[2/1] bg-gray-100 rounded-xl overflow-hidden">
-      {/* Immagine di sfondo della mappa */}
-      <img 
-        src="/world.svg"
-        alt="Mappa del mondo stilizzata"
-        className="absolute inset-0 w-full h-full object-contain"
-      />
+    const sectors = [
+      { key: 'technology', name: '💻 Tecnologia', color: 'bg-cyan-500' },
+      { key: 'green', name: '🌱 Green Energy', color: 'bg-emerald-500' },
+      { key: 'realestate', name: '🏠 Real Estate', color: 'bg-orange-500' },
+    ];
 
-      {/* Pulsanti interattivi per le regioni */}
-      {regions.map(region => (
-        <button
-          key={region.id}
-          onClick={() => onSelectRegion(region.id)}
-          className="absolute transform -translate-x-1/2 -translate-y-1/2 group"
-          style={{ top: region.top, left: region.left }}
-        >
-          <motion.div
-            className={`w-5 h-5 rounded-full bg-white border-2 transition-all duration-300 shadow-md
-              ${selectedRegion === region.id ? 'border-emerald-500 bg-emerald-400' : 'border-gray-400 group-hover:border-emerald-500'}`}
-            animate={{ scale: selectedRegion === region.id ? 1.5 : 1 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-          />
-          <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs font-semibold text-white bg-gray-800 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity
-            ${selectedRegion === region.id ? 'opacity-100' : ''}`}>
-            {region.name}
-          </span>
-        </button>
-      ))}
-      
-      {/* Bottone Mondo */}
-      <button 
-        onClick={() => onSelectRegion('global')}
-        className={`absolute bottom-4 left-4 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300
-          ${selectedRegion === 'global' ? 'bg-emerald-600 text-white shadow-lg' : 'bg-white/80 backdrop-blur-sm text-gray-700 hover:bg-white shadow-md'}`}
-      >
-        <Globe className="w-4 h-4" /> Mondo (Globale)
-      </button>
-    </div>
-  );
-};
-
-
-const SectorCard = ({ sector, isSelected, onSelect }) => {
-  const Icon = sector.icon;
-  return (
-    <motion.div
-      onClick={() => onSelect(sector.key)}
-      className={`p-6 rounded-2xl border-2 cursor-pointer text-left transition-all duration-300 
-        ${isSelected ? 'border-emerald-500 bg-emerald-50 shadow-xl' : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-lg'}`}
-      whileHover={{ scale: 1.03 }}
-    >
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${sector.color}`}>
-        <Icon className="w-6 h-6 text-white" />
-      </div>
-      <h4 className="font-bold text-gray-800 text-lg mb-1">{sector.name}</h4>
-      <p className="text-sm text-gray-600">{sector.description}</p>
-    </motion.div>
-  );
-};
-
-const InfoPanel = ({ type, data }) => {
-  if (!data) return null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.5, ease: "easeInOut" }}
-      className="bg-white rounded-2xl shadow-lg border border-gray-200/80 p-8 mt-8"
-    >
-      <h3 className="text-2xl font-bold text-gray-800 mb-4">{data.title}</h3>
-      
-      {/* Disclaimer */}
-      <div className="flex items-start gap-3 bg-amber-50 border-l-4 border-amber-400 text-amber-800 p-4 rounded-lg mb-6">
-        <Info className="w-5 h-5 mt-0.5 flex-shrink-0" />
-        <p className="text-sm">
-          <strong>Scopo Didattico:</strong> Le seguenti informazioni sono esempi per illustrare i concetti di investimento. Non costituiscono in alcun modo una consulenza finanziaria o una raccomandazione di acquisto.
-        </p>
-      </div>
-
-      <p className="text-gray-600 mb-6 leading-relaxed">{data.explanation}</p>
-      
-      <div>
-        <h4 className="font-semibold text-gray-700 mb-3">Esempi di ETF correlati:</h4>
-        <div className="grid md:grid-cols-2 gap-4">
-          {data.etfs.map(etf => (
-            <div key={etf.symbol} className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="font-mono font-bold text-gray-800">{etf.symbol}</p>
-                  <p className="text-xs text-gray-600">{etf.name}</p>
-                </div>
-                <a href="#" onClick={(e) => e.preventDefault()} className="flex items-center text-sm text-emerald-600 hover:text-emerald-700 font-semibold">
-                  Scopri <ChevronRight className="w-4 h-4 ml-1" />
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-
-// --- COMPONENTE PRINCIPALE ---
-
-const PortfolioLab = () => {
-  const [selectedRegion, setSelectedRegion] = useState(null);
-  const [selectedSector, setSelectedSector] = useState(null);
-
-  const handleSelectRegion = (regionKey) => {
-    setSelectedRegion(regionKey);
-    setSelectedSector(null);
-  };
-
-  const handleSelectSector = (sectorKey) => {
-    setSelectedSector(sectorKey);
-    setSelectedRegion(null);
-  };
-  
-  const sectors = useMemo(() => [
-    { key: 'technology', name: 'Tecnologia', description: 'Innovazione e crescita digitale', icon: Cpu, color: 'bg-cyan-500' },
-    { key: 'green_energy', name: 'Energia Pulita', description: 'Investire nella transizione ecologica', icon: Leaf, color: 'bg-green-500' },
-    { key: 'real_estate', name: 'Immobiliare', description: 'Diversificare nel mercato immobiliare', icon: Building, color: 'bg-orange-500' },
-  ], []);
-
-  const currentInfo = useMemo(() => {
-    if (selectedRegion) {
-      return { type: 'region', data: educationalData.regions[selectedRegion] };
-    }
-    if (selectedSector) {
-      return { type: 'sector', data: educationalData.sectors[selectedSector] };
-    }
-    return null;
-  }, [selectedRegion, selectedSector]);
-
-  return (
-    <div className="space-y-12">
-      {/* SEZIONE 1: ATLANTE DEGLI INVESTIMENTI */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-2 flex items-center justify-center gap-3">
-            <Search className="w-8 h-8 text-emerald-600"/> L'Atlante degli Investimenti
+    return (
+      <div className="space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">
+            🌍 Esplora dove investire
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Esplora il mondo e scopri in modo interattivo dove potresti diversificare i tuoi investimenti.
+            Scegli una regione geografica o un settore per scoprire gli ETF disponibili 
+            e le loro caratteristiche.
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl shadow-lg border border-gray-200/80">
-          <WorldMap 
-            selectedRegion={selectedRegion}
-            onSelectRegion={handleSelectRegion}
-          />
+        {/* Regioni Geografiche */}
+        <div>
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Globe className="w-5 h-5" />
+            Regioni Geografiche
+          </h3>
+          <div className="grid md:grid-cols-3 gap-4">
+            {regions.map((region) => {
+              const etfs = getAvailableETFs(region.key);
+              const isSelected = selectedRegion === region.key;
+              
+              return (
+                <button
+                  key={region.key}
+                  onClick={() => selectRegion(region.key)}
+                  disabled={loadingETF}
+                  className={`
+                    p-6 rounded-xl border-2 transition-all duration-200 text-left
+                    ${isSelected 
+                      ? 'border-blue-500 bg-blue-50 shadow-lg' 
+                      : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
+                    }
+                    ${loadingETF ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                  `}
+                >
+                  <div className={`w-12 h-12 rounded-lg ${region.color} flex items-center justify-center mb-3`}>
+                    <Globe className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-lg mb-2">{region.name}</h4>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {etfs.length} ETF disponibili
+                  </p>
+                  
+                  {isSelected && (
+                    <div className="mt-4 space-y-2">
+                      {etfs.slice(0, 3).map((etf) => (
+                        <div key={etf.symbol} className="text-xs bg-white p-2 rounded">
+                          <span className="font-mono font-semibold">{etf.symbol}</span>
+                          <span className="text-gray-600 ml-2">{etf.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </motion.section>
 
-      {/* SEZIONE 2: ESPLORAZIONE PER TEMI */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-      >
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-2">Esplorazione per Temi</h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Non solo geografia. Esplora le opportunità di investimento basate sui grandi trend globali.
-          </p>
+        {/* Settori */}
+        <div>
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5" />
+            Settori di Investimento
+          </h3>
+          <div className="grid md:grid-cols-3 gap-4">
+            {sectors.map((sector) => {
+              const isSelected = selectedSector === sector.key;
+              
+              return (
+                <button
+                  key={sector.key}
+                  onClick={() => selectSector(sector.key)}
+                  disabled={loadingETF}
+                  className={`
+                    p-6 rounded-xl border-2 transition-all duration-200 text-left
+                    ${isSelected 
+                      ? 'border-green-500 bg-green-50 shadow-lg' 
+                      : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
+                    }
+                    ${loadingETF ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                  `}
+                >
+                  <div className={`w-12 h-12 rounded-lg ${sector.color} flex items-center justify-center mb-3`}>
+                    <TrendingUp className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-lg mb-2">{sector.name}</h4>
+                  <p className="text-sm text-gray-600">
+                    Investimenti specializzati nel settore
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {sectors.map(sector => (
-            <SectorCard 
-              key={sector.key}
-              sector={sector}
-              isSelected={selectedSector === sector.key}
-              onSelect={handleSelectSector}
-            />
-          ))}
-        </div>
-      </motion.section>
 
-      {/* SEZIONE 3: PANNELLO DIDATTICO */}
-      <AnimatePresence>
-        {currentInfo && (
-          <InfoPanel type={currentInfo.type} data={currentInfo.data} />
+        {/* ETF Cards */}
+        {(selectedRegion || selectedSector) && renderETFCards()}
+      </div>
+    );
+  };
+
+  /**
+   * Cards ETF con dati live
+   */
+  const renderETFCards = () => {
+    const relevantETFs = selectedRegion 
+      ? getAvailableETFs(selectedRegion)
+      : getAvailableETFs('sectors');
+
+    return (
+      <div className="mt-8">
+        <h3 className="text-xl font-semibold mb-4">
+          📊 ETF Disponibili
+        </h3>
+        
+        {loadingETF && (
+          <div className="text-center py-8">
+            <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p className="text-gray-600">Caricamento dati ETF...</p>
+          </div>
         )}
-      </AnimatePresence>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {relevantETFs.slice(0, 6).map((etf) => {
+            const liveData = etfData[etf.symbol];
+            
+            return (
+              <div key={etf.symbol} className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h4 className="font-bold text-lg font-mono">{etf.symbol}</h4>
+                    <p className="text-sm text-gray-600 line-clamp-2">{etf.name}</p>
+                  </div>
+                  {liveData && (
+                    <div className="text-right">
+                      <p className="font-bold text-lg">€{liveData.price}</p>
+                      <p className={`text-sm ${parseFloat(liveData.changePercent) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {liveData.changePercent > 0 ? '+' : ''}{liveData.changePercent}%
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <button
+                    onClick={() => handleWhatIfClick(etf.symbol)}
+                    className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Play className="w-4 h-4" />
+                    What If Simulation
+                  </button>
+                  
+                  <button
+                    onClick={() => handleAIAnalysis(etf.symbol)}
+                    disabled={loadingAI}
+                    className="w-full bg-purple-500 hover:bg-purple-600 disabled:bg-gray-400 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Brain className="w-4 h-4" />
+                    {loadingAI ? 'Analyzing...' : 'AI Analysis'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * What If Simulator Results
+   */
+  const renderWhatIfResults = () => {
+    if (!whatIfResults) return null;
+
+    const { crisis, symbol, monthlyAmount, totalInvested, finalValue, returnPercentage, aiAnalysis, lessons } = whatIfResults;
+
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => setCurrentView('map')}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Torna alla Mappa
+          </button>
+          <h2 className="text-2xl font-bold">📊 Risultati What If</h2>
+        </div>
+
+        {/* Scenario Info */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6">
+          <h3 className="text-xl font-semibold mb-4">🎯 Scenario Simulato</h3>
+          <div className="grid md:grid-cols-3 gap-4 text-center">
+            <div>
+              <p className="text-sm text-gray-600">ETF</p>
+              <p className="text-lg font-bold">{symbol}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Crisi</p>
+              <p className="text-lg font-bold">{crisis}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Investimento Mensile</p>
+              <p className="text-lg font-bold">€{monthlyAmount}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Results */}
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
+            <DollarSign className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+            <p className="text-sm text-gray-600">Totale Investito</p>
+            <p className="text-2xl font-bold text-gray-800">€{totalInvested.toLocaleString()}</p>
+          </div>
+          
+          <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
+            <Target className="w-8 h-8 text-green-500 mx-auto mb-2" />
+            <p className="text-sm text-gray-600">Valore Finale</p>
+            <p className="text-2xl font-bold text-gray-800">€{finalValue.toLocaleString()}</p>
+          </div>
+          
+          <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
+            <TrendingUp className={`w-8 h-8 mx-auto mb-2 ${returnPercentage >= 0 ? 'text-green-500' : 'text-red-500'}`} />
+            <p className="text-sm text-gray-600">Rendimento</p>
+            <p className={`text-2xl font-bold ${returnPercentage >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              {returnPercentage > 0 ? '+' : ''}{returnPercentage.toFixed(2)}%
+            </p>
+          </div>
+        </div>
+
+        {/* AI Analysis */}
+        {aiAnalysis && (
+          <div className="bg-purple-50 rounded-xl p-6">
+            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <Brain className="w-5 h-5 text-purple-600" />
+              Analisi AI
+            </h3>
+            <div className="prose prose-sm max-w-none">
+              <p className="text-gray-700 leading-relaxed">{aiAnalysis}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Lessons */}
+        {lessons && lessons.length > 0 && (
+          <div className="bg-green-50 rounded-xl p-6">
+            <h3 className="text-lg font-semibold mb-3">💡 Lezioni Apprese</h3>
+            <ul className="space-y-2">
+              {lessons.map((lesson, index) => (
+                <li key={index} className="flex items-start gap-2 text-gray-700">
+                  <span className="text-green-500 font-bold">•</span>
+                  {lesson}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * What If Simulator Setup
+   */
+  const renderWhatIfSetup = () => {
+    const crises = getAvailableCrises();
+    
+    return (
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">📈 What If Simulator</h2>
+          <p className="text-gray-600">
+            Scopri cosa sarebbe successo se avessi investito durante le crisi storiche
+          </p>
+        </div>
+
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-2">ETF Selezionato</label>
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <span className="font-mono font-bold">{selectedETF}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Crisi Storica</label>
+              <select
+                value={selectedCrisis}
+                onChange={(e) => updateSettings({ selectedCrisis: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg"
+              >
+                {Object.entries(crises).map(([key, crisis]) => (
+                  <option key={key} value={key}>
+                    {crisis.name} ({crisis.startDate} - {crisis.endDate})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Investimento Mensile (€)</label>
+              <input
+                type="number"
+                value={localMonthlyAmount}
+                onChange={(e) => setLocalMonthlyAmount(parseInt(e.target.value) || 500)}
+                onBlur={() => updateSettings({ monthlyAmount: localMonthlyAmount })}
+                min="50"
+                max="5000"
+                step="50"
+                className="w-full p-3 border border-gray-300 rounded-lg"
+              />
+            </div>
+
+            <button
+              onClick={() => runWhatIfSimulation(selectedETF, selectedCrisis, localMonthlyAmount)}
+              disabled={loadingWhatIf}
+              className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white py-3 px-6 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+            >
+              {loadingWhatIf ? (
+                <>
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                  Simulazione in corso...
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4" />
+                  Avvia Simulazione
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ================== EVENT HANDLERS ==================
+
+  const handleWhatIfClick = async (symbol) => {
+    await loadETFData(symbol);
+    updateSettings({ selectedETF: symbol });
+    setCurrentView('whatif-setup');
+  };
+
+  const handleAIAnalysis = async (symbol) => {
+    await loadETFData(symbol);
+    await analyzeETFWithAI(symbol);
+  };
+
+  // ================== MAIN RENDER ==================
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        
+        {/* Error Display */}
+        {error && (
+          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="flex justify-between items-center">
+              <p className="text-red-800">{error}</p>
+              <button
+                onClick={clearError}
+                className="text-red-600 hover:text-red-800 text-sm font-medium"
+              >
+                Chiudi
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* AI Insights Modal */}
+        {aiInsights && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-xl max-w-2xl w-full max-h-96 overflow-y-auto p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Brain className="w-5 h-5 text-purple-600" />
+                  Analisi AI
+                </h3>
+                <button
+                  onClick={() => updateSettings({ aiInsights: null })}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="prose prose-sm max-w-none">
+                <p className="text-gray-700 leading-relaxed">{aiInsights}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Main Content */}
+        {currentView === 'map' && renderWorldMap()}
+        {currentView === 'whatif-setup' && renderWhatIfSetup()}
+        {currentView === 'whatif' && renderWhatIfResults()}
+
+        {/* Debug Info (solo in development) */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-8 text-xs text-gray-400 text-center">
+            View: {currentView} | Selected: {selectedETF || 'none'} | Loading: {loadingETF || loadingWhatIf || loadingAI ? 'yes' : 'no'}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
-
-export default PortfolioLab;
-
