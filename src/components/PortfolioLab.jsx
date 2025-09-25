@@ -83,7 +83,7 @@ const WorldMap = ({ selectedRegion, onSelectRegion }) => {
     <div className="relative aspect-[2/1] bg-gray-100 rounded-xl overflow-hidden">
       {/* Immagine di sfondo della mappa */}
       <img 
-        src="https://i.ibb.co/7t0c19s/map.png"
+        src="https://storage.googleapis.com/maker-studio-project-media-prod/media/images/world-map-simplified.width-1000.png"
         alt="Mappa del mondo stilizzata"
         className="absolute inset-0 w-full h-full object-contain"
       />
@@ -188,7 +188,7 @@ const InfoPanel = ({ type, data }) => {
 
 // --- COMPONENTE PRINCIPALE ---
 
-export const PortfolioLab = () => {
+const PortfolioLab = () => {
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [selectedSector, setSelectedSector] = useState(null);
 
@@ -276,4 +276,6 @@ export const PortfolioLab = () => {
     </div>
   );
 };
+
+export default PortfolioLab;
 
