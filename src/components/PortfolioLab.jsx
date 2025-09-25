@@ -72,48 +72,43 @@ const educationalData = {
 
 // --- COMPONENTI INTERNI ---
 
-const WorldMap = ({ selectedRegion, onSelectRegion, hoveredRegion, onHoverRegion }) => {
+const WorldMap = ({ selectedRegion, onSelectRegion }) => {
   const regions = [
-    { id: 'north_america', name: 'Nord America', d: "M134 62l-14 4-2-3-11-5-17 2-10-3-10-4-2-3-12-1-6 2-4-2-12-1-2 1-3 5h-4l-3-4-2-1-1 2-2-3-1-3-1-4 1-4 2-2 3-1 1-3-2-2 1-2 4-2 2-2 5-3 2-4 1-2 4 1 6-2 3-2 3-4 1-2 3 1 5-2 3-1 5 1 4 3 6-3 4-2 4 1 3 2 4 2 2-2 2-2 3 1 3-2 3 1 4 1 2 2 3 3 2 4 2 3 1 2 1 1 2-2 3-2 2 1 1 1-3-1-2 3-2 3-1 2 2 2 2-2 3 1 3 1 2 2 1 2 1 2-2 3-1 3-2 2-1 2-2 2 1 2 1 1-3 1-2 3-1 3 1 3 2 2-2 2-3-2-2-1-2-1-2-1-3 1-3 2-2-1-2 2-2 2-1-2-1-3 1-3 1-2-2-1-2-1-3 1-3-1-2 2-2 1-1-2 2-1 1-1-2 2-1 1-1-2 2-1 1-1-2 2-1 1-1z" },
-    { id: 'europe', name: 'Europa', d: "M240 50l-3 2-2 4-2 3-1 4 1 3 1 2-2 3-2 2-2 1-3-2-2-3-1-3-1-2 1-3 2-2 2-3 1-4-1-3-2-2-2 1-3-2-2-3-1-4-1-3 1-3 2-2 2-3 1-3-1-2-2-1-2-1-3 1-3-1-2 2-2 2-1 1-2 2-1 1-1-2 2-1 1-1-2 2-1 1-1-2 2-1 1-1z" },
-    { id: 'asia', name: 'Asia ed Emergenti', d: "M245 55l10 5 5 10 2 8-3 5-5 4-6 2-10-1-8-4-5-6-3-8 1-10 4-5 8-2 10 1 5 6-3 8-5 7-3 5-1 4 2 6 5 8 7 5 8 3 9-2 10-5 8-7 5-8 2-9-1-10-3-8-6-5-7-2-8 1-9 3-10 5-8 7-5 8-2 9 1 10 3z" },
-    { id: 'global', name: 'Mondo (Globale)', d: "M0 0h360v180H0z", isGlobal: true },
+    { id: 'north_america', name: 'Nord America', top: '35%', left: '22%' },
+    { id: 'europe', name: 'Europa', top: '30%', left: '52%' },
+    { id: 'asia', name: 'Asia & Emergenti', top: '45%', left: '75%' },
   ];
 
   return (
-    <div className="relative">
-      <svg viewBox="0 0 360 180" className="w-full h-auto cursor-pointer">
-        <defs>
-          <pattern id="pattern-checkers" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="4" height="4" className="text-gray-200" fill="currentColor" />
-            <rect x="4" y="0" width="4" height="4" className="text-gray-100" fill="currentColor" />
-            <rect x="0" y="4" width="4" height="4" className="text-gray-100" fill="currentColor" />
-            <rect x="4" y="4" width="4" height="4" className="text-gray-200" fill="currentColor" />
-          </pattern>
-        </defs>
-        
-        {/* Sfondo grigio della mappa */}
-        <rect x="0" y="0" width="360" height="180" fill="url(#pattern-checkers)" />
+    <div className="relative aspect-[2/1] bg-gray-100 rounded-xl overflow-hidden">
+      {/* Immagine di sfondo della mappa */}
+      <img 
+        src="https://storage.googleapis.com/maker-studio-project-media-prod/media/images/world-map-simplified.width-1000.png"
+        alt="Mappa del mondo stilizzata"
+        className="absolute inset-0 w-full h-full object-contain"
+      />
 
-        {regions.map(region => (
-          !region.isGlobal && (
-            <motion.path
-              key={region.id}
-              d={region.d}
-              onClick={() => onSelectRegion(region.id)}
-              onMouseEnter={() => onHoverRegion(region.id)}
-              onMouseLeave={() => onHoverRegion(null)}
-              className={`transition-all duration-300 stroke-white stroke-[0.5]`}
-              initial={{ fill: '#D1D5DB' }}
-              animate={{ 
-                fill: selectedRegion === region.id || hoveredRegion === region.id ? '#10B981' : '#D1D5DB',
-                scale: hoveredRegion === region.id ? 1.02 : 1
-              }}
-              style={{ transformOrigin: 'center center' }}
-            />
-          )
-        ))}
-      </svg>
+      {/* Pulsanti interattivi per le regioni */}
+      {regions.map(region => (
+        <button
+          key={region.id}
+          onClick={() => onSelectRegion(region.id)}
+          className="absolute transform -translate-x-1/2 -translate-y-1/2 group"
+          style={{ top: region.top, left: region.left }}
+        >
+          <motion.div
+            className={`w-5 h-5 rounded-full bg-white border-2 transition-all duration-300 shadow-md
+              ${selectedRegion === region.id ? 'border-emerald-500 bg-emerald-400' : 'border-gray-400 group-hover:border-emerald-500'}`}
+            animate={{ scale: selectedRegion === region.id ? 1.5 : 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+          />
+          <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 text-xs font-semibold text-white bg-gray-800 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity
+            ${selectedRegion === region.id ? 'opacity-100' : ''}`}>
+            {region.name}
+          </span>
+        </button>
+      ))}
+      
       {/* Bottone Mondo */}
       <button 
         onClick={() => onSelectRegion('global')}
@@ -195,7 +190,6 @@ const InfoPanel = ({ type, data }) => {
 
 export const PortfolioLab = () => {
   const [selectedRegion, setSelectedRegion] = useState(null);
-  const [hoveredRegion, setHoveredRegion] = useState(null);
   const [selectedSector, setSelectedSector] = useState(null);
 
   const handleSelectRegion = (regionKey) => {
@@ -245,8 +239,6 @@ export const PortfolioLab = () => {
           <WorldMap 
             selectedRegion={selectedRegion}
             onSelectRegion={handleSelectRegion}
-            hoveredRegion={hoveredRegion}
-            onHoverRegion={setHoveredRegion}
           />
         </div>
       </motion.section>
@@ -284,3 +276,4 @@ export const PortfolioLab = () => {
     </div>
   );
 };
+
