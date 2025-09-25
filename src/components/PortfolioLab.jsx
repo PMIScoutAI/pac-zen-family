@@ -83,7 +83,7 @@ const WorldMap = ({ selectedRegion, onSelectRegion }) => {
     <div className="relative aspect-[2/1] bg-gray-100 rounded-xl overflow-hidden">
       {/* Immagine di sfondo della mappa */}
       <img 
-        src="https://storage.googleapis.com/maker-studio-project-media-prod/media/images/world-map-simplified.width-1000.png"
+        src="https://i.ibb.co/7t0c19s/map.png"
         alt="Mappa del mondo stilizzata"
         className="absolute inset-0 w-full h-full object-contain"
       />
