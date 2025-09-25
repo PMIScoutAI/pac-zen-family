@@ -511,13 +511,11 @@ export const WealthGarden: React.FC = () => {
                 Simula Obiettivi per i Tuoi Figli
               </ZenButton>
             </Link>
-            <ZenButton 
-              variant="zen" 
-              size="lg"
-              onClick={() => setShowInvestmentModal(true)}
-            >
-              Pianifica il Loro Futuro
-            </ZenButton>
+            <Link to="/portfolio-lab">
+              <ZenButton variant="zen" size="lg">
+                Portfolio Lab - Scopri Dove Investire
+              </ZenButton>
+            </Link>
             <Link to="/achievements">
               <ZenButton variant="outline" size="lg">
                 Visualizza Progressi Famiglia
