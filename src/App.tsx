@@ -16,6 +16,7 @@ import { WealthGarden } from './components/dashboard/WealthGarden';
 import { PACSimulator } from './components/simulator/PACSimulator';
 import { PACJourney } from './components/journey/PACJourney';
 import { AchievementsPage } from './components/achievements/AchievementsPage';
+import { PortfolioLab } from './components/PortfolioLab'; // 👈 AGGIUNTO
 
 // Landing Page Component
 const LandingPage: React.FC = () => {
@@ -507,6 +508,15 @@ function App() {
           element={
             <ProtectedRoute>
               <AchievementsPage />
+            </ProtectedRoute>
+          } 
+        />
+
+        <Route 
+          path="/portfolio-lab" 
+          element={
+            <ProtectedRoute>
+              <PortfolioLab />
             </ProtectedRoute>
           } 
         />
