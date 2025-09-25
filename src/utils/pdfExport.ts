@@ -4,6 +4,18 @@ import { SimulationResult, PACSimulation } from '../types/simulation.types';
 
 export const exportToPDF = async (simulation: PACSimulation, result: SimulationResult) => {
   try {
+    // Leggi il logo dal file
+    const logoResponse = await fetch('/favicon.png');
+    const logoBlob = await logoResponse.blob();
+    const logoBase64 = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result);
+      };
+      reader.readAsDataURL(logoBlob);
+    });
+
     // Crea un elemento temporaneo per il contenuto PDF
     const tempDiv = document.createElement('div');
     tempDiv.style.position = 'absolute';
@@ -11,8 +23,9 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
     tempDiv.style.width = '800px';
     tempDiv.style.backgroundColor = 'white';
     tempDiv.style.padding = '40px';
-    tempDiv.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+    tempDiv.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     tempDiv.style.lineHeight = '1.5';
+    tempDiv.style.color = '#1F2937';
     
     const formatCurrency = (value: number) => {
       return new Intl.NumberFormat('it-IT', {
@@ -36,85 +49,149 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
     const investedPercentage = (result.totalInvested / result.finalValue * 100);
     const gainPercentage2 = (result.totalGain / result.finalValue * 100);
 
+    // Crea SVG grafico a torta più affidabile
+    const createPieChartSVG = (gainPercent: number) => {
+      const radius = 50;
+      const centerX = 60;
+      const centerY = 60;
+      const circumference = 2 * Math.PI * radius;
+      const gainOffset = circumference - (gainPercent / 100) * circumference;
+      
+      return `
+        <svg width="120" height="120" viewBox="0 0 120 120" style="transform: rotate(-90deg);">
+          <!-- Background circle -->
+          <circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/>
+          <!-- Gain circle -->
+          <circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="none" stroke="#10B981" stroke-width="8" 
+                  stroke-dasharray="${circumference}" stroke-dashoffset="${gainOffset}" stroke-linecap="round"/>
+          <!-- Center text -->
+          <text x="${centerX}" y="${centerY}" text-anchor="middle" dominant-baseline="middle" 
+                font-size="16" font-weight="bold" fill="#374151" transform="rotate(90 ${centerX} ${centerY})">
+            ${multiplier.toFixed(1)}x
+          </text>
+        </svg>
+      `;
+    };
+
     tempDiv.innerHTML = `
-      <div style="text-align: center; margin-bottom: 40px;">
-        <h1 style="color: #059669; font-size: 32px; margin-bottom: 10px; font-weight: bold;">🧘‍♂️ Pac-Zen</h1>
-        <h2 style="color: #374151; font-size: 22px; margin-bottom: 8px; font-weight: 600;">${simulation.name}</h2>
-        <p style="color: #6B7280; font-size: 15px; margin: 0;">Simulazione generata il ${formatDate(new Date())}</p>
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 35px;">
-        <div style="background: #F0FDF4; padding: 25px; border-radius: 12px; border-left: 5px solid #059669;">
-          <h3 style="color: #059669; margin: 0 0 18px 0; font-weight: 600; font-size: 18px;">📊 Parametri Simulazione</h3>
-          <div style="font-size: 14px; line-height: 2;">
-            <p style="margin: 6px 0;"><strong>Strategia:</strong> ${simulation.strategy.charAt(0).toUpperCase() + simulation.strategy.slice(1)}</p>
-            <p style="margin: 6px 0;"><strong>Capitale Iniziale:</strong> ${formatCurrency(simulation.initialAmount)}</p>
-            <p style="margin: 6px 0;"><strong>Versamento Mensile:</strong> ${formatCurrency(simulation.monthlyAmount)}</p>
-            <p style="margin: 6px 0;"><strong>Durata:</strong> ${simulation.duration} anni</p>
-            <p style="margin: 6px 0;"><strong>Rendimento Atteso:</strong> ${simulation.expectedReturn}% annuo</p>
-            <p style="margin: 6px 0;"><strong>Tasso Inflazione:</strong> ${simulation.inflationRate}% annuo</p>
+      <!-- Header con logo -->
+      <div style="text-align: center; margin-bottom: 45px; padding-bottom: 20px; border-bottom: 3px solid #E5E7EB;">
+        <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+          <img src="${logoBase64}" alt="Pac-Zen" style="width: 48px; height: 48px; margin-right: 15px;"/>
+          <div>
+            <h1 style="color: #059669; font-size: 36px; margin: 0; font-weight: 700; letter-spacing: -0.5px;">Pac-Zen</h1>
+            <p style="color: #6B7280; font-size: 14px; margin: 2px 0 0 0;">paczen.antoniozennaro.it</p>
           </div>
         </div>
-
-        <div style="background: #EFF6FF; padding: 25px; border-radius: 12px; border-left: 5px solid #3B82F6;">
-          <h3 style="color: #3B82F6; margin: 0 0 18px 0; font-weight: 600; font-size: 18px;">🎯 Risultati Finali</h3>
-          <div style="font-size: 14px; line-height: 2;">
-            <p style="margin: 6px 0;"><strong>Valore Finale:</strong> <span style="color: #059669; font-weight: bold; font-size: 16px;">${formatCurrency(result.finalValue)}</span></p>
-            <p style="margin: 6px 0;"><strong>Totale Investito:</strong> ${formatCurrency(result.totalInvested)}</p>
-            <p style="margin: 6px 0;"><strong>Guadagno Totale:</strong> <span style="color: #059669; font-weight: bold;">${formatCurrency(result.totalGain)}</span></p>
-            <p style="margin: 6px 0;"><strong>Rendimento Totale:</strong> <span style="color: #059669; font-weight: bold;">+${gainPercentage.toFixed(1)}%</span></p>
-            <p style="margin: 6px 0;"><strong>Moltiplicatore:</strong> <span style="color: #3B82F6; font-weight: bold;">${multiplier.toFixed(1)}x</span></p>
-          </div>
-        </div>
+        <h2 style="color: #374151; font-size: 24px; margin: 10px 0 5px 0; font-weight: 600;">${simulation.name}</h2>
+        <p style="color: #9CA3AF; font-size: 15px; margin: 0;">Simulazione generata il ${formatDate(new Date())}</p>
       </div>
 
-      <!-- Grafico a torta semplificato -->
-      <div style="background: #FAFAFA; padding: 25px; border-radius: 12px; margin-bottom: 35px; text-align: center;">
-        <h3 style="color: #374151; margin: 0 0 20px 0; font-weight: 600; font-size: 18px;">🥧 Composizione del Patrimonio Finale</h3>
-        <div style="display: flex; justify-content: center; align-items: center; gap: 40px;">
-          <!-- Rappresentazione visiva semplice -->
-          <div style="display: flex; flex-direction: column; align-items: center;">
-            <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#059669 0% ${gainPercentage2}%, #E5E7EB ${gainPercentage2}% 100%); margin-bottom: 15px; position: relative;">
-              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: bold; font-size: 14px; color: #374151;">
-                ${multiplier.toFixed(1)}x
-              </div>
+      <!-- Sezione parametri e risultati -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px;">
+        <div style="background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%); padding: 28px; border-radius: 16px; border: 1px solid #D1FAE5; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <h3 style="color: #047857; margin: 0 0 20px 0; font-weight: 700; font-size: 18px; display: flex; align-items: center;">
+            <span style="background: #10B981; color: white; border-radius: 8px; padding: 6px; margin-right: 10px; font-size: 16px;">📊</span>
+            Parametri Simulazione
+          </h3>
+          <div style="font-size: 15px; line-height: 2.2; color: #374151;">
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #D1FAE5;">
+              <strong>Strategia:</strong> <span>${simulation.strategy.charAt(0).toUpperCase() + simulation.strategy.slice(1)}</span>
             </div>
-          </div>
-          <div style="text-align: left;">
-            <div style="margin-bottom: 12px;">
-              <span style="display: inline-block; width: 20px; height: 20px; background: #E5E7EB; border-radius: 3px; margin-right: 10px; vertical-align: middle;"></span>
-              <span style="font-size: 14px;"><strong>Capitale investito:</strong> ${formatCurrency(result.totalInvested)} (${investedPercentage.toFixed(0)}%)</span>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #D1FAE5;">
+              <strong>Capitale Iniziale:</strong> <span>${formatCurrency(simulation.initialAmount)}</span>
             </div>
-            <div>
-              <span style="display: inline-block; width: 20px; height: 20px; background: #059669; border-radius: 3px; margin-right: 10px; vertical-align: middle;"></span>
-              <span style="font-size: 14px;"><strong>Guadagni generati:</strong> ${formatCurrency(result.totalGain)} (${gainPercentage2.toFixed(0)}%)</span>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #D1FAE5;">
+              <strong>Versamento Mensile:</strong> <span style="font-weight: 600;">${formatCurrency(simulation.monthlyAmount)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #D1FAE5;">
+              <strong>Durata:</strong> <span>${simulation.duration} anni</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #D1FAE5;">
+              <strong>Rendimento Atteso:</strong> <span>${simulation.expectedReturn}% annuo</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+              <strong>Tasso Inflazione:</strong> <span>${simulation.inflationRate}% annuo</span>
             </div>
           </div>
         </div>
+
+        <div style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); padding: 28px; border-radius: 16px; border: 1px solid #BFDBFE; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <h3 style="color: #1D4ED8; margin: 0 0 20px 0; font-weight: 700; font-size: 18px; display: flex; align-items: center;">
+            <span style="background: #3B82F6; color: white; border-radius: 8px; padding: 6px; margin-right: 10px; font-size: 16px;">🎯</span>
+            Risultati Finali
+          </h3>
+          <div style="font-size: 15px; line-height: 2.2; color: #374151;">
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Valore Finale:</strong> <span style="color: #059669; font-weight: 700; font-size: 17px;">${formatCurrency(result.finalValue)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Totale Investito:</strong> <span>${formatCurrency(result.totalInvested)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Guadagno Totale:</strong> <span style="color: #059669; font-weight: 700;">+${formatCurrency(result.totalGain)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Rendimento:</strong> <span style="color: #059669; font-weight: 700;">+${gainPercentage.toFixed(1)}%</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0;">
+              <strong>Moltiplicatore:</strong> <span style="color: #1D4ED8; font-weight: 700; font-size: 17px;">${multiplier.toFixed(1)}x</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div style="margin-bottom: 35px;">
-        <h3 style="color: #374151; margin-bottom: 20px; font-weight: 600; font-size: 18px;">📈 Evoluzione Completa (${result.yearlyBreakdown.length} anni)</h3>
-        <div style="overflow-x: auto;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <!-- Grafico a torta migliorato -->
+      <div style="background: #FAFAFA; padding: 30px; border-radius: 16px; margin-bottom: 40px; border: 1px solid #E5E7EB;">
+        <h3 style="color: #374151; margin: 0 0 25px 0; font-weight: 700; font-size: 20px; text-align: center;">
+          🥧 Composizione del Patrimonio Finale
+        </h3>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 50px;">
+          <div style="text-align: center;">
+            ${createPieChartSVG(gainPercentage2)}
+          </div>
+          <div style="text-align: left; font-size: 16px;">
+            <div style="margin-bottom: 15px; display: flex; align-items: center;">
+              <span style="display: inline-block; width: 24px; height: 24px; background: #F3F4F6; border: 2px solid #E5E7EB; border-radius: 6px; margin-right: 12px;"></span>
+              <span><strong>Capitale investito:</strong> ${formatCurrency(result.totalInvested)} <span style="color: #6B7280;">(${investedPercentage.toFixed(0)}%)</span></span>
+            </div>
+            <div style="display: flex; align-items: center;">
+              <span style="display: inline-block; width: 24px; height: 24px; background: #10B981; border-radius: 6px; margin-right: 12px;"></span>
+              <span><strong>Guadagni generati:</strong> ${formatCurrency(result.totalGain)} <span style="color: #6B7280;">(${gainPercentage2.toFixed(0)}%)</span></span>
+            </div>
+            <div style="margin-top: 15px; padding: 15px; background: #EFF6FF; border-radius: 10px; border-left: 4px solid #3B82F6;">
+              <div style="font-size: 14px; color: #1E40AF;"><strong>Ogni euro investito è diventato ${multiplier.toFixed(1)} euro</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabella evoluzione -->
+      <div style="margin-bottom: 40px;">
+        <h3 style="color: #374151; margin-bottom: 20px; font-weight: 700; font-size: 20px;">
+          📈 Evoluzione Completa (${result.yearlyBreakdown.length} anni)
+        </h3>
+        <div style="overflow-x: auto; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; background: white;">
             <thead>
-              <tr style="background: #374151; color: white;">
-                <th style="padding: 12px 10px; text-align: left; font-weight: 600;">Anno</th>
-                <th style="padding: 12px 10px; text-align: right; font-weight: 600;">Investito Totale</th>
-                <th style="padding: 12px 10px; text-align: right; font-weight: 600;">Valore Portfolio</th>
-                <th style="padding: 12px 10px; text-align: right; font-weight: 600;">Guadagno</th>
+              <tr style="background: linear-gradient(135deg, #374151 0%, #4B5563 100%); color: white;">
+                <th style="padding: 16px 12px; text-align: center; font-weight: 700; font-size: 14px;">Anno</th>
+                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Investito Totale</th>
+                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Valore Portfolio</th>
+                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Guadagno</th>
               </tr>
             </thead>
             <tbody>
               ${result.yearlyBreakdown.map((year, index) => {
                 const totalGainUpToYear = year.value - year.invested;
+                const isPositive = totalGainUpToYear > 0;
                 return `
-                <tr style="${index % 2 === 0 ? 'background: #F8FAFC;' : 'background: white;'}">
-                  <td style="padding: 10px; font-weight: 500; color: #374151;">${year.year}</td>
-                  <td style="padding: 10px; text-align: right; color: #6B7280;">${formatCurrency(year.invested)}</td>
-                  <td style="padding: 10px; text-align: right; font-weight: 500; color: #374151;">${formatCurrency(year.value)}</td>
-                  <td style="padding: 10px; text-align: right; color: ${totalGainUpToYear > 0 ? '#059669' : '#DC2626'}; font-weight: 500;">
-                    ${totalGainUpToYear > 0 ? '+' : ''}${formatCurrency(totalGainUpToYear)}
+                <tr style="${index % 2 === 0 ? 'background: #F9FAFB;' : 'background: white;'} transition: background-color 0.2s;">
+                  <td style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-bottom: 1px solid #E5E7EB;">${year.year}</td>
+                  <td style="padding: 12px; text-align: right; color: #6B7280; border-bottom: 1px solid #E5E7EB;">${formatCurrency(year.invested)}</td>
+                  <td style="padding: 12px; text-align: right; font-weight: 600; color: #374151; border-bottom: 1px solid #E5E7EB;">${formatCurrency(year.value)}</td>
+                  <td style="padding: 12px; text-align: right; font-weight: 600; color: ${isPositive ? '#10B981' : '#EF4444'}; border-bottom: 1px solid #E5E7EB;">
+                    ${isPositive ? '+' : ''}${formatCurrency(totalGainUpToYear)}
                   </td>
                 </tr>
               `;
@@ -124,52 +201,57 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
         </div>
       </div>
 
-      <div style="background: #F0F9FF; padding: 25px; border-radius: 12px; margin-bottom: 25px;">
-        <h3 style="color: #0369A1; margin: 0 0 18px 0; font-weight: 600; font-size: 18px;">💡 Insights Chiave</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 14px;">
-          <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
-            <li style="margin-bottom: 8px;"><strong>Interesse composto:</strong> Il ${compoundPower.toFixed(1)}% del valore finale deriva dai rendimenti.</li>
-            <li style="margin-bottom: 8px;"><strong>Crescita mensile:</strong> ${formatCurrency(monthlyAvgGain)} di guadagno medio al mese.</li>
-          </ul>
-          <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
-            <li style="margin-bottom: 8px;"><strong>Moltiplicatore:</strong> Ogni euro investito diventa ${multiplier.toFixed(1)} euro.</li>
-            <li style="margin-bottom: 8px;"><strong>Disciplina premiata:</strong> La costanza genera ${((result.totalGain/result.totalInvested)*100).toFixed(0)}% di guadagni extra.</li>
+      <!-- Insights e riepilogo -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px;">
+        <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); padding: 25px; border-radius: 16px; border: 1px solid #BAE6FD;">
+          <h3 style="color: #0369A1; margin: 0 0 18px 0; font-weight: 700; font-size: 18px;">💡 Insights Chiave</h3>
+          <ul style="margin: 0; padding-left: 20px; line-height: 2; font-size: 14px; color: #374151;">
+            <li style="margin-bottom: 10px;"><strong>Interesse composto:</strong> Il ${compoundPower.toFixed(1)}% del valore finale deriva dai rendimenti.</li>
+            <li style="margin-bottom: 10px;"><strong>Crescita mensile:</strong> ${formatCurrency(monthlyAvgGain)} di guadagno medio al mese.</li>
+            <li style="margin-bottom: 10px;"><strong>Moltiplicatore:</strong> Ogni euro investito diventa ${multiplier.toFixed(1)} euro.</li>
+            <li><strong>Disciplina premiata:</strong> La costanza genera il ${((result.totalGain/result.totalInvested)*100).toFixed(0)}% di guadagni extra.</li>
           </ul>
         </div>
-      </div>
 
-      <div style="background: #FEFCE8; padding: 25px; border-radius: 12px; border-left: 5px solid #EAB308; margin-bottom: 25px;">
-        <h3 style="color: #A16207; margin: 0 0 18px 0; font-weight: 600; font-size: 18px;">⚡ Riepilogo Investimento</h3>
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; font-size: 14px; text-align: center;">
-          <div style="background: white; padding: 15px; border-radius: 8px;">
-            <div style="font-weight: bold; color: #A16207; margin-bottom: 5px;">Versamenti</div>
-            <div style="font-size: 16px; font-weight: bold;">${formatCurrency(result.totalInvested)}</div>
-            <div style="font-size: 12px; color: #6B7280;">${formatCurrency(simulation.monthlyAmount)}/mese × ${simulation.duration} anni</div>
-          </div>
-          <div style="background: white; padding: 15px; border-radius: 8px;">
-            <div style="font-weight: bold; color: #059669; margin-bottom: 5px;">Guadagni</div>
-            <div style="font-size: 16px; font-weight: bold; color: #059669;">+${formatCurrency(result.totalGain)}</div>
-            <div style="font-size: 12px; color: #6B7280;">Interesse composto al ${simulation.expectedReturn}%</div>
-          </div>
-          <div style="background: white; padding: 15px; border-radius: 8px;">
-            <div style="font-weight: bold; color: #3B82F6; margin-bottom: 5px;">Risultato</div>
-            <div style="font-size: 18px; font-weight: bold; color: #3B82F6;">${formatCurrency(result.finalValue)}</div>
-            <div style="font-size: 12px; color: #6B7280;">Patrimonio finale</div>
+        <div style="background: linear-gradient(135deg, #FEFCE8 0%, #FEF3C7 100%); padding: 25px; border-radius: 16px; border: 1px solid #FDE68A;">
+          <h3 style="color: #A16207; margin: 0 0 18px 0; font-weight: 700; font-size: 18px;">⚡ Riepilogo</h3>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 12px; font-size: 14px;">
+            <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+              <span style="font-weight: 600; color: #92400E;">Versamenti totali:</span>
+              <span style="font-weight: 700; color: #374151;">${formatCurrency(result.totalInvested)}</span>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+              <span style="font-weight: 600; color: #92400E;">Guadagni totali:</span>
+              <span style="font-weight: 700; color: #10B981;">+${formatCurrency(result.totalGain)}</span>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+              <span style="font-weight: 600; color: #92400E;">Patrimonio finale:</span>
+              <span style="font-weight: 700; color: #1D4ED8; font-size: 16px;">${formatCurrency(result.finalValue)}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div style="text-align: center; margin-top: 35px; padding-top: 25px; border-top: 2px solid #E5E7EB;">
-        <p style="color: #6B7280; font-style: italic; margin-bottom: 8px; font-size: 17px; font-weight: 500;">
+      <!-- Footer con citazione e branding -->
+      <div style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 2px solid #E5E7EB;">
+        <p style="color: #6B7280; font-style: italic; margin-bottom: 15px; font-size: 18px; font-weight: 500;">
           "La pazienza trasforma piccole somme in grandi patrimoni."
         </p>
-        <p style="color: #9CA3AF; font-size: 13px; margin: 8px 0;">
-          Pac-Zen - Investi con calma, cresci con costanza
+        <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+          <img src="${logoBase64}" alt="Pac-Zen" style="width: 24px; height: 24px; margin-right: 8px;"/>
+          <div>
+            <p style="color: #374151; font-size: 14px; margin: 0; font-weight: 600;">Pac-Zen</p>
+            <p style="color: #9CA3AF; font-size: 12px; margin: 0;">Investi con calma, cresci con costanza</p>
+          </div>
+        </div>
+        <p style="color: #3B82F6; font-size: 14px; margin: 10px 0; font-weight: 500;">
+          🌐 Visita paczen.antoniozennaro.it per altre simulazioni
         </p>
       </div>
 
-      <div style="margin-top: 30px; padding: 20px; background: #FEF3C7; border-radius: 12px; border-left: 5px solid #F59E0B;">
-        <p style="color: #92400E; font-size: 11px; margin: 0; line-height: 1.6;">
+      <!-- Disclaimer rafforzato -->
+      <div style="margin-top: 35px; padding: 25px; background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: 12px; border-left: 6px solid #F59E0B; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+        <p style="color: #92400E; font-size: 12px; margin: 0; line-height: 1.7; font-weight: 500;">
           <strong>⚠️ Avvertenza Importante:</strong> Questa simulazione è puramente educativa e non costituisce consulenza finanziaria. 
           I rendimenti passati non garantiscono risultati futuri. Le performance degli investimenti possono variare significativamente 
           e comportare perdite di capitale. I calcoli sono basati su assunzioni teoriche che potrebbero non riflettere le condizioni 
@@ -183,7 +265,7 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
     document.body.appendChild(tempDiv);
 
     // Aspetta che il DOM sia renderizzato
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     // Genera il canvas dal contenuto HTML con opzioni ottimizzate
     const canvas = await html2canvas(tempDiv, {
@@ -194,7 +276,11 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
       removeContainer: true,
       logging: false,
       width: tempDiv.scrollWidth,
-      height: tempDiv.scrollHeight
+      height: tempDiv.scrollHeight,
+      ignoreElements: (element) => {
+        // Ignora elementi problematici
+        return element.tagName === 'SCRIPT' || element.tagName === 'STYLE';
+      }
     });
 
     // Rimuovi l'elemento temporaneo
@@ -215,8 +301,6 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
 
     // Aggiungi immagine con gestione pagine
     while (remainingHeight > 0) {
-      const pageContentHeight = Math.min(remainingHeight, pdfHeight - 16);
-      
       pdf.addImage(
         imgData, 
         'PNG', 
@@ -237,7 +321,7 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
       }
     }
 
-    // Nome file più descrittivo e organizzato
+    // Nome file organizzato
     const strategyMap = {
       'conservativo': 'Conservativo',
       'moderato': 'Moderato', 
@@ -252,11 +336,13 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
   } catch (error) {
     console.error('Errore durante l\'export PDF:', error);
     
-    // Errore più specifico basato sul tipo di errore
+    // Errore più specifico
     if (error.name === 'SecurityError') {
       throw new Error('Errore di sicurezza durante la generazione del PDF. Riprova.');
     } else if (error.message?.includes('html2canvas')) {
       throw new Error('Errore nella generazione dell\'immagine. Verifica che il browser supporti questa funzione.');
+    } else if (error.message?.includes('fetch')) {
+      throw new Error('Impossibile caricare il logo. Verifica la connessione e riprova.');
     } else {
       throw new Error('Impossibile generare il PDF. Riprova più tardi.');
     }
