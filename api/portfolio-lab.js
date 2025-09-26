@@ -62,7 +62,7 @@ async function handleAIExplanation(req, res) {
   }
 
   try {
-    // Prova prima con Deepseek API
+    // Prova con Deepseek API
     if (process.env.DEEPSEEK_API_KEY) {
       console.log('Trying Deepseek API...');
       const deepseekResponse = await callDeepseekAPI(topic, level);
@@ -70,19 +70,6 @@ async function handleAIExplanation(req, res) {
         return res.status(200).json({
           explanation: deepseekResponse,
           source: 'deepseek-ai',
-          timestamp: new Date().toISOString()
-        });
-      }
-    }
-
-    // Fallback con OpenAI se disponibile
-    if (process.env.OPENAI_API_KEY) {
-      console.log('Trying OpenAI API...');
-      const openaiResponse = await callOpenAIAPI(topic, level);
-      if (openaiResponse) {
-        return res.status(200).json({
-          explanation: openaiResponse,
-          source: 'openai',
           timestamp: new Date().toISOString()
         });
       }
@@ -256,42 +243,6 @@ async function callDeepseekAPI(topic, level) {
     return data.choices?.[0]?.message?.content;
   } catch (error) {
     console.error('Deepseek API Error:', error);
-    return null;
-  }
-}
-
-// 🤖 OpenAI API Call (Fallback)
-async function callOpenAIAPI(topic, level) {
-  try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          {
-            role: 'system',
-            content: 'Sei un tutor finanziario che spiega gli ETF in modo educativo e coinvolgente.'
-          },
-          {
-            role: 'user',
-            content: `Spiega in modo ${level}: "${topic}". Esempi pratici italiani, massimo 200 parole.`
-          }
-        ],
-        max_tokens: 300,
-        temperature: 0.7
-      })
-    });
-
-    if (!response.ok) throw new Error(`OpenAI API error: ${response.status}`);
-    
-    const data = await response.json();
-    return data.choices?.[0]?.message?.content;
-  } catch (error) {
-    console.error('OpenAI API Error:', error);
     return null;
   }
 }
