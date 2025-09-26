@@ -1,5 +1,4 @@
 // /api/portfolio-lab.js - Vercel API Route per ETF Education Lab
-import { headers } from 'next/headers';
 
 export default async function handler(req, res) {
   // CORS Headers
@@ -13,6 +12,11 @@ export default async function handler(req, res) {
     res.status(200).end();
     return;
   }
+
+  // Log per debugging
+  console.log('Request method:', req.method);
+  console.log('Request query:', req.query);
+  console.log('Request body:', req.body);
 
   const { action } = req.query;
 
@@ -40,14 +44,18 @@ export default async function handler(req, res) {
     console.error('PortfolioLab API Error:', error);
     return res.status(500).json({ 
       error: 'Internal server error',
-      message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+      message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong',
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 }
 
 // 🤖 AI EXPLANATION HANDLER
 async function handleAIExplanation(req, res) {
-  const { topic, level = 'intermediate' } = req.body;
+  console.log('Handling AI explanation request');
+  
+  // Supporta sia GET che POST
+  const { topic, level = 'intermediate' } = req.method === 'POST' ? req.body : req.query;
 
   if (!topic) {
     return res.status(400).json({ error: 'Topic is required' });
@@ -56,6 +64,7 @@ async function handleAIExplanation(req, res) {
   try {
     // Prova prima con Deepseek API
     if (process.env.DEEPSEEK_API_KEY) {
+      console.log('Trying Deepseek API...');
       const deepseekResponse = await callDeepseekAPI(topic, level);
       if (deepseekResponse) {
         return res.status(200).json({
@@ -68,6 +77,7 @@ async function handleAIExplanation(req, res) {
 
     // Fallback con OpenAI se disponibile
     if (process.env.OPENAI_API_KEY) {
+      console.log('Trying OpenAI API...');
       const openaiResponse = await callOpenAIAPI(topic, level);
       if (openaiResponse) {
         return res.status(200).json({
@@ -79,6 +89,7 @@ async function handleAIExplanation(req, res) {
     }
 
     // Fallback con spiegazioni educative predefinite
+    console.log('Using backup explanation');
     const backupExplanation = getBackupExplanation(topic, level);
     return res.status(200).json({
       explanation: backupExplanation,
@@ -88,10 +99,11 @@ async function handleAIExplanation(req, res) {
 
   } catch (error) {
     console.error('AI Explanation error:', error);
-    return res.status(500).json({ 
-      error: 'Failed to generate explanation',
-      explanation: getBackupExplanation(topic, level),
-      source: 'backup-content'
+    const backupExplanation = getBackupExplanation(topic, level);
+    return res.status(200).json({ 
+      explanation: backupExplanation,
+      source: 'backup-content',
+      error: 'AI service unavailable'
     });
   }
 }
@@ -207,6 +219,7 @@ async function handleETFComparison(req, res) {
 // 🤖 Deepseek API Call
 async function callDeepseekAPI(topic, level) {
   try {
+    console.log('Making Deepseek API call for:', topic);
     const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -230,9 +243,16 @@ async function callDeepseekAPI(topic, level) {
       })
     });
 
-    if (!response.ok) throw new Error(`Deepseek API error: ${response.status}`);
+    console.log('Deepseek API response status:', response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Deepseek API error response:', errorText);
+      throw new Error(`Deepseek API error: ${response.status} - ${errorText}`);
+    }
     
     const data = await response.json();
+    console.log('Deepseek API response data:', data);
     return data.choices?.[0]?.message?.content;
   } catch (error) {
     console.error('Deepseek API Error:', error);
@@ -361,10 +381,19 @@ function getBackupExplanation(topic, level) {
       intermediate: '📊 **Gli ETF USA offrono esposizione al mercato più liquido e sviluppato al mondo.**\n\n**Principali indici:**\n• **S&P 500**: 500 maggiori aziende per capitalizzazione\n• **NASDAQ-100**: 100 aziende tech più innovative\n• **Russell 2000**: piccole-medie aziende americane\n\n💰 **Vantaggi**: Alta liquidità, diversificazione settoriale, track record storico\n⚠️ **Rischi**: Concentrazione geografica, rischio cambio EUR/USD',
       
       advanced: '⚡ **L\'esposizione USA comporta analisi di correlazione e risk-adjusted returns.**\n\n**Metriche chiave:**\n• **Sharpe Ratio S&P 500**: ~0.8-1.2 (ultimi 20 anni)\n• **Correlazione EUR/USD**: -0.3 (hedging currency necessario?)\n• **Sector Concentration**: Tech 25%+, Healthcare 13%+\n\n📈 **Strategia**: Dollar-cost averaging per mitigare volatilità FX, diversificazione geografica per ridurre home bias'
+    },
+    
+    // Fallback generico per topic non trovati
+    'default': {
+      beginner: '📚 **Argomento interessante!** Stiamo preparando contenuti educativi coinvolgenti su questo topic. Nel frattempo, ricorda che gli ETF sono strumenti fantastici per diversificare i tuoi investimenti in modo semplice ed efficace! 🎯',
+      
+      intermediate: '📊 **Contenuto in fase di sviluppo.** Questo argomento sarà presto disponibile con spiegazioni dettagliate, esempi pratici e consigli di investimento. Gli ETF continuano a essere uno degli strumenti più efficaci per costruire un portafoglio diversificato.',
+      
+      advanced: '⚡ **Sezione in aggiornamento.** Stiamo lavorando per fornire analisi approfondite su questo tema, incluse metriche avanzate, strategie di allocazione e considerazioni di risk management. Torna presto per contenuti dettagliati!'
     }
   };
   
-  return explanations[topic]?.[level] || '📚 Contenuto educativo in caricamento. Questa sezione sarà presto disponibile con spiegazioni dettagliate!';
+  return explanations[topic]?.[level] || explanations['default'][level] || explanations['default']['intermediate'];
 }
 
 // 📈 Historical Simulation (Mock Implementation)
