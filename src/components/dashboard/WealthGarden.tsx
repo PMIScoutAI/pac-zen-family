@@ -513,7 +513,7 @@ export const WealthGarden: React.FC = () => {
             </Link>
             <Link to="/portfolio-lab">
               <ZenButton variant="zen" size="lg">
-                Portafolio Lab - Impara ad Investire
+                Portafoglio Lab - Impara ad Investire
               </ZenButton>
             </Link>
             <Link to="/achievements">
