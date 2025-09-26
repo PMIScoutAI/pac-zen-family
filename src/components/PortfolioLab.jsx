@@ -554,21 +554,6 @@ export const PortfolioLab = () => {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Footer semplificato */}
-      <footer className="bg-white border-t mt-6">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="bg-gray-50 rounded-lg p-3">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-gray-700">
-                <strong>Disclaimer:</strong> Questo è un simulatore educativo. 
-                Non è un consiglio finanziario. Chiedi sempre a un esperto prima di investire soldi veri.
-              </p>
-            </div>
-          </div>
-        </div>
       </footer>
     </div>
   );
