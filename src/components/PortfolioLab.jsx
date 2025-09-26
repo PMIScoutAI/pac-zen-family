@@ -350,8 +350,8 @@ export const PortfolioLab = () => {
                 <GraduationCap className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">ETF Gaming Academy</h1>
-                <p className="text-sm text-gray-600">Impara investendo, giocando e scoprendo! 🎮</p>
+                <h1 className="text-xl font-bold text-gray-900">PortfolioLab - Impara ad investire</h1>
+                <p className="text-sm text-gray-600">Scopri gli ETF e come usarli per i tuoi PAC! 💰</p>
               </div>
             </div>
             <div className="text-right">
@@ -369,8 +369,8 @@ export const PortfolioLab = () => {
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5 flex-shrink-0" />
               <div className="text-xs text-yellow-800">
-                <strong>Modalità Educativa Attiva:</strong> Stai giocando per imparare! 
-                Questo non è un consiglio finanziario, ma un simulatore didattico per comprendere gli ETF.
+                <strong>Modalità Educativa Attiva:</strong> Stai imparando come funzionano gli investimenti! 
+                Questo non è un consiglio finanziario, ma uno strumento didattico per comprendere gli ETF.
               </div>
             </div>
           </div>
@@ -389,6 +389,13 @@ export const PortfolioLab = () => {
                 Invece di comprare una sola azione (tipo solo mele), compri tutto il cestino 
                 (mele, pere, banane...). Così se una va male, le altre ti proteggono! 🍎🍐🍌
               </p>
+              
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                <p className="text-sm text-blue-800 font-medium">
+                  💡 Oggi i PAC usano principalmente ETF perché costano poco e diversificano automaticamente. Un solo ETF = centinaia di aziende! 🌍
+                </p>
+              </div>
+              
               <div className="space-y-2 mb-4">
                 <div className="flex items-center gap-2 text-sm">
                   <span className="w-2 h-2 bg-green-500 rounded-full"></span>
@@ -533,6 +540,21 @@ export const PortfolioLab = () => {
           </div>
         </SectionCard>
       </main>
+
+      {/* Footer semplificato */}
+      <footer className="bg-white border-t mt-6">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <div className="bg-gray-50 rounded-lg p-3">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-gray-700">
+                <strong>Disclaimer:</strong> Questo è un simulatore educativo. 
+                Non è un consiglio finanziario. Chiedi sempre a un esperto prima di investire soldi veri.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Footer semplificato */}
       <footer className="bg-white border-t mt-6">
