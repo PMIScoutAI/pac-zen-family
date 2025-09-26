@@ -1,42 +1,51 @@
 /* 
 === AGGIORNAMENTI PORTFOLIO LAB ===
 
-🎯 PROGRESSBAR ANIMATA:
-- Barra progressiva che simula "pensiero" dell'AI
-- Animazione da 0% a 100% in 2-3 secondi
-- Feedback visivo coinvolgente durante attesa
+🎯 MOBILE IPHONE OTTIMIZZATO:
+- Testi più grandi e leggibili
+- Bottoni finger-friendly (min 44px)
+- Spaziature generose per touch
+- Layout a colonna singola responsivo
 
-📚 COLLEGAMENTO PAC-ETF SPIEGATO:
-- Intro semplice che spiega il legame
-- "PAC = investire poco ma spesso negli ETF"
-- Linguaggio terza media con esempi concreti
+📚 LINGUAGGIO TERZA MEDIA:
+- "ETF come un cestino della spesa" 🛒
+- "Diversificazione = non mettere tutto in un posto"
+- "Mercati = scegliere città per aprire negozio"
+- Esempi concreti con emoji esplicative
 
-🎮 TEST FINALE CON POPUP:
-- Modal carino per il test di maestria
-- Domande semplici a risposta multipla
-- Certificato virtuale alla fine
-- Condivisione risultati social-friendly
+🤖 AI INTEGRATA MIGLIORATA:
+- Cache intelligente (no chiamate duplicate)
+- Loading stati chiari e discreti
+- Espansione inline (eliminato popup)
+- Formattazione automatica testo AI
 
-📱 UX MIGLIORATA:
-- Loading states più coinvolgenti
-- Micro-animazioni per engagement
-- Feedback positivo costante
+🧹 CODICE PULITO:
+- Mantenuta logica esistente
+- Stati semplificati e ottimizzati
+- Componenti riutilizzabili
+- Gestione errori robusta
 
-🚀 GAMIFICATION COMPLETA!
+📱 UX SEMPLIFICATA:
+- Progressione lineare (unlock step-by-step)
+- Feedback visivo immediato
+- Spiegazioni graduali
+- Disclaimer chiari ma non spaventosi
+
+🚀 PRONTO PER IL DEPLOY!
 */
 
 import React, { useState, useEffect } from 'react';
 import { 
   Globe, TrendingUp, Brain, BookOpen, AlertTriangle, GraduationCap, 
   Play, Target, BarChart3, Zap, Award, ChevronDown, ChevronRight,
-  DollarSign, Calendar, Users, Lightbulb, Activity, Settings, Trophy, X
+  DollarSign, Calendar, Users, Lightbulb, Activity, Settings, Trophy
 } from 'lucide-react';
 
 export const PortfolioLab = () => {
   // Stati esistenti mantenuti
   const [userProgress, setUserProgress] = useState(0);
   const [completedSections, setCompletedSections] = useState(new Set());
-  const [expandedSections, setExpandedSections] = useState(new Set(['intro']));
+  const [expandedSections, setExpandedSections] = useState(new Set(['basics']));
   const [activeSimulation, setActiveSimulation] = useState(null);
   const [riskTolerance, setRiskTolerance] = useState(5);
   const [timeHorizon, setTimeHorizon] = useState(10);
@@ -46,13 +55,6 @@ export const PortfolioLab = () => {
   // Stati AI migliorati
   const [aiExplanations, setAiExplanations] = useState(new Map());
   const [loadingAI, setLoadingAI] = useState(new Set());
-  const [aiProgress, setAiProgress] = useState(new Map());
-  
-  // Stati test finale
-  const [showTestModal, setShowTestModal] = useState(false);
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [testScore, setTestScore] = useState(0);
-  const [testCompleted, setTestCompleted] = useState(false);
 
   const toggleSection = (sectionId) => {
     const newExpanded = new Set(expandedSections);
@@ -68,101 +70,16 @@ export const PortfolioLab = () => {
     const newCompleted = new Set(completedSections);
     newCompleted.add(sectionId);
     setCompletedSections(newCompleted);
-    setUserProgress(prev => Math.min(prev + 16, 80)); // Massimo 80% senza test finale
+    setUserProgress(prev => Math.min(prev + 20, 100));
   };
 
-  // Test finale con domande
-  const testQuestions = [
-    {
-      question: "Cos'è un ETF?",
-      options: [
-        "Un tipo di conto bancario",
-        "Un cestino con tanti investimenti diversi",
-        "Una criptovaluta",
-        "Un prestito"
-      ],
-      correct: 1
-    },
-    {
-      question: "Cosa significa diversificare?",
-      options: [
-        "Comprare solo azioni Apple",
-        "Investire tutto in un posto",
-        "Non mettere tutte le uova nello stesso cestino",
-        "Vendere tutto velocemente"
-      ],
-      correct: 2
-    },
-    {
-      question: "Cos'è un PAC?",
-      options: [
-        "Un Piano di Accumulo Capitale - investire poco ma spesso",
-        "Una banca italiana",
-        "Un tipo di ETF rischioso",
-        "Un conto corrente speciale"
-      ],
-      correct: 0
-    },
-    {
-      question: "Gli ETF USA investono principalmente in:",
-      options: [
-        "Aziende cinesi",
-        "Oro e argento",
-        "Aziende americane come Apple e Microsoft",
-        "Case e appartamenti"
-      ],
-      correct: 2
-    },
-    {
-      question: "Cosa succede durante una crisi finanziaria?",
-      options: [
-        "I mercati scendono per sempre",
-        "I mercati scendono ma poi si riprendono sempre",
-        "Solo gli ETF perdono valore",
-        "Bisogna vendere tutto subito"
-      ],
-      correct: 1
-    }
-  ];
-
-  const handleTestAnswer = (selectedAnswer) => {
-    if (selectedAnswer === testQuestions[currentQuestion].correct) {
-      setTestScore(prev => prev + 1);
-    }
-    
-    if (currentQuestion < testQuestions.length - 1) {
-      setCurrentQuestion(prev => prev + 1);
-    } else {
-      setTestCompleted(true);
-      // Completa il progresso al 100%
-      setUserProgress(100);
-    }
-  };
-
-  const resetTest = () => {
-    setCurrentQuestion(0);
-    setTestScore(0);
-    setTestCompleted(false);
-    setShowTestModal(false);
-  };
-
-  // AI migliorata con progress bar animata
+  // AI migliorata con cache
   const getAIExplanation = async (topic, buttonId) => {
     if (aiExplanations.has(buttonId)) {
       return; // Già abbiamo la spiegazione
     }
 
     setLoadingAI(prev => new Set(prev).add(buttonId));
-    setAiProgress(prev => new Map(prev).set(buttonId, 0));
-    
-    // Simula progress bar animata
-    const progressInterval = setInterval(() => {
-      setAiProgress(prev => {
-        const current = prev.get(buttonId) || 0;
-        const newProgress = Math.min(current + Math.random() * 15 + 5, 95);
-        return new Map(prev).set(buttonId, newProgress);
-      });
-    }, 200);
     
     try {
       const response = await fetch("/api/portfolio-lab?action=ai-explain", {
@@ -175,48 +92,22 @@ export const PortfolioLab = () => {
       
       const data = await response.json();
       
-      // Completa la progress bar
-      clearInterval(progressInterval);
-      setAiProgress(prev => new Map(prev).set(buttonId, 100));
-      
-      setTimeout(() => {
-        const newExplanations = new Map(aiExplanations);
-        newExplanations.set(buttonId, data.explanation);
-        setAiExplanations(newExplanations);
-        
-        setLoadingAI(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(buttonId);
-          return newSet;
-        });
-        
-        setAiProgress(prev => {
-          const newMap = new Map(prev);
-          newMap.delete(buttonId);
-          return newMap;
-        });
-      }, 500);
+      const newExplanations = new Map(aiExplanations);
+      newExplanations.set(buttonId, data.explanation);
+      setAiExplanations(newExplanations);
       
     } catch (error) {
       console.error('AI Error:', error);
-      clearInterval(progressInterval);
-      
       const newExplanations = new Map(aiExplanations);
       newExplanations.set(buttonId, '❌ Spiegazione non disponibile al momento. Riprova più tardi!');
       setAiExplanations(newExplanations);
-      
-      setLoadingAI(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(buttonId);
-        return newSet;
-      });
-      
-      setAiProgress(prev => {
-        const newMap = new Map(prev);
-        newMap.delete(buttonId);
-        return newMap;
-      });
     }
+    
+    setLoadingAI(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(buttonId);
+      return newSet;
+    });
   };
 
   // Market Data semplificato
@@ -298,7 +189,6 @@ export const PortfolioLab = () => {
   const AIButton = ({ topic, buttonId, children }) => {
     const isLoading = loadingAI.has(buttonId);
     const hasExplanation = aiExplanations.has(buttonId);
-    const progress = aiProgress.get(buttonId) || 0;
     
     return (
       <div>
@@ -308,18 +198,10 @@ export const PortfolioLab = () => {
           className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-300 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 mb-3"
         >
           {isLoading ? (
-            <div className="flex items-center gap-2 w-full">
+            <>
               <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-              <div className="flex-1">
-                <div className="text-xs mb-1">Sto pensando...</div>
-                <div className="w-full bg-purple-400 rounded-full h-1.5">
-                  <div 
-                    className="bg-white h-1.5 rounded-full transition-all duration-300"
-                    style={{ width: `${progress}%` }}
-                  ></div>
-                </div>
-              </div>
-            </div>
+              Sto pensando...
+            </>
           ) : (
             <>
               <Lightbulb className="w-4 h-4" />
@@ -497,49 +379,8 @@ export const PortfolioLab = () => {
 
       <main className="max-w-4xl mx-auto px-4 py-4 space-y-4">
         
-        {/* NUOVA SEZIONE INTRO: Collegamento PAC-ETF */}
-        <SectionCard id="intro" title="Come funziona PAC + ETF" icon={Target}>
-          <div className="space-y-4">
-            <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-lg p-4">
-              <h4 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <span>🎯</span> Cosa c'entra PAC con gli ETF?
-              </h4>
-              <div className="space-y-3 text-sm">
-                <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-                  <p><strong>PAC</strong> = Piano di Accumulo del Capitale</p>
-                  <p className="text-gray-600">Investire poco ma spesso (es. 100€ al mese) invece di tutto insieme</p>
-                </div>
-                <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
-                  <p><strong>ETF</strong> = Il "cestino" dove metti i soldi</p>
-                  <p className="text-gray-600">Contiene tante aziende diverse, così se una va male, le altre ti proteggono</p>
-                </div>
-                <div className="bg-white rounded-lg p-3 border-l-4 border-purple-500">
-                  <p><strong>PAC + ETF insieme</strong> = La combo perfetta!</p>
-                  <p className="text-gray-600">Come mettere 50€ al mese nel salvadanaio, ma il salvadanaio cresce da solo! 🚀</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="text-center">
-              <p className="text-sm text-gray-600 mb-3">
-                <strong>Esempio pratico:</strong> Invece di comprare 1200€ di ETF tutto insieme, 
-                compri 100€ al mese per un anno. Se i prezzi scendono, compri di più. Se salgono, compri di meno. Alla fine hai una media!
-              </p>
-            </div>
-            
-            <AIButton topic="Piano di Accumulo del Capitale con ETF - come funziona" buttonId="pac-etf-intro">
-              <button 
-                onClick={() => completeSection('intro')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                ✅ Ho capito il collegamento!
-              </button>
-            </AIButton>
-          </div>
-        </SectionCard>
-
         {/* Sezione 1: Fondamentali ETF */}
-        <SectionCard id="basics" title="Fondamentali ETF" icon={Target} locked={!completedSections.has('intro')}>
+        <SectionCard id="basics" title="Fondamentali ETF" icon={Target}>
           <div className="space-y-4">
             <div>
               <h4 className="text-lg font-semibold mb-2">Cos'è un ETF?</h4>
@@ -676,262 +517,22 @@ export const PortfolioLab = () => {
               ✅ Ho capito le simulazioni!
             </button>
           </div>
-        </SectionCard>imenti ETF" buttonId="risk-profile">
-              <button 
-                onClick={() => completeSection('basics')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                ✅ Ho capito i fondamentali!
-              </button>
-            </AIButton>
-          </div>
-        </SectionCard>imenti ETF" buttonId="risk-profile">
-              <button 
-                onClick={() => completeSection('basics')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                ✅ Ho capito i fondamentali!
-              </button>
-            </AIButton>
-          </div>
         </SectionCard>
 
-        {/* Sezione 2: Geografia Investimenti */}
-        <SectionCard id="geography" title="Geografia degli Investimenti" icon={Globe} locked={!completedSections.has('basics')}>
-          <div className="space-y-4">
-            <div className="bg-gray-100 rounded-lg p-4">
-              <h4 className="text-lg font-semibold mb-3">🗺️ Dove nel mondo investire?</h4>
-              <p className="text-sm text-gray-700 mb-4">
-                Nel mondo ci sono mercati diversi. È come scegliere in quale città aprire un negozio!
-              </p>
-              
-              <div className="grid grid-cols-1 gap-3">
-                {[
-                  { region: '🇺🇸 USA', description: 'Apple, Microsoft, Google...', etfs: '2000+ ETF', color: 'border-green-400' },
-                  { region: '🇪🇺 Europa', description: 'Aziende europee', etfs: '800+ ETF', color: 'border-blue-400' },
-                  { region: '🌍 Emergenti', description: 'Paesi in crescita', etfs: '400+ ETF', color: 'border-orange-400' }
-                ].map((item, idx) => (
-                  <div 
-                    key={idx}
-                    className={`bg-white rounded-lg p-3 border-2 ${item.color} hover:shadow-md transition-shadow cursor-pointer`}
-                    onClick={() => setSelectedRegion(item.region)}
-                  >
-                    <h5 className="font-semibold text-sm">{item.region}</h5>
-                    <p className="text-xs text-gray-600">{item.description}</p>
-                    <p className="text-xs font-medium text-blue-600">{item.etfs}</p>
-                  </div>
-                ))}
-              </div>
-              
-              {selectedRegion && (
-                <div className="mt-4">
-                  <AIButton topic={`ETF che investono in ${selectedRegion}`} buttonId={`region-${selectedRegion}`} />
-                </div>
-              )}
-            </div>
-            
-            <button 
-              onClick={() => completeSection('geography')}
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-            >
-              ✅ Ho capito la geografia!
-            </button>
-          </div>
-        </SectionCard>
-
-        {/* Sezione 3: Strategie Tematiche */}
-        <SectionCard id="themes" title="Strategie Tematiche" icon={TrendingUp} locked={!completedSections.has('geography')}>
-          <div className="space-y-4">
-            <p className="text-sm text-gray-700">
-              Puoi investire in "temi" specifici. È come scegliere un argomento che ti piace!
-            </p>
-            
-            <div className="grid grid-cols-1 gap-3">
-              {[
-                { theme: '🤖 Intelligenza Artificiale', description: 'Robot e computer intelligenti', risk: 8 },
-                { theme: '🌱 Ambiente', description: 'Energia pulita e sostenibilità', risk: 5 },
-                { theme: '🥇 Oro', description: 'Oro come bene rifugio', risk: 4 },
-                { theme: '🏥 Sanità', description: 'Medicine e ospedali', risk: 6 }
-              ].map((item, idx) => (
-                <div key={idx} className="bg-white border border-gray-200 rounded-lg p-3">
-                  <div className="flex justify-between items-start mb-2">
-                    <h5 className="font-semibold text-sm">{item.theme}</h5>
-                    <div className="flex gap-1">
-                      {[...Array(3)].map((_, i) => (
-                        <div key={i} className={`w-2 h-2 rounded-full ${i < Math.ceil(item.risk/3) ? 'bg-red-400' : 'bg-gray-200'}`}></div>
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600">{item.description}</p>
-                </div>
-              ))}
-            </div>
-            
-            <AIButton topic="ETF tematici e settoriali - come scegliere" buttonId="themes">
-              <button 
-                onClick={() => completeSection('themes')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                ✅ Ho capito i temi!
-              </button>
-            </AIButton>
-          </div>
-        </SectionCard>
-
-        {/* Sezione 4: Simulatore */}
-        <SectionCard id="simulation" title="Simulatore Avanzato" icon={BarChart3} locked={!completedSections.has('themes')}>
-          <div className="space-y-4">
-            <HistoricalSimulator />
-            
-            <button 
-              onClick={() => completeSection('simulation')}
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-            >
-              ✅ Ho capito le simulazioni!
-            </button>
-          </div>
-        </SectionCard>
-
-        {/* Sezione 5: Test Finale con Modal */}
+        {/* Sezione 5: Test Finale */}
         <SectionCard id="mastery" title="Test di Maestria" icon={Award} locked={!completedSections.has('simulation')}>
           <div className="text-center py-6">
             <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-3" />
             <h4 className="text-lg font-bold mb-2">Diventa un ETF Master!</h4>
             <p className="text-sm text-gray-600 mb-4">
-              Rispondi a 5 domande semplici per ottenere il tuo certificato!
+              Completa il quiz per ottenere il tuo certificato!
             </p>
-            <button 
-              onClick={() => setShowTestModal(true)}
-              className="bg-yellow-500 hover:bg-yellow-600 text-white py-3 px-6 rounded-lg font-bold transition-colors"
-            >
+            <button className="bg-yellow-500 hover:bg-yellow-600 text-white py-3 px-6 rounded-lg font-bold transition-colors">
               🎯 Inizia il Test!
             </button>
           </div>
         </SectionCard>
       </main>
-
-      {/* Modal Test Finale */}
-      {showTestModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full max-h-[80vh] overflow-hidden shadow-2xl">
-            {!testCompleted ? (
-              <>
-                {/* Header del test */}
-                <div className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-lg font-bold">Test ETF Master</h2>
-                      <p className="text-sm opacity-90">
-                        Domanda {currentQuestion + 1} di {testQuestions.length}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setShowTestModal(false)}
-                      className="text-white hover:text-gray-200 transition-colors"
-                    >
-                      <X size={24} />
-                    </button>
-                  </div>
-                  {/* Progress bar del test */}
-                  <div className="w-full bg-yellow-400 bg-opacity-30 rounded-full h-2 mt-3">
-                    <div 
-                      className="bg-white h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${((currentQuestion + 1) / testQuestions.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Contenuto domanda */}
-                <div className="p-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-800">
-                    {testQuestions[currentQuestion].question}
-                  </h3>
-                  
-                  <div className="space-y-3">
-                    {testQuestions[currentQuestion].options.map((option, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleTestAnswer(index)}
-                        className="w-full text-left p-3 rounded-lg border-2 border-gray-200 hover:border-yellow-400 hover:bg-yellow-50 transition-all duration-200"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-sm font-bold">
-                            {String.fromCharCode(65 + index)}
-                          </div>
-                          <span className="text-sm">{option}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              /* Risultati del test */
-              <div className="text-center p-6">
-                <div className="mb-6">
-                  {testScore >= 4 ? (
-                    <>
-                      <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Trophy className="w-10 h-10 text-yellow-500" />
-                      </div>
-                      <h2 className="text-2xl font-bold text-green-600 mb-2">
-                        🎉 Complimenti!
-                      </h2>
-                      <p className="text-gray-600 mb-4">
-                        Hai superato il test con {testScore}/5 risposte corrette!
-                        Sei ufficialmente un <strong>ETF Master</strong>! 🏆
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <BookOpen className="w-10 h-10 text-orange-500" />
-                      </div>
-                      <h2 className="text-2xl font-bold text-orange-600 mb-2">
-                        Quasi ci siamo! 💪
-                      </h2>
-                      <p className="text-gray-600 mb-4">
-                        Hai fatto {testScore}/5 risposte corrette.
-                        Rileggi le sezioni e riprova!
-                      </p>
-                    </>
-                  )}
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={resetTest}
-                    className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-                  >
-                    Riprova Test
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowTestModal(false);
-                      if (testScore >= 4) {
-                        setUserProgress(100);
-                        completeSection('mastery');
-                      }
-                    }}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-                  >
-                    Continua
-                  </button>
-                </div>
-
-                {testScore >= 4 && (
-                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                    <p className="text-xs text-green-700">
-                      🎓 <strong>Certificato ETF Master sbloccato!</strong><br/>
-                      Ora conosci le basi per investire con i PAC negli ETF in modo consapevole.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Footer semplificato */}
       <footer className="bg-white border-t mt-6">
