@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Globe, TrendingUp, Brain, BookOpen, AlertTriangle, GraduationCap, 
   Play, Target, BarChart3, Zap, Award, ChevronDown, ChevronRight,
-  DollarSign, Calendar, Users, Lightbulb, Activity, Settings
+  DollarSign, Calendar, Users, Lightbulb, Activity, Settings, Trophy
 } from 'lucide-react';
 
 export const PortfolioLab = () => {
