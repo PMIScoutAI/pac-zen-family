@@ -1,4 +1,80 @@
-import React, { useState, useEffect } from 'react';
+const HistoricalSimulator = () => (
+    <div className="bg-red-50 rounded-lg p-6 border border-red-200">
+      <h4 className="text-lg font-semibold text-red-900 mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5" />
+        📚 Lezioni dalla Storia Finanziaria
+      </h4>
+      
+      <p className="text-sm text-red-800 mb-4">
+        Scopri cosa sarebbe successo se avessi investito prima delle grandi crisi storiche. 
+        Impara l'importanza dell'orizzonte temporale! 🎓
+      </p>
+
+      <div className="grid md:grid-cols-3 gap-4 mb-4">
+        {[
+          { id: 'covid', name: '😷 COVID-19', period: '2020', impact: 'Crollo -34%, recupero 5 mesi' },
+          { id: 'lehman', name: '🏦 Lehman Bros', period: '2008', impact: 'Crollo -57%, recupero 4 anni' },
+          { id: 'dotcom', name: '💻 Dot-Com', period: '2000', impact: 'Crollo -49%, recupero 7 anni' }
+        ].map((crisis) => (
+          <button
+            key={crisis.id}
+            onClick={() => runHistoricalSimulation('SPY', crisis.id, 500)}
+            className="bg-white border border-red-300 rounded-lg p-3 text-left hover:bg-red-50 transition-colors"
+          >
+            <div className="font-semibold text-sm">{crisis.name}</div>
+            <div className="text-xs text-gray-600">{crisis.period}</div>
+            <div className="text-xs text-red-600 mt-1">{crisis.impact}</div>
+          </button>
+        ))}
+      </div>
+
+      {activeSimulation && (
+        <div className="mt-4 p-4 bg-white rounded-lg border border-red-300">
+          <h5 className="font-semibold mb-2">🎯 Risultati Simulazione: {activeSimulation.crisis}</h5>
+          {activeSimulation.error ? (
+            <p className="text-red-600 text-sm">{activeSimulation.error}</p>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                  <p className="text-xs text-gray-600">Investito Totale</p>
+                  <p className="font-bold text-blue-600">€{activeSimulation.totalInvested?.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Valore Finale</p>
+                  <p className="font-bold text-green-600">€{activeSimulation.finalValue?.toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Rendimento</p>
+                  <p className={`font-bold ${activeSimulation.totalReturn >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {activeSimulation.totalReturn >= 0 ? '+' : ''}{activeSimulation.totalReturn}%
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Perdita Max</p>
+                  <p className="font-bold text-red-600">{activeSimulation.maxDrawdown}%</p>
+                </div>
+              </div>
+              
+              {activeSimulation.lessons && (
+                <div className="mt-4">
+                  <h6 className="font-semibold text-sm mb-2">💡 Lezioni Apprese:</h6>
+                  <ul className="text-xs space-y-1">
+                    {activeSimulation.lessons.map((lesson, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-green-500">•</span>
+                        <span>{lesson}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );import React, { useState, useEffect } from 'react';
 import { 
   Globe, TrendingUp, Brain, BookOpen, AlertTriangle, GraduationCap, 
   Play, Target, BarChart3, Zap, Award, ChevronDown, ChevronRight,
@@ -49,51 +125,106 @@ export const PortfolioLab = () => {
     setUserProgress(prev => Math.min(prev + 20, 100));
   };
 
-  // AI Integration with Deepseek (Mock for now)
+  // AI Integration tramite Vercel API unificata
   const getAIExplanation = async (topic, level = 'intermediate') => {
     setIsLoadingAI(true);
     try {
-      // Simulate API call to Deepseek
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
+      const response = await fetch("/api/portfolio-lab?action=ai-explain", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 300,
-          messages: [
-            { 
-              role: "user", 
-              content: `Spiega in modo ${level} e coinvolgente: "${topic}". Usa esempi pratici e un tono educativo gaming. Massimo 200 parole.` 
-            }
-          ]
+          topic: topic,
+          level: level
         })
       });
+      
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
+      
       const data = await response.json();
-      setAiInsights(data.content[0].text);
+      setAiInsights(data.explanation || "Spiegazione ricevuta!");
     } catch (error) {
-      setAiInsights("🤖 AI non disponibile. Contenuto educativo standard caricato!");
+      console.error('AI API Error:', error);
+      setAiInsights(`🤖 AI temporaneamente non disponibile. 
+        
+📚 **Contenuto educativo di backup disponibile!**`);
     }
     setIsLoadingAI(false);
   };
 
-  // Alpha Vantage Integration (Mock)
+  // Market Data tramite API unificata
   const getLiveMarketData = async (symbol) => {
     try {
-      // Mock Alpha Vantage API call
+      const response = await fetch(`/api/portfolio-lab?action=market-data&symbol=${symbol}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Market Data API Error: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      setLiveData(prev => ({
+        ...prev,
+        [symbol]: {
+          price: data.price || '€45.23',
+          change: data.change || '+1.2%',
+          changePercent: data.changePercent || '+1.2%',
+          volume: data.volume || '2.3M',
+          updated: new Date().toLocaleTimeString(),
+          source: data.source || 'api'
+        }
+      }));
+    } catch (error) {
+      console.error('Market Data Error:', error);
+      // Fallback con dati mock
       const mockData = {
-        price: '€45.23',
-        change: '+1.2%',
-        volume: '2.3M',
-        updated: new Date().toLocaleTimeString()
+        price: '€' + (40 + Math.random() * 20).toFixed(2),
+        change: (Math.random() > 0.5 ? '+' : '-') + (Math.random() * 3).toFixed(1),
+        changePercent: (Math.random() > 0.5 ? '+' : '-') + (Math.random() * 3).toFixed(1) + '%',
+        volume: (1 + Math.random() * 5).toFixed(1) + 'M',
+        updated: new Date().toLocaleTimeString(),
+        source: 'mock'
       };
       setLiveData(prev => ({
         ...prev,
         [symbol]: mockData
       }));
+    }
+  };
+
+  // Simulazione Storica tramite API
+  const runHistoricalSimulation = async (etfSymbol, crisis, monthlyAmount) => {
+    try {
+      const response = await fetch("/api/portfolio-lab?action=historical-simulation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          etfSymbol,
+          crisis,
+          monthlyAmount
+        })
+      });
+      
+      if (!response.ok) throw new Error(`Simulation API Error: ${response.status}`);
+      
+      const data = await response.json();
+      setActiveSimulation(data);
     } catch (error) {
-      console.log('Market data unavailable');
+      console.error('Simulation Error:', error);
+      setActiveSimulation({
+        error: 'Simulazione temporaneamente non disponibile',
+        crisis: crisis,
+        etfSymbol: etfSymbol
+      });
     }
   };
 
@@ -426,7 +557,10 @@ export const PortfolioLab = () => {
 
         {/* Sezione 4: Simulatore Avanzato */}
         <SectionCard id="simulation" title="🚀 Simulatore Avanzato" icon={BarChart3} locked={!completedSections.has('themes')}>
-          <LiveSimulator />
+          <div className="space-y-6">
+            <LiveSimulator />
+            <HistoricalSimulator />
+          </div>
         </SectionCard>
 
         {/* Sezione 5: Test Finale */}
