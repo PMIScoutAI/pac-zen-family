@@ -1,3 +1,30 @@
+/* 
+=== AGGIORNAMENTI API PORTFOLIO LAB ===
+
+🎯 PROMPT DEEPSEEK OTTIMIZZATO:
+- Linguaggio terza media (semplice e chiaro)
+- Struttura fissa con emoji
+- Esempi concreti italiani
+- Metafore comprensibili (cestino, negozi, sport)
+
+📱 MOBILE-FIRST:
+- Risposte più brevi (250 parole max)
+- Formattazione ottimizzata per schermo piccolo
+- Emoji per separare sezioni
+
+🧹 BACKUP CONTENT MIGLIORATO:
+- Spiegazioni più semplici e dirette
+- Esempi pratici per ragazzi
+- Tono amichevole e incoraggiante
+
+⚡ PERFORMANCE:
+- Timeout API ottimizzati
+- Gestione errori migliorata
+- Logging dettagliato per debug
+
+🚀 ALLINEATO CON FRONTEND AGGIORNATO!
+*/
+
 // /api/portfolio-lab.js - Vercel API Route per ETF Education Lab
 
 export default async function handler(req, res) {
@@ -55,7 +82,7 @@ async function handleAIExplanation(req, res) {
   console.log('Handling AI explanation request');
   
   // Supporta sia GET che POST
-  const { topic, level = 'intermediate' } = req.method === 'POST' ? req.body : req.query;
+  const { topic, level = 'beginner' } = req.method === 'POST' ? req.body : req.query;
 
   if (!topic) {
     return res.status(400).json({ error: 'Topic is required' });
@@ -159,7 +186,7 @@ async function handleHistoricalSimulation(req, res) {
 
     return res.status(200).json({
       ...simulationResult,
-      disclaimer: 'Rendimenti passati non sono indicativi di risultati futuri',
+      disclaimer: 'I risultati del passato non garantiscono quelli futuri',
       timestamp: new Date().toISOString()
     });
 
@@ -186,7 +213,7 @@ async function handleETFComparison(req, res) {
     return res.status(200).json({
       comparison,
       criteria,
-      disclaimer: 'Confronto a scopo educativo',
+      disclaimer: 'Confronto solo per imparare, non per investire',
       timestamp: new Date().toISOString()
     });
 
@@ -203,7 +230,7 @@ async function handleETFComparison(req, res) {
 // UTILITY FUNCTIONS
 // =============================================================================
 
-// 🤖 Deepseek API Call
+// 🤖 Deepseek API Call - PROMPT AGGIORNATO PER LINGUAGGIO SEMPLICE
 async function callDeepseekAPI(topic, level) {
   try {
     console.log('Making Deepseek API call for:', topic);
@@ -218,14 +245,29 @@ async function callDeepseekAPI(topic, level) {
         messages: [
           {
             role: 'system',
-            content: 'Sei un tutor finanziario esperto che spiega gli ETF in modo coinvolgente e educativo. Usa esempi pratici e un tono gaming quando appropriato.'
+            content: `Sei un tutor finanziario che spiega gli ETF a ragazzi delle medie.
+Usa sempre:
+- Linguaggio semplice (livello terza media)
+- Esempi concreti della vita quotidiana 
+- Metafore facili (cestino spesa, squadra calcio, ecc.)
+- Emoji per rendere più leggibile
+- Esempi italiani (Juventus, Ferrari, pizza, ecc.)
+- Massimo 200 parole`
           },
           {
             role: 'user',
-            content: `Spiega in modo ${level} e coinvolgente: "${topic}". Usa esempi pratici italiani. Massimo 200 parole, tono educativo gaming.`
+            content: `Spiegami in modo semplice: "${topic}"
+
+Struttura la risposta così:
+🎯 **Cos'è** (spiegazione facile con metafora)
+📊 **Come funziona** (esempio pratico italiano)
+💡 **Perché è utile** (vantaggi principali)
+⚠️ **Cosa sapere** (1-2 cose importanti da ricordare)
+
+Scrivi come se parlassi a un ragazzo di 13 anni curioso ma che non sa niente di finanza.`
           }
         ],
-        max_tokens: 300,
+        max_tokens: 350,
         temperature: 0.7
       })
     });
@@ -315,41 +357,58 @@ function formatVolume(volume) {
   return num.toString();
 }
 
-// 📚 Backup Educational Content
+// 📚 BACKUP CONTENT AGGIORNATO - LINGUAGGIO TERZA MEDIA
 function getBackupExplanation(topic, level) {
   const explanations = {
     'Profilo di rischio negli investimenti ETF': {
-      beginner: '🎯 **Il Profilo di Rischio è come scegliere il tuo livello di coraggio!**\n\nImmagina gli ETF come diversi sport:\n• 🏊‍♂️ **Nuoto (Basso Rischio)**: ETF obbligazionari - movimenti dolci, guadagni stabili\n• 🚴‍♂️ **Ciclismo (Medio Rischio)**: ETF azionari diversificati - qualche salita, ma arrivi lontano\n• 🏂 **Snowboard (Alto Rischio)**: ETF settoriali - emozioni forti, ma serve esperienza!\n\nScegli in base a quanto "adrenalina" vuoi nei tuoi investimenti! 🎮',
-      
-      intermediate: '📊 **Il profilo di rischio determina la composizione del tuo portafoglio ETF.**\n\n**Profilo Conservativo (1-3):** 70% ETF obbligazionari + 30% ETF azionari\n**Profilo Bilanciato (4-6):** 50% ETF obbligazionari + 50% ETF azionari  \n**Profilo Aggressivo (7-10):** 20% ETF obbligazionari + 80% ETF azionari\n\n💡 **Regola d\'oro**: Più alto il rischio, maggiore la volatilità ma anche i potenziali rendimenti nel lungo termine.',
-      
-      advanced: '⚡ **Il profilo di rischio influenza il Beta del portafoglio ETF.**\n\nUtilizzando la **frontiera efficiente di Markowitz**, ottimizzi il rapporto rischio-rendimento:\n• **ETF settoriali**: Beta > 1 (amplificano movimenti mercato)\n• **ETF obbligazionari**: Beta < 1 (stabilizzano portafoglio)\n• **ETF diversificati**: Beta ≈ 1 (seguono mercato)\n\n📈 **Formula pratica**: Rischio Portfolio = Σ(Peso × Beta × Volatilità)'
+      beginner: '🎯 **Cos\'è il profilo di rischio?**\nÈ come scegliere quanto sei coraggioso con i tuoi soldi! Come quando scegli se andare sulle montagne russe o sul trenino.\n\n📊 **Come funziona**\nSe sei tipo "montagne russe" (coraggioso), puoi investire in ETF più movimentati che possono guadagnare tanto ma anche perdere tanto. Se sei tipo "trenino" (prudente), scegli ETF più calmi.\n\n💡 **Perché è utile**\nTi aiuta a dormire sonni tranquilli! Non ha senso comprare qualcosa che ti fa venire l\'ansia.\n\n⚠️ **Cosa sapere**\nPiù rischio prendi, più puoi guadagnare MA anche perdere. È normale!'
     },
     
     'ETF che investono in 🇺🇸 USA': {
-      beginner: '🇺🇸 **Gli ETF americani sono come avere una fetta della torta più grande del mondo!**\n\nGli USA rappresentano il 50% del mercato azionario mondiale. Con un ETF USA ottieni:\n• 🏢 **500+ aziende**: Apple, Microsoft, Amazon...\n• 💵 **Dollaro forte**: valuta di riserva mondiale\n• 📈 **Innovazione**: Silicon Valley, Wall Street\n• 🎯 **Facilità**: un ETF, tutto il mercato USA!\n\nÈ come comprare un biglietto per il "sogno americano" degli investimenti! 🚀',
-      
-      intermediate: '📊 **Gli ETF USA offrono esposizione al mercato più liquido e sviluppato al mondo.**\n\n**Principali indici:**\n• **S&P 500**: 500 maggiori aziende per capitalizzazione\n• **NASDAQ-100**: 100 aziende tech più innovative\n• **Russell 2000**: piccole-medie aziende americane\n\n💰 **Vantaggi**: Alta liquidità, diversificazione settoriale, track record storico\n⚠️ **Rischi**: Concentrazione geografica, rischio cambio EUR/USD',
-      
-      advanced: '⚡ **L\'esposizione USA comporta analisi di correlazione e risk-adjusted returns.**\n\n**Metriche chiave:**\n• **Sharpe Ratio S&P 500**: ~0.8-1.2 (ultimi 20 anni)\n• **Correlazione EUR/USD**: -0.3 (hedging currency necessario?)\n• **Sector Concentration**: Tech 25%+, Healthcare 13%+\n\n📈 **Strategia**: Dollar-cost averaging per mitigare volatilità FX, diversificazione geografica per ridurre home bias'
+      beginner: '🎯 **Cos\'è un ETF USA?**\nÈ come comprare un pezzetto di tutte le aziende americane più famose: Apple, McDonald\'s, Coca-Cola, Netflix! Tutto in un colpo solo.\n\n📊 **Come funziona**\nImmagina di comprare una "scatola" che dentro ha pezzi di 500 aziende americane. Se le aziende vanno bene, la tua scatola vale di più!\n\n💡 **Perché è utile**\nGli USA sono il mercato più grande del mondo. È come investire nella squadra di calcio più forte!\n\n⚠️ **Cosa sapere**\nI prezzi sono in dollari, quindi se il dollaro cambia valore rispetto all\'euro, il tuo investimento cambia anche per quello.'
     },
-    
-    // Fallback generico per topic non trovati
+
+    'ETF che investono in 🇪🇺 Europa': {
+      beginner: '🎯 **Cos\'è un ETF Europa?**\nÈ come comprare un pezzo di tutte le aziende europee: Ferrari, ASML, LVMH, SAP... Un mix di paesi vicini a noi!\n\n📊 **Come funziona**\nÈ come avere una squadra mista con i migliori giocatori di tutta Europa: italiani, tedeschi, francesi, olandesi tutti insieme.\n\n💡 **Perché è utile**\nConosci meglio queste aziende (Ferrero, Stellantis...) e non devi preoccuparti del cambio dollaro/euro.\n\n⚠️ **Cosa sapere**\nL\'Europa cresce più lentamente degli USA, ma è più stabile. Come scegliere tra una Ferrari e una Mercedes!'
+    },
+
+    'ETF che investono in 🌍 Mercati Emergenti': {
+      beginner: '🎯 **Cosa sono i Mercati Emergenti?**\nSono paesi che stanno crescendo velocemente: Cina, India, Brasile... Come quando una squadra di calcio passa dalla Serie B alla Serie A!\n\n📊 **Come funziona**\nInvesti in aziende di paesi che si stanno sviluppando. È come comprare azioni di una pizzeria che sta diventando famosa.\n\n💡 **Perché è utile**\nPossono crescere tanto perché partono da più in basso. Grande potenziale!\n\n⚠️ **Cosa sapere**\nSono più "movimentati": possono salire tanto ma anche scendere tanto. Serve stomaco forte!'
+    },
+
+    'ETF che investono in 🇨🇳 Cina': {
+      beginner: '🎯 **Cos\'è un ETF Cina?**\nÈ come investire nelle aziende cinesi: Alibaba (il loro Amazon), Tencent (i loro videogiochi), BYD (le loro auto elettriche).\n\n📊 **Come funziona**\nLa Cina è il secondo mercato più grande del mondo. È come investire nel paese che produce tutto quello che usiamo!\n\n💡 **Perché è utile**\nLa Cina cresce velocemente e ha tanta tecnologia avanzata.\n\n⚠️ **Cosa sapere**\nIl governo cinese controlla molto le aziende. È più rischioso ma può dare grandi soddisfazioni.'
+    },
+
+    'ETF tematici e settoriali - come scegliere': {
+      beginner: '🎯 **Cosa sono gli ETF tematici?**\nSono come comprare solo le aziende che fanno una cosa specifica: solo quelle dei videogiochi, solo quelle dell\'ambiente, solo quelle dei robot...\n\n📊 **Come funziona**\nInvece di comprare un po\' di tutto, scegli un "tema" che ti piace. Come scegliere solo calciatori attaccanti invece di tutta la squadra.\n\n💡 **Perché è utile**\nSe credi che i robot saranno importanti, puoi investire solo in quello!\n\n⚠️ **Cosa sapere**\nSono più rischiosi perché "metti tutte le uova nello stesso cestino". Se il tema va male, perdi di più.'
+    },
+
+    // Fallback generico aggiornato
     'default': {
-      beginner: '📚 **Argomento interessante!** Stiamo preparando contenuti educativi coinvolgenti su questo topic. Nel frattempo, ricorda che gli ETF sono strumenti fantastici per diversificare i tuoi investimenti in modo semplice ed efficace! 🎯',
-      
-      intermediate: '📊 **Contenuto in fase di sviluppo.** Questo argomento sarà presto disponibile con spiegazioni dettagliate, esempi pratici e consigli di investimento. Gli ETF continuano a essere uno degli strumenti più efficaci per costruire un portafoglio diversificato.',
-      
-      advanced: '⚡ **Sezione in aggiornamento.** Stiamo lavorando per fornire analisi approfondite su questo tema, incluse metriche avanzate, strategie di allocazione e considerazioni di risk management. Torna presto per contenuti dettagliati!'
+      beginner: '🎯 **Argomento interessante!**\nStiamo preparando una spiegazione semplice e divertente su questo tema!\n\n📊 **Nel frattempo ricorda**\nGli ETF sono come dei "cestini" pieni di investimenti diversi. Invece di comprare una sola cosa, ne compri tante tutte insieme!\n\n💡 **Perché sono utili**\nTi proteggono: se una cosa va male, le altre ti aiutano.\n\n⚠️ **Cosa sapere**\nNon esistono investimenti senza rischio. Ma gli ETF sono un buon modo per iniziare!'
     }
   };
   
-  return explanations[topic]?.[level] || explanations['default'][level] || explanations['default']['intermediate'];
+  // Cerca il topic esatto, poi prova senza emoji, poi usa default
+  let explanation = explanations[topic]?.[level];
+  
+  if (!explanation) {
+    // Prova a cercare il topic senza emoji
+    const topicWithoutEmoji = topic.replace(/[🎯📊💡⚠️🇺🇸🇪🇺🌍🇨🇳🤖🌱🥇🏥]/g, '').trim();
+    explanation = explanations[topicWithoutEmoji]?.[level];
+  }
+  
+  if (!explanation) {
+    explanation = explanations['default'][level] || explanations['default']['beginner'];
+  }
+  
+  return explanation;
 }
 
-// 📈 Historical Simulation (Mock Implementation)
+// 📈 Historical Simulation (Mock Implementation) - SEMPLIFICATO
 async function runHistoricalSimulation({ etfSymbol, crisis, monthlyAmount, startDate, endDate }) {
-  // Mock historical simulation
+  // Dati delle crisi semplificati
   const crisisData = {
     'covid': {
       startDate: '2020-02-19',
@@ -370,7 +429,7 @@ async function runHistoricalSimulation({ etfSymbol, crisis, monthlyAmount, start
       endDate: '2002-10-09',
       maxDrawdown: -49,
       recoveryMonths: 84,
-      description: 'Bolla Dot-Com'
+      description: 'Bolla Internet 2000'
     }
   };
 
@@ -390,10 +449,10 @@ async function runHistoricalSimulation({ etfSymbol, crisis, monthlyAmount, start
     maxDrawdown: scenario.maxDrawdown,
     recoveryTime: scenario.recoveryMonths,
     lessons: [
-      'La diversificazione riduce il rischio specifico',
-      'Gli investimenti regolari (DCA) riducono la volatilità',
-      'I mercati si riprendono sempre nel lungo termine',
-      'La pazienza è la virtù principale dell\'investitore'
+      'Non mettere mai tutto in una sola cosa (diversifica!)',
+      'Investire poco ma spesso funziona meglio (PAC)',
+      'Dopo ogni crisi, i mercati si sono sempre ripresi',
+      'La pazienza è la tua migliore amica negli investimenti'
     ]
   };
 }
@@ -412,6 +471,6 @@ async function compareETFs(etfs, criteria) {
   return {
     etfs: mockComparison,
     winner: mockComparison[0],
-    summary: 'Confronto basato su dati di esempio per scopi educativi'
+    summary: 'Confronto fatto solo per imparare, non per investire soldi veri'
   };
 }
