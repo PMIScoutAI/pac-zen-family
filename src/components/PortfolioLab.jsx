@@ -29,7 +29,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Globe, TrendingUp, Brain, BookOpen, AlertTriangle, GraduationCap, 
   Play, Target, BarChart3, Zap, Award, ChevronDown, ChevronRight,
-  DollarSign, Calendar, Users, Lightbulb, Activity, Settings, Trophy
+  DollarSign, Calendar, Users, Lightbulb, Activity, Settings, Trophy, X
 } from 'lucide-react';
 
 export const PortfolioLab = () => {
@@ -572,6 +572,111 @@ export const PortfolioLab = () => {
             />
             
             <AIButton topic="Profilo di rischio negli investimenti ETF" buttonId="risk-profile">
+              <button 
+                onClick={() => completeSection('basics')}
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
+              >
+                ✅ Ho capito i fondamentali!
+              </button>
+            </AIButton>
+          </div>
+        </SectionCard>
+
+        {/* Sezione 2: Geografia Investimenti */}
+        <SectionCard id="geography" title="Geografia degli Investimenti" icon={Globe} locked={!completedSections.has('basics')}>
+          <div className="space-y-4">
+            <div className="bg-gray-100 rounded-lg p-4">
+              <h4 className="text-lg font-semibold mb-3">🗺️ Dove nel mondo investire?</h4>
+              <p className="text-sm text-gray-700 mb-4">
+                Nel mondo ci sono mercati diversi. È come scegliere in quale città aprire un negozio!
+              </p>
+              
+              <div className="grid grid-cols-1 gap-3">
+                {[
+                  { region: '🇺🇸 USA', description: 'Apple, Microsoft, Google...', etfs: '2000+ ETF', color: 'border-green-400' },
+                  { region: '🇪🇺 Europa', description: 'Aziende europee', etfs: '800+ ETF', color: 'border-blue-400' },
+                  { region: '🌍 Emergenti', description: 'Paesi in crescita', etfs: '400+ ETF', color: 'border-orange-400' }
+                ].map((item, idx) => (
+                  <div 
+                    key={idx}
+                    className={`bg-white rounded-lg p-3 border-2 ${item.color} hover:shadow-md transition-shadow cursor-pointer`}
+                    onClick={() => setSelectedRegion(item.region)}
+                  >
+                    <h5 className="font-semibold text-sm">{item.region}</h5>
+                    <p className="text-xs text-gray-600">{item.description}</p>
+                    <p className="text-xs font-medium text-blue-600">{item.etfs}</p>
+                  </div>
+                ))}
+              </div>
+              
+              {selectedRegion && (
+                <div className="mt-4">
+                  <AIButton topic={`ETF che investono in ${selectedRegion}`} buttonId={`region-${selectedRegion}`} />
+                </div>
+              )}
+            </div>
+            
+            <button 
+              onClick={() => completeSection('geography')}
+              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
+            >
+              ✅ Ho capito la geografia!
+            </button>
+          </div>
+        </SectionCard>
+
+        {/* Sezione 3: Strategie Tematiche */}
+        <SectionCard id="themes" title="Strategie Tematiche" icon={TrendingUp} locked={!completedSections.has('geography')}>
+          <div className="space-y-4">
+            <p className="text-sm text-gray-700">
+              Puoi investire in "temi" specifici. È come scegliere un argomento che ti piace!
+            </p>
+            
+            <div className="grid grid-cols-1 gap-3">
+              {[
+                { theme: '🤖 Intelligenza Artificiale', description: 'Robot e computer intelligenti', risk: 8 },
+                { theme: '🌱 Ambiente', description: 'Energia pulita e sostenibilità', risk: 5 },
+                { theme: '🥇 Oro', description: 'Oro come bene rifugio', risk: 4 },
+                { theme: '🏥 Sanità', description: 'Medicine e ospedali', risk: 6 }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-white border border-gray-200 rounded-lg p-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <h5 className="font-semibold text-sm">{item.theme}</h5>
+                    <div className="flex gap-1">
+                      {[...Array(3)].map((_, i) => (
+                        <div key={i} className={`w-2 h-2 rounded-full ${i < Math.ceil(item.risk/3) ? 'bg-red-400' : 'bg-gray-200'}`}></div>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-600">{item.description}</p>
+                </div>
+              ))}
+            </div>
+            
+            <AIButton topic="ETF tematici e settoriali - come scegliere" buttonId="themes">
+              <button 
+                onClick={() => completeSection('themes')}
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
+              >
+                ✅ Ho capito i temi!
+              </button>
+            </AIButton>
+          </div>
+        </SectionCard>
+
+        {/* Sezione 4: Simulatore */}
+        <SectionCard id="simulation" title="Simulatore Avanzato" icon={BarChart3} locked={!completedSections.has('themes')}>
+          <div className="space-y-4">
+            <HistoricalSimulator />
+            
+            <button 
+              onClick={() => completeSection('simulation')}
+              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
+            >
+              ✅ Ho capito le simulazioni!
+            </button>
+          </div>
+        </SectionCard>imenti ETF" buttonId="risk-profile">
               <button 
                 onClick={() => completeSection('basics')}
                 className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-medium transition-colors"
