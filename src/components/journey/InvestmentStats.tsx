@@ -67,7 +67,16 @@ export const InvestmentStats: React.FC = () => {
     window.addEventListener('investmentAdded', handleInvestmentAdded);
     return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
   }, [loadInvestments]);
+  
+// Ascolta eventi di investimenti eliminati
+  useEffect(() => {
+    const handleInvestmentDeleted = () => {
+      loadInvestments();
+    };
 
+    window.addEventListener('investmentDeleted', handleInvestmentDeleted);
+    return () => window.removeEventListener('investmentDeleted', handleInvestmentDeleted);
+  }, [loadInvestments]);
   // Calcola statistiche dai dati
   const getStats = (): InvestmentStats => {
     const now = new Date();
