@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { PlusCircle, Calendar, DollarSign, FileText, Camera } from 'lucide-react';
+import { PlusCircle, Calendar, DollarSign, FileText } from 'lucide-react';
 import { ZenButton } from '../shared/ZenButton';
 import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
@@ -16,14 +16,12 @@ export const InvestmentForm: React.FC = () => {
   const [investmentDate, setInvestmentDate] = useState(new Date().toISOString().split('T')[0]);
   const [investmentTool, setInvestmentTool] = useState<'ETF' | 'Fondo' | 'Azioni' | 'Obbligazioni' | 'Crypto' | 'Altro'>('ETF');
   const [notes, setNotes] = useState('');
-  const [receiptPhoto, setReceiptPhoto] = useState('');
 
   const resetForm = () => {
     setAmount('');
     setInvestmentDate(new Date().toISOString().split('T')[0]);
     setInvestmentTool('ETF');
     setNotes('');
-    setReceiptPhoto('');
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -68,7 +66,7 @@ export const InvestmentForm: React.FC = () => {
           investment_date: investmentDate,
           investment_tool: investmentTool,
           notes: notes.trim() || null,
-          receipt_photo: receiptPhoto.trim() || null,
+          receipt_photo: null,
         })
       });
 
@@ -251,24 +249,6 @@ export const InvestmentForm: React.FC = () => {
               {500 - notes.length} caratteri rimanenti
             </p>
           )}
-        </div>
-
-        {/* Receipt Photo */}
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            <Camera className="w-4 h-4 inline mr-1" />
-            Ricevuta (opzionale)
-          </label>
-          <input
-            type="url"
-            value={receiptPhoto}
-            onChange={(e) => setReceiptPhoto(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            placeholder="https://esempio.com/ricevuta.jpg"
-          />
-          <p className="text-xs text-slate-500 mt-1">
-            Inserisci l'URL di un'immagine della ricevuta
-          </p>
         </div>
 
         {/* Submit Button */}
