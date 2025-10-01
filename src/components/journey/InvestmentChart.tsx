@@ -83,21 +83,28 @@ export const InvestmentChart: React.FC = () => {
 
   // Prepara i dati per il grafico cumulativo
   const getCumulativeData = () => {
+    // Ordina gli investimenti per data (dal più vecchio al più recente)
     const sortedInvestments = [...investments].sort(
-      (a, b) => new Date(a.investment_date).getTime() - new Date(b.investment_date).getTime()
+      (a, b) => {
+        const dateA = new Date(a.investment_date).getTime();
+        const dateB = new Date(b.investment_date).getTime();
+        return dateA - dateB;
+      }
     );
 
     let cumulative = 0;
-    return sortedInvestments.map((investment, index) => {
+    return sortedInvestments.map((investment) => {
       cumulative += investment.amount;
+      const investmentDate = new Date(investment.investment_date);
+      
       return {
-        date: new Date(investment.investment_date).toLocaleDateString('it-IT', { 
+        date: investmentDate.toLocaleDateString('it-IT', { 
           month: 'short', 
           year: '2-digit' 
         }),
         cumulative,
         amount: investment.amount,
-        fullDate: new Date(investment.investment_date).toLocaleDateString('it-IT')
+        fullDate: investmentDate.toLocaleDateString('it-IT')
       };
     });
   };
