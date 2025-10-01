@@ -62,6 +62,16 @@ export const InvestmentChart: React.FC = () => {
     return () => window.removeEventListener('investmentAdded', handleInvestmentAdded);
   }, [loadInvestments]);
 
+  // Ascolta eventi di investimenti eliminati
+  useEffect(() => {
+    const handleInvestmentDeleted = () => {
+      loadInvestments();
+    };
+
+    window.addEventListener('investmentDeleted', handleInvestmentDeleted);
+    return () => window.removeEventListener('investmentDeleted', handleInvestmentDeleted);
+  }, [loadInvestments]);
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('it-IT', {
       style: 'currency',
