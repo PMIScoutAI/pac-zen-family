@@ -142,7 +142,7 @@ export const InvestmentTimeline: React.FC = () => {
     event.target.value = ''; // Reset file input
   };
   
-  // Delete investment (requires API endpoint)
+  // Delete investment
   const handleDelete = async (id: string) => {
     if (!window.confirm('Sei sicuro di voler eliminare questo versamento?')) {
       return;
@@ -163,14 +163,20 @@ export const InvestmentTimeline: React.FC = () => {
         // Remove from local state
         setInvestments(prev => prev.filter(inv => inv.id !== id));
         setImportMessage({ type: 'success', text: 'Investimento eliminato con successo!' });
+        
+        // Trigger custom event for other components to refresh
+        window.dispatchEvent(new CustomEvent('investmentDeleted', { 
+          detail: { id } 
+        }));
       } else {
         throw new Error(result.error || 'Errore nella cancellazione');
       }
     } catch (error) {
       console.error('Delete error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Errore durante la cancellazione';
       setImportMessage({ 
         type: 'error', 
-        text: 'Errore durante la cancellazione. API non ancora implementata.' 
+        text: errorMessage
       });
     }
   };
