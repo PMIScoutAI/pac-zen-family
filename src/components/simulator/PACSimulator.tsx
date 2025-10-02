@@ -564,7 +564,7 @@ export const PACSimulator: React.FC = () => {
               </div>
             </div>
 
-           {/* Breakdown fiscale semplificato */}
+{/* Breakdown fiscale semplificato */}
 <div className="bg-slate-50 rounded-xl p-6 mb-6">
   <h4 className="font-semibold text-slate-800 mb-4 text-center">📊 Breakdown Fiscale</h4>
   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -585,16 +585,6 @@ export const PACSimulator: React.FC = () => {
     Le tasse (26%) si applicano solo sul guadagno (€{(currentResult.totalGainGross || 0).toLocaleString()}), non sull'intero importo
   </p>
 </div>
- 
-                <div className="text-center p-3 bg-emerald-100 rounded-lg border-2 border-emerald-300">
-                  <div className="text-emerald-700 mb-1">Netto Disponibile</div>
-                  <div className="font-bold text-emerald-600 text-lg">€{currentResult.finalValue.toLocaleString()}</div>
-                </div>
-              </div>
-              <p className="text-xs text-slate-500 text-center mt-3">
-                Le tasse (26%) si applicano solo sul guadagno (€{currentResult.totalGainGross.toLocaleString()}), non sull'intero importo
-              </p>
-            </div>
 
             <div className="text-center text-slate-600">
               <p className="mb-2">
