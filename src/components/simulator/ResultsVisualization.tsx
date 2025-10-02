@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, Target, Clock, Gift, ChevronDown, ChevronUp } from 'lucide-react';
+import { TrendingUp, Target, Clock, Gift, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { SimulationResult, PACSimulation } from '../../types/simulation.types';
 
 interface ResultsVisualizationProps {
@@ -30,7 +30,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
     }).format(value);
   };
 
-  // Calcola la differenza con l'obiettivo
+  // Calcola la differenza con l'obiettivo (ora entrambi NETTI)
   const goalDifference = result.finalValue - goalAmount;
   const isVeryClose = Math.abs(goalDifference) <= (goalAmount * 0.02); // Entro 2%
 
@@ -117,7 +117,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Hero Result - SEMPRE VERDE E POSITIVO */}
+      {/* Hero Result - NETTO */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -131,6 +131,9 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
           </h2>
           <p className="text-emerald-100 text-lg">
             Per tuo figlio a {targetAge} anni
+          </p>
+          <p className="text-emerald-200 text-sm mt-2">
+            💰 Importo netto disponibile
           </p>
         </div>
 
@@ -207,7 +210,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         </div>
       </motion.div>
 
-      {/* Chart con linea obiettivo sempre verde */}
+      {/* Chart con linea obiettivo */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -215,7 +218,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         className="bg-white rounded-xl p-6 shadow-lg border border-emerald-100"
       >
         <h3 className="text-xl font-semibold text-slate-800 mb-6 text-center">
-          Come Cresce il Capitale
+          Come Cresce il Capitale (Valori Netti)
         </h3>
 
         <div className="h-64">
@@ -236,7 +239,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                 formatter={(value: number, name: string) => [
                   formatCurrency(value),
                   name === 'invested' ? 'Versato' : 
-                  name === 'value' ? 'Valore Totale' : 'Obiettivo'
+                  name === 'value' ? 'Valore Netto' : 'Obiettivo'
                 ]}
                 labelFormatter={(label) => `Anno ${label} (${childAge + Number(label)} anni)`}
                 contentStyle={{
@@ -247,7 +250,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                 }}
               />
               
-              {/* Linea obiettivo sempre verde */}
+              {/* Linea obiettivo */}
               <Line
                 type="monotone"
                 dataKey={() => goalAmount}
@@ -290,12 +293,12 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
           </div>
           <div className="flex items-center">
             <div className="w-4 h-1 bg-emerald-500 mr-2"></div>
-            <span className="text-slate-600">Valore Totale</span>
+            <span className="text-slate-600">Valore Netto</span>
           </div>
         </div>
       </motion.div>
 
-      {/* Dettagli Espandibili - Semplificati */}
+      {/* Dettagli Espandibili - CON BREAKDOWN FISCALE */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -308,7 +311,7 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
         >
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-slate-800">
-              Dettagli del Piano
+              Dettagli del Piano e Breakdown Fiscale
             </h3>
             {showDetails ? (
               <ChevronUp className="w-5 h-5 text-slate-600" />
@@ -326,20 +329,53 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
             className="px-6 pb-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+              
+              {/* Colonna 1: Breakdown Fiscale */}
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-slate-800 mb-2">Riepilogo Investimento</h4>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
+                  <h4 className="font-medium text-slate-800 mb-3 flex items-center">
+                    <Info className="w-4 h-4 mr-2 text-blue-600" />
+                    Breakdown Fiscale Completo
+                  </h4>
+                  <div className="space-y-2 text-sm bg-slate-50 p-4 rounded-lg">
+                    <div className="flex justify-between pb-2 border-b border-slate-200">
+                      <span className="text-slate-600">Valore finale lordo:</span>
+                      <span className="font-medium">{formatCurrency(result.finalValueGross)}</span>
+                    </div>
+                    <div className="flex justify-between pb-2 border-b border-slate-200">
                       <span className="text-slate-600">Totale versato:</span>
                       <span className="font-medium">{formatCurrency(result.totalInvested)}</span>
                     </div>
+                    <div className="flex justify-between pb-2 border-b border-slate-200">
+                      <span className="text-slate-600">Guadagno lordo:</span>
+                      <span className="font-medium text-blue-600">{formatCurrency(result.totalGainGross)}</span>
+                    </div>
+                    <div className="flex justify-between pb-2 border-b border-slate-200">
+                      <span className="text-slate-600">Tasse (26% sul guadagno):</span>
+                      <span className="font-medium text-orange-600">-{formatCurrency(result.taxAmount)}</span>
+                    </div>
+                    <div className="flex justify-between pt-2 bg-emerald-50 -mx-4 px-4 py-2 rounded">
+                      <span className="text-slate-800 font-semibold">Netto disponibile:</span>
+                      <span className="font-bold text-emerald-600">{formatCurrency(result.finalValue)}</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2">
+                    ℹ️ Le tasse si pagano solo sul guadagno, non sull'intero importo
+                  </p>
+                </div>
+              </div>
+
+              {/* Colonna 2: Il Percorso */}
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-slate-800 mb-3">Riepilogo Investimento</h4>
+                  <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Crescita extra:</span>
+                      <span className="text-slate-600">Guadagno netto:</span>
                       <span className="font-medium text-emerald-600">{formatCurrency(result.totalGain)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Rendimento totale:</span>
+                      <span className="text-slate-600">Rendimento netto:</span>
                       <span className="font-medium">{((result.totalGain / result.totalInvested) * 100).toFixed(1)}%</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-slate-200">
@@ -350,15 +386,13 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="space-y-4">
                 <div>
                   <h4 className="font-medium text-slate-800 mb-2">Il Percorso di tuo Figlio</h4>
                   <div className="text-sm text-slate-600">
                     <p className="mb-2">
                       Versando {formatCurrency(simulation.monthlyAmount)} al mese da quando ha {childAge} anni 
-                      fino a {targetAge} anni, accumulerai {formatCurrency(result.finalValue)}.
+                      fino a {targetAge} anni, accumulerai {formatCurrency(result.finalValue)} netti.
                     </p>
                     <p className="text-emerald-600">
                       L'interesse composto trasforma la tua costanza in opportunità concrete per il suo futuro.
@@ -366,6 +400,18 @@ export const ResultsVisualization: React.FC<ResultsVisualizationProps> = ({
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* DISCLAIMER FISCALE */}
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-xs text-slate-700 leading-relaxed">
+                <strong className="text-blue-800">ℹ️ Nota fiscale:</strong> I valori mostrati sono calcolati al netto 
+                della tassazione italiana sulle plusvalenze da investimenti finanziari (26% 
+                sul capital gain). Le tasse si applicano solo sulla differenza tra valore 
+                finale e capitale investito, non sull'intero importo. Questa è una stima 
+                indicativa basata sulla normativa fiscale italiana vigente; per consulenza fiscale personalizzata 
+                rivolgiti a un commercialista o consulente fiscale.
+              </p>
             </div>
           </motion.div>
         )}
