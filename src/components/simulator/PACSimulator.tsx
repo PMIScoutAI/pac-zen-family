@@ -522,56 +522,106 @@ export const PACSimulator: React.FC = () => {
           </ZenButton>
         </motion.div>
 
-        {/* Risultati dettagliati */}
-        {currentResult && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-12 bg-white rounded-2xl p-8 shadow-lg"
-          >
-            <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">Il tuo piano nel dettaglio</h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-              <div className="text-center p-4 bg-slate-50 rounded-xl">
-                <div className="text-2xl font-bold text-slate-800 mb-1">
-                  €{currentResult.finalValue.toLocaleString()}
-                </div>
-                <div className="text-sm text-slate-600">Valore finale</div>
-              </div>
-              <div className="text-center p-4 bg-slate-50 rounded-xl">
-                <div className="text-2xl font-bold text-slate-800 mb-1">
-                  €{currentResult.totalInvested.toLocaleString()}
-                </div>
-                <div className="text-sm text-slate-600">Totale versato</div>
-              </div>
-              <div className="text-center p-4 bg-emerald-50 rounded-xl">
-                <div className="text-2xl font-bold text-emerald-600 mb-1">
-                  €{currentResult.totalGain.toLocaleString()}
-                </div>
-                <div className="text-sm text-slate-600">Guadagno</div>
-              </div>
-              <div className="text-center p-4 bg-emerald-50 rounded-xl">
-                <div className="text-2xl font-bold text-emerald-600 mb-1">
-                  {((currentResult.totalGain / currentResult.totalInvested) * 100).toFixed(0)}%
-                </div>
-                <div className="text-sm text-slate-600">Rendimento</div>
-              </div>
-            </div>
+      // ============================================
+// MODIFICHE DA APPLICARE A PACSimulator.tsx
+// ============================================
 
-            <div className="text-center text-slate-600">
-              <p className="mb-2">
-                Investendo <strong>€{Math.round(calculations.actualMonthlyAmount)} al mese</strong> con strategia <strong>{calculations.currentStrategy.label}</strong> 
-                ({calculations.currentStrategy.rate}% annuo), in {Math.round(calculations.actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()}</strong> 
-                per il tuo obiettivo.
-              </p>
-              <p className="text-sm">
-                L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
-                in €{currentResult.finalValue.toLocaleString()} totali.
-              </p>
-            </div>
-          </motion.div>
-        )}
+// 2. SOSTITUISCI COMPLETAMENTE CON:
+
+{/* Risultati dettagliati */}
+{currentResult && (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="mt-12 bg-white rounded-2xl p-8 shadow-lg"
+  >
+    <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">Il tuo piano nel dettaglio</h3>
+    
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+      <div className="text-center p-4 bg-emerald-50 rounded-xl">
+        <div className="text-2xl font-bold text-emerald-600 mb-1">
+          €{currentResult.finalValue.toLocaleString()}
+        </div>
+        <div className="text-sm text-slate-600">Valore finale netto</div>
+      </div>
+      <div className="text-center p-4 bg-slate-50 rounded-xl">
+        <div className="text-2xl font-bold text-slate-800 mb-1">
+          €{currentResult.totalInvested.toLocaleString()}
+        </div>
+        <div className="text-sm text-slate-600">Totale versato</div>
+      </div>
+      <div className="text-center p-4 bg-emerald-50 rounded-xl">
+        <div className="text-2xl font-bold text-emerald-600 mb-1">
+          +€{currentResult.totalGain.toLocaleString()}
+        </div>
+        <div className="text-sm text-slate-600">Guadagno netto</div>
+      </div>
+      <div className="text-center p-4 bg-emerald-50 rounded-xl">
+        <div className="text-2xl font-bold text-emerald-600 mb-1">
+          {((currentResult.totalGain / currentResult.totalInvested) * 100).toFixed(0)}%
+        </div>
+        <div className="text-sm text-slate-600">Rendimento netto</div>
       </div>
     </div>
-  );
-};
+
+    {/* Breakdown fiscale semplificato */}
+    <div className="bg-slate-50 rounded-xl p-6 mb-6">
+      <h4 className="font-semibold text-slate-800 mb-4 text-center">📊 Breakdown Fiscale</h4>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div className="text-center p-3 bg-white rounded-lg">
+          <div className="text-slate-600 mb-1">Valore Lordo</div>
+          <div className="font-bold text-slate-800">€{currentResult.finalValueGross.toLocaleString()}</div>
+        </div>
+        <div className="text-center p-3 bg-white rounded-lg">
+          <div className="text-slate-600 mb-1">Tasse (26%)</div>
+          <div className="font-bold text-orange-600">-€{currentResult.taxAmount.toLocaleString()}</div>
+        </div>
+        <div className="text-center p-3 bg-emerald-100 rounded-lg border-2 border-emerald-300">
+          <div className="text-emerald-700 mb-1">Netto Disponibile</div>
+          <div className="font-bold text-emerald-600 text-lg">€{currentResult.finalValue.toLocaleString()}</div>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500 text-center mt-3">
+        Le tasse (26%) si applicano solo sul guadagno (€{currentResult.totalGainGross.toLocaleString()}), non sull'intero importo
+      </p>
+    </div>
+
+    <div className="text-center text-slate-600">
+      <p className="mb-2">
+        Investendo <strong>€{Math.round(calculations.actualMonthlyAmount)} al mese</strong> con strategia <strong>{calculations.currentStrategy.label}</strong> 
+        ({calculations.currentStrategy.rate}% annuo), in {Math.round(calculations.actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()} netti</strong> 
+        disponibili per il tuo obiettivo.
+      </p>
+      <p className="text-sm">
+        L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
+        in €{currentResult.finalValue.toLocaleString()} netti (€{currentResult.finalValueGross.toLocaleString()} lordi - €{currentResult.taxAmount.toLocaleString()} tasse).
+      </p>
+    </div>
+
+    {/* Disclaimer fiscale */}
+    <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <p className="text-xs text-slate-700 leading-relaxed">
+        <strong className="text-blue-800">ℹ️ Nota fiscale:</strong> I valori mostrati sono al netto della tassazione italiana 
+        sulle plusvalenze (26% sul capital gain). Questa è una stima indicativa; consulta un commercialista per la tua situazione specifica.
+      </p>
+    </div>
+  </motion.div>
+)}
+
+// ============================================
+// FINE MODIFICHE
+// ============================================
+
+// ISTRUZIONI:
+// 1. Apri il file src/components/simulator/PACSimulator.tsx
+// 2. Cerca la sezione "Risultati dettagliati" (circa riga 372)
+// 3. Sostituisci tutto il blocco <motion.div> con il codice sopra
+// 4. Salva il file
+
+// COSA CAMBIERÀ:
+// - Box "Valore finale" ora dice "Valore finale netto"
+// - Box "Guadagno" ora dice "Guadagno netto"
+// - Box "Rendimento" ora dice "Rendimento netto"
+// - Aggiunta sezione "Breakdown Fiscale" con 3 box (Lordo / Tasse / Netto)
+// - Testo descrittivo aggiornato con valori netti
+// - Disclaimer fiscale in fondo
