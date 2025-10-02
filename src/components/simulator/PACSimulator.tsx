@@ -564,18 +564,28 @@ export const PACSimulator: React.FC = () => {
               </div>
             </div>
 
-            {/* Breakdown fiscale semplificato */}
-            <div className="bg-slate-50 rounded-xl p-6 mb-6">
-              <h4 className="font-semibold text-slate-800 mb-4 text-center">📊 Breakdown Fiscale</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                <div className="text-center p-3 bg-white rounded-lg">
-                  <div className="text-slate-600 mb-1">Valore Lordo</div>
-                  <div className="font-bold text-slate-800">€{currentResult.finalValueGross.toLocaleString()}</div>
-                </div>
-                <div className="text-center p-3 bg-white rounded-lg">
-                  <div className="text-slate-600 mb-1">Tasse (26%)</div>
-                  <div className="font-bold text-orange-600">-€{currentResult.taxAmount.toLocaleString()}</div>
-                </div>
+           {/* Breakdown fiscale semplificato */}
+<div className="bg-slate-50 rounded-xl p-6 mb-6">
+  <h4 className="font-semibold text-slate-800 mb-4 text-center">📊 Breakdown Fiscale</h4>
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+    <div className="text-center p-3 bg-white rounded-lg">
+      <div className="text-slate-600 mb-1">Valore Lordo</div>
+      <div className="font-bold text-slate-800">€{(currentResult.finalValueGross || 0).toLocaleString()}</div>
+    </div>
+    <div className="text-center p-3 bg-white rounded-lg">
+      <div className="text-slate-600 mb-1">Tasse (26%)</div>
+      <div className="font-bold text-orange-600">-€{(currentResult.taxAmount || 0).toLocaleString()}</div>
+    </div>
+    <div className="text-center p-3 bg-emerald-100 rounded-lg border-2 border-emerald-300">
+      <div className="text-emerald-700 mb-1">Netto Disponibile</div>
+      <div className="font-bold text-emerald-600 text-lg">€{currentResult.finalValue.toLocaleString()}</div>
+    </div>
+  </div>
+  <p className="text-xs text-slate-500 text-center mt-3">
+    Le tasse (26%) si applicano solo sul guadagno (€{(currentResult.totalGainGross || 0).toLocaleString()}), non sull'intero importo
+  </p>
+</div>
+            </div>
                 <div className="text-center p-3 bg-emerald-100 rounded-lg border-2 border-emerald-300">
                   <div className="text-emerald-700 mb-1">Netto Disponibile</div>
                   <div className="font-bold text-emerald-600 text-lg">€{currentResult.finalValue.toLocaleString()}</div>
@@ -593,9 +603,10 @@ export const PACSimulator: React.FC = () => {
                 disponibili per il tuo obiettivo.
               </p>
               <p className="text-sm">
-                L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
-                in €{currentResult.finalValue.toLocaleString()} netti (€{currentResult.finalValueGross.toLocaleString()} lordi - €{currentResult.taxAmount.toLocaleString()} tasse).
-              </p>
+               <p className="text-sm">
+  L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
+  in €{currentResult.finalValue.toLocaleString()} netti (€{(currentResult.finalValueGross || 0).toLocaleString()} lordi - €{(currentResult.taxAmount || 0).toLocaleString()} tasse).
+</p>
             </div>
             
           {/* Disclaimer fiscale */}
