@@ -1,4 +1,4 @@
-// src/utils/pacCalculations.ts - VERSIONE CON TASSAZIONE
+// src/utils/pacCalculations.ts - VERSIONE CON GOAL NETTO
 import { PACSimulation, SimulationResult, ScenarioComparison } from '../types/simulation.types';
 
 // Costanti fiscali
@@ -110,8 +110,15 @@ export function calculatePAC(simulation: PACSimulation): SimulationResult {
 }
 
 /**
- * Calcola quanto versare mensilmente per raggiungere un obiettivo NETTO
+ * NUOVA VERSIONE: Calcola quanto versare mensilmente per raggiungere un obiettivo NETTO
  * L'obiettivo specificato è quanto l'utente vuole avere DOPO le tasse
+ * 
+ * ALGORITMO:
+ * 1. Riceve obiettivo NETTO (es. €20,000)
+ * 2. Stima il LORDO necessario usando un fattore di correzione iterativo
+ * 3. Calcola la rata mensile per raggiungere quel lordo
+ * 4. Verifica con simulazione se raggiunge il netto desiderato
+ * 5. Aggiusta e ripete fino a convergenza
  */
 export function calculateMonthlyPaymentForGoal(
   targetAmountNet: number, // Obiettivo NETTO (dopo tasse)
@@ -127,18 +134,17 @@ export function calculateMonthlyPaymentForGoal(
   const months = duration * 12;
   const monthlyRate = expectedReturn / 100 / 12;
   
-  // STEP 1: Stima il valore LORDO necessario
-  // Usiamo un approccio iterativo perché le tasse dipendono dal guadagno,
-  // che dipende dalla rata mensile
-  
-  let targetAmountGross = targetAmountNet;
+  // STEP 1: Stima iniziale del lordo necessario
+  // Assumiamo che circa il 30-40% del valore finale sarà guadagno
+  // Quindi serve un lordo maggiorato di circa 8-10% per compensare le tasse
+  let targetAmountGross = targetAmountNet * 1.15; // Prima stima: +15%
   let monthlyPayment = 0;
   let iterations = 0;
-  const maxIterations = 10;
+  const maxIterations = 20; // Aumentato per migliore convergenza
   
-  // Iterazione per convergere al valore corretto
+  // STEP 2: Iterazione per convergere al valore corretto
   while (iterations < maxIterations) {
-    // Sottrai il contributo dell'importo iniziale
+    // Sottrai il contributo dell'importo iniziale dal target lordo
     let adjustedTarget = targetAmountGross;
     if (initialAmount > 0) {
       const initialContribution = initialAmount * Math.pow(1 + monthlyRate, months);
@@ -146,13 +152,15 @@ export function calculateMonthlyPaymentForGoal(
     }
     
     // Calcola rata mensile per raggiungere il lordo
-    if (monthlyRate > 0) {
+    if (monthlyRate > 0 && adjustedTarget > 0) {
       monthlyPayment = adjustedTarget * monthlyRate / (Math.pow(1 + monthlyRate, months) - 1);
-    } else {
+    } else if (adjustedTarget > 0) {
       monthlyPayment = adjustedTarget / months;
+    } else {
+      monthlyPayment = 0;
     }
     
-    // Simula il risultato e verifica
+    // STEP 3: Verifica con simulazione completa
     const testSimulation: PACSimulation = {
       id: '',
       name: '',
@@ -168,32 +176,45 @@ export function calculateMonthlyPaymentForGoal(
     
     const testResult = calculatePAC(testSimulation);
     
-    // Se siamo abbastanza vicini, esci
-    const difference = Math.abs(testResult.finalValue - targetAmountNet);
-    if (difference < targetAmountNet * 0.001) { // Tolleranza 0.1%
+    // STEP 4: Controlla se siamo abbastanza vicini
+    const difference = testResult.finalValue - targetAmountNet;
+    const tolerance = targetAmountNet * 0.005; // Tolleranza 0.5%
+    
+    if (Math.abs(difference) < tolerance) {
+      // Raggiunto! Esci dal loop
       break;
     }
     
-    // Aggiusta il target lordo in base alla differenza
-    const adjustment = (targetAmountNet - testResult.finalValue);
-    targetAmountGross += adjustment * 1.1; // Sovracorrezione per convergenza più rapida
+    // STEP 5: Aggiusta il target lordo per la prossima iterazione
+    if (difference < 0) {
+      // Siamo sotto il target, aumenta il lordo necessario
+      const deficit = targetAmountNet - testResult.finalValue;
+      targetAmountGross += deficit * 1.3; // Sovracorrezione per convergenza più rapida
+    } else {
+      // Siamo sopra il target, riduci il lordo
+      const surplus = testResult.finalValue - targetAmountNet;
+      targetAmountGross -= surplus * 0.8; // Correzione più conservativa
+    }
     
     iterations++;
   }
   
+  // Arrotonda in base al tipo di importo
   if (isPresetAmount) {
-    return {
-      monthlyPayment: Math.round(monthlyPayment * 100) / 100,
-      isPresetAmount: true,
-      message: `Calcolo preciso per raggiungere esattamente €${targetAmountNet.toLocaleString()} netti (al netto delle tasse)`
-    };
+    // Per importi preset, arrotonda al centesimo
+    monthlyPayment = Math.round(monthlyPayment * 100) / 100;
   } else {
-    return {
-      monthlyPayment: Math.round(monthlyPayment),
-      isPresetAmount: false,
-      message: `Versamento calcolato per €${targetAmountNet.toLocaleString()} netti`
-    };
+    // Per importi custom, arrotonda all'intero più vicino
+    monthlyPayment = Math.round(monthlyPayment);
   }
+  
+  return {
+    monthlyPayment,
+    isPresetAmount,
+    message: isPresetAmount 
+      ? `Calcolo preciso per raggiungere esattamente €${targetAmountNet.toLocaleString()} netti (al netto delle tasse)`
+      : `Versamento calcolato per €${targetAmountNet.toLocaleString()} netti`
+  };
 }
 
 /**
