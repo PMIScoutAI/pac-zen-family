@@ -586,19 +586,19 @@ export const PACSimulator: React.FC = () => {
   </p>
 </div>
 
-            <div className="text-center text-slate-600">
+        <div className="text-center text-slate-600">
               <p className="mb-2">
                 Investendo <strong>€{Math.round(calculations.actualMonthlyAmount)} al mese</strong> con strategia <strong>{calculations.currentStrategy.label}</strong> 
                 ({calculations.currentStrategy.rate}% annuo), in {Math.round(calculations.actualYearsNeeded)} anni avrai <strong>€{currentResult.finalValue.toLocaleString()} netti</strong> 
                 disponibili per il tuo obiettivo.
               </p>
               <p className="text-sm">
-               <p className="text-sm">
-  L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
-  in €{currentResult.finalValue.toLocaleString()} netti (€{(currentResult.finalValueGross || 0).toLocaleString()} lordi - €{(currentResult.taxAmount || 0).toLocaleString()} tasse).
-</p>
-            
-          {/* Disclaimer fiscale */}
+                L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
+                in €{currentResult.finalValue.toLocaleString()} netti (€{(currentResult.finalValueGross || 0).toLocaleString()} lordi - €{(currentResult.taxAmount || 0).toLocaleString()} tasse).
+              </p>
+            </div>
+
+            {/* Disclaimer fiscale */}
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
               <p className="text-xs text-slate-700 leading-relaxed">
                 <strong className="text-blue-800">ℹ️ Nota fiscale:</strong> I valori mostrati sono al netto della tassazione italiana 
