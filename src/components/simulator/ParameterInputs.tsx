@@ -25,27 +25,72 @@ interface PACSimulation {
   strategy: 'conservativo' | 'moderato' | 'aggressivo';
 }
 
-// Helper function
+// Helper function con tassazione
+const CAPITAL_GAINS_TAX_RATE = 0.26;
+
 const calculateMonthlyPaymentForGoal = (
-  goalAmount: number,
+  goalAmountNet: number, // NETTO dopo tasse
   durationInYears: number,
   annualReturn: number,
   initialAmount: number
 ): { monthlyPayment: number } => {
+  const months = durationInYears * 12;
   const monthlyRate = annualReturn / 100 / 12;
-  const numberOfMonths = durationInYears * 12;
 
-  if (numberOfMonths <= 0) return { monthlyPayment: 0 };
-  if (monthlyRate === 0) {
-    const requiredAmount = goalAmount - initialAmount;
-    return { monthlyPayment: requiredAmount > 0 ? requiredAmount / numberOfMonths : 0 };
+  if (months <= 0) return { monthlyPayment: 0 };
+  
+  let targetAmountGross = goalAmountNet * 1.15;
+  let monthlyPayment = 0;
+  let iterations = 0;
+  const maxIterations = 15;
+  
+  while (iterations < maxIterations) {
+    let adjustedTarget = targetAmountGross;
+    
+    if (initialAmount > 0) {
+      const initialContribution = initialAmount * Math.pow(1 + monthlyRate, months);
+      adjustedTarget = targetAmountGross - initialContribution;
+    }
+    
+    if (monthlyRate > 0 && adjustedTarget > 0) {
+      monthlyPayment = adjustedTarget * monthlyRate / (Math.pow(1 + monthlyRate, months) - 1);
+    } else if (adjustedTarget > 0) {
+      monthlyPayment = adjustedTarget / months;
+    } else {
+      monthlyPayment = 0;
+      break;
+    }
+    
+    let testValueGross = initialAmount;
+    if (initialAmount > 0) {
+      testValueGross = initialAmount * Math.pow(1 + monthlyRate, months);
+    }
+    if (monthlyPayment > 0 && monthlyRate > 0) {
+      const annuityValue = monthlyPayment * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+      testValueGross += annuityValue;
+    } else if (monthlyPayment > 0) {
+      testValueGross += monthlyPayment * months;
+    }
+    
+    const totalInvested = initialAmount + (monthlyPayment * months);
+    const totalGainGross = testValueGross - totalInvested;
+    const taxAmount = Math.max(0, totalGainGross * CAPITAL_GAINS_TAX_RATE);
+    const testValueNet = testValueGross - taxAmount;
+    
+    const difference = testValueNet - goalAmountNet;
+    const tolerance = goalAmountNet * 0.005;
+    
+    if (Math.abs(difference) < tolerance) break;
+    
+    if (difference < 0) {
+      targetAmountGross += (goalAmountNet - testValueNet) * 1.3;
+    } else {
+      targetAmountGross -= (testValueNet - goalAmountNet) * 0.8;
+    }
+    
+    iterations++;
   }
-  const futureValueOfInitial = initialAmount * Math.pow(1 + monthlyRate, numberOfMonths);
-  const remainingFutureValue = goalAmount - futureValueOfInitial;
-  if (remainingFutureValue <= 0) return { monthlyPayment: 0 };
-  const annuityFactor = (Math.pow(1 + monthlyRate, numberOfMonths) - 1) / monthlyRate;
-  if (annuityFactor === 0) return { monthlyPayment: 0 };
-  const monthlyPayment = remainingFutureValue / annuityFactor;
+  
   return { monthlyPayment: Math.max(0, monthlyPayment) };
 };
 
