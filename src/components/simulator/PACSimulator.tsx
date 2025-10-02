@@ -7,21 +7,83 @@ import { useUserStore } from '../../stores/userStore';
 import { useLocalAchievementStore } from '../../stores/localAchievementStore';
 import { calculatePAC } from '../../utils/pacCalculations';
 import { exportToPDF } from '../../utils/pdfExport';
+const CAPITAL_GAINS_TAX_RATE = 0.26;
 
-// Calculation functions
-const calculateMonthlyPayment = (goalAmount: number, years: number, annualReturn: number, initialAmount: number = 0) => {
+const calculateMonthlyPayment = (
+  goalAmountNet: number, // Ora è NETTO
+  years: number, 
+  annualReturn: number, 
+  initialAmount: number = 0
+) => {
+  const months = years * 12;
   const monthlyRate = annualReturn / 100 / 12;
-  const numberOfMonths = years * 12;
   
-  if (monthlyRate === 0) {
-    return Math.max(0, (goalAmount - initialAmount) / numberOfMonths);
+  if (months <= 0) return 0;
+  
+  // STEP 1: Stima iniziale del lordo necessario (+15%)
+  let targetAmountGross = goalAmountNet * 1.15;
+  let monthlyPayment = 0;
+  let iterations = 0;
+  const maxIterations = 15;
+  
+  // STEP 2: Iterazione per convergere al netto desiderato
+  while (iterations < maxIterations) {
+    let adjustedTarget = targetAmountGross;
+    
+    if (initialAmount > 0) {
+      const initialContribution = initialAmount * Math.pow(1 + monthlyRate, months);
+      adjustedTarget = targetAmountGross - initialContribution;
+    }
+    
+    // Calcola rata per raggiungere il lordo
+    if (monthlyRate > 0 && adjustedTarget > 0) {
+      monthlyPayment = adjustedTarget * monthlyRate / (Math.pow(1 + monthlyRate, months) - 1);
+    } else if (adjustedTarget > 0) {
+      monthlyPayment = adjustedTarget / months;
+    } else {
+      monthlyPayment = 0;
+      break;
+    }
+    
+    // Simula il risultato con questa rata
+    let testValueGross = initialAmount;
+    if (initialAmount > 0) {
+      testValueGross = initialAmount * Math.pow(1 + monthlyRate, months);
+    }
+    if (monthlyPayment > 0 && monthlyRate > 0) {
+      const annuityValue = monthlyPayment * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+      testValueGross += annuityValue;
+    } else if (monthlyPayment > 0) {
+      testValueGross += monthlyPayment * months;
+    }
+    
+    // Calcola il netto
+    const totalInvested = initialAmount + (monthlyPayment * months);
+    const totalGainGross = testValueGross - totalInvested;
+    const taxAmount = Math.max(0, totalGainGross * CAPITAL_GAINS_TAX_RATE);
+    const testValueNet = testValueGross - taxAmount;
+    
+    // Verifica convergenza
+    const difference = testValueNet - goalAmountNet;
+    const tolerance = goalAmountNet * 0.005; // 0.5%
+    
+    if (Math.abs(difference) < tolerance) {
+      break;
+    }
+    
+    // Aggiusta per prossima iterazione
+    if (difference < 0) {
+      const deficit = goalAmountNet - testValueNet;
+      targetAmountGross += deficit * 1.3;
+    } else {
+      const surplus = testValueNet - goalAmountNet;
+      targetAmountGross -= surplus * 0.8;
+    }
+    
+    iterations++;
   }
   
-  const futureValueOfInitial = initialAmount * Math.pow(1 + monthlyRate, numberOfMonths);
-  const remainingAmount = Math.max(0, goalAmount - futureValueOfInitial);
-  const annuityFactor = (Math.pow(1 + monthlyRate, numberOfMonths) - 1) / monthlyRate;
-  
-  return annuityFactor > 0 ? remainingAmount / annuityFactor : 0;
+  return Math.max(0, monthlyPayment);
 };
 
 const calculateTimeToGoal = (goalAmount: number, monthlyAmount: number, annualReturn: number, initialAmount: number = 0) => {
