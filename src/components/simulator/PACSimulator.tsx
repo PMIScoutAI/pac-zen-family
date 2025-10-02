@@ -603,8 +603,12 @@ export const PACSimulator: React.FC = () => {
               <p className="text-xs text-slate-700 leading-relaxed">
                 <strong className="text-blue-800">ℹ️ Nota fiscale:</strong> I valori mostrati sono al netto della tassazione italiana 
                 sulle plusvalenze (26% sul capital gain). Questa è una stima indicativa; consulta un commercialista per la tua situazione specifica.
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </div>
+     </p>
+  </div>
+</motion.div>
+)}
+</div>
+</div>
+</div>
+);
+};
