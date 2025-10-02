@@ -597,7 +597,6 @@ export const PACSimulator: React.FC = () => {
   L'interesse composto trasforma €{currentResult.totalInvested.toLocaleString()} versati 
   in €{currentResult.finalValue.toLocaleString()} netti (€{(currentResult.finalValueGross || 0).toLocaleString()} lordi - €{(currentResult.taxAmount || 0).toLocaleString()} tasse).
 </p>
-            </div>
             
           {/* Disclaimer fiscale */}
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
