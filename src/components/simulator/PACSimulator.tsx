@@ -585,7 +585,7 @@ export const PACSimulator: React.FC = () => {
     Le tasse (26%) si applicano solo sul guadagno (€{(currentResult.totalGainGross || 0).toLocaleString()}), non sull'intero importo
   </p>
 </div>
-            </div>
+ 
                 <div className="text-center p-3 bg-emerald-100 rounded-lg border-2 border-emerald-300">
                   <div className="text-emerald-700 mb-1">Netto Disponibile</div>
                   <div className="font-bold text-emerald-600 text-lg">€{currentResult.finalValue.toLocaleString()}</div>
