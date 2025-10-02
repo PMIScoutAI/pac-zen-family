@@ -597,18 +597,17 @@ export const PACSimulator: React.FC = () => {
                 in €{currentResult.finalValue.toLocaleString()} netti (€{currentResult.finalValueGross.toLocaleString()} lordi - €{currentResult.taxAmount.toLocaleString()} tasse).
               </p>
             </div>
-
-            {/* Disclaimer fiscale */}
+            
+          {/* Disclaimer fiscale */}
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
               <p className="text-xs text-slate-700 leading-relaxed">
                 <strong className="text-blue-800">ℹ️ Nota fiscale:</strong> I valori mostrati sono al netto della tassazione italiana 
                 sulle plusvalenze (26% sul capital gain). Questa è una stima indicativa; consulta un commercialista per la tua situazione specifica.
-     </p>
-  </div>
-</motion.div>
-)}
-</div>
-</div>
-</div>
-);
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
 };
