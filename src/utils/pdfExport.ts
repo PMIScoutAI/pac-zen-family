@@ -119,23 +119,26 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
         <div style="background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); padding: 28px; border-radius: 16px; border: 1px solid #BFDBFE; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
           <h3 style="color: #1D4ED8; margin: 0 0 20px 0; font-weight: 700; font-size: 18px; display: flex; align-items: center;">
             <span style="background: #3B82F6; color: white; border-radius: 8px; padding: 6px; margin-right: 10px; font-size: 16px;">🎯</span>
-            Risultati Finali
+            Risultati Finali (Netti)
           </h3>
           <div style="font-size: 15px; line-height: 2.2; color: #374151;">
             <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
-              <strong>Valore Finale:</strong> <span style="color: #059669; font-weight: 700; font-size: 17px;">${formatCurrency(result.finalValue)}</span>
+              <strong>Valore Finale Netto:</strong> <span style="color: #059669; font-weight: 700; font-size: 17px;">${formatCurrency(result.finalValue)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Valore Lordo:</strong> <span style="color: #6B7280;">${formatCurrency(result.finalValueGross)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
+              <strong>Tasse (26%):</strong> <span style="color: #F59E0B;">-${formatCurrency(result.taxAmount)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
               <strong>Totale Investito:</strong> <span>${formatCurrency(result.totalInvested)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
-              <strong>Guadagno Totale:</strong> <span style="color: #059669; font-weight: 700;">+${formatCurrency(result.totalGain)}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #BFDBFE;">
-              <strong>Rendimento:</strong> <span style="color: #059669; font-weight: 700;">+${gainPercentage.toFixed(1)}%</span>
+              <strong>Guadagno Netto:</strong> <span style="color: #059669; font-weight: 700;">+${formatCurrency(result.totalGain)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0;">
-              <strong>Moltiplicatore:</strong> <span style="color: #1D4ED8; font-weight: 700; font-size: 17px;">${multiplier.toFixed(1)}x</span>
+              <strong>Rendimento Netto:</strong> <span style="color: #059669; font-weight: 700;">+${((result.totalGain / result.totalInvested) * 100).toFixed(1)}%</span>
             </div>
           </div>
         </div>
@@ -157,10 +160,10 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
             </div>
             <div style="display: flex; align-items: center;">
               <span style="display: inline-block; width: 24px; height: 24px; background: #10B981; border-radius: 6px; margin-right: 12px;"></span>
-              <span><strong>Guadagni generati:</strong> ${formatCurrency(result.totalGain)} <span style="color: #6B7280;">(${gainPercentage2.toFixed(0)}%)</span></span>
+              <span><strong>Guadagni netti:</strong> ${formatCurrency(result.totalGain)} <span style="color: #6B7280;">(${gainPercentage2.toFixed(0)}%)</span></span>
             </div>
             <div style="margin-top: 15px; padding: 15px; background: #EFF6FF; border-radius: 10px; border-left: 4px solid #3B82F6;">
-              <div style="font-size: 14px; color: #1E40AF;"><strong>Ogni euro investito è diventato ${multiplier.toFixed(1)} euro</strong></div>
+              <div style="font-size: 14px; color: #1E40AF;"><strong>Ogni euro investito è diventato ${multiplier.toFixed(1)} euro (al netto delle tasse)</strong></div>
             </div>
           </div>
         </div>
@@ -177,8 +180,8 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
               <tr style="background: linear-gradient(135deg, #374151 0%, #4B5563 100%); color: white;">
                 <th style="padding: 16px 12px; text-align: center; font-weight: 700; font-size: 14px;">Anno</th>
                 <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Investito Totale</th>
-                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Valore Portfolio</th>
-                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Guadagno</th>
+                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Valore Netto</th>
+                <th style="padding: 16px 12px; text-align: right; font-weight: 700; font-size: 14px;">Guadagno Netto</th>
               </tr>
             </thead>
             <tbody>
@@ -206,10 +209,10 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
         <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); padding: 25px; border-radius: 16px; border: 1px solid #BAE6FD;">
           <h3 style="color: #0369A1; margin: 0 0 18px 0; font-weight: 700; font-size: 18px;">💡 Insights Chiave</h3>
           <ul style="margin: 0; padding-left: 20px; line-height: 2; font-size: 14px; color: #374151;">
-            <li style="margin-bottom: 10px;"><strong>Interesse composto:</strong> Il ${compoundPower.toFixed(1)}% del valore finale deriva dai rendimenti.</li>
-            <li style="margin-bottom: 10px;"><strong>Crescita mensile:</strong> ${formatCurrency(monthlyAvgGain)} di guadagno medio al mese.</li>
-            <li style="margin-bottom: 10px;"><strong>Moltiplicatore:</strong> Ogni euro investito diventa ${multiplier.toFixed(1)} euro.</li>
-            <li><strong>Disciplina premiata:</strong> La costanza genera il ${((result.totalGain/result.totalInvested)*100).toFixed(0)}% di guadagni extra.</li>
+            <li style="margin-bottom: 10px;"><strong>Interesse composto:</strong> Il potere della crescita esponenziale aumenta il capitale nel tempo.</li>
+            <li style="margin-bottom: 10px;"><strong>Crescita netta:</strong> ${formatCurrency(result.totalGain)} di guadagno netto dopo tasse.</li>
+            <li style="margin-bottom: 10px;"><strong>Efficienza fiscale:</strong> Le tasse (26%) si pagano solo sul guadagno, non sul capitale investito.</li>
+            <li><strong>Disciplina premiata:</strong> La costanza genera il ${((result.totalGain/result.totalInvested)*100).toFixed(0)}% di guadagni netti extra.</li>
           </ul>
         </div>
 
@@ -217,15 +220,19 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
           <h3 style="color: #A16207; margin: 0 0 18px 0; font-weight: 700; font-size: 18px;">⚡ Riepilogo</h3>
           <div style="display: grid; grid-template-columns: 1fr; gap: 12px; font-size: 14px;">
             <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
-              <span style="font-weight: 600; color: #92400E;">Versamenti totali:</span>
+              <span style="font-weight: 600; color: #92400E;">Totale versato:</span>
               <span style="font-weight: 700; color: #374151;">${formatCurrency(result.totalInvested)}</span>
             </div>
             <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
-              <span style="font-weight: 600; color: #92400E;">Guadagni totali:</span>
+              <span style="font-weight: 600; color: #92400E;">Guadagno netto:</span>
               <span style="font-weight: 700; color: #10B981;">+${formatCurrency(result.totalGain)}</span>
             </div>
             <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
-              <span style="font-weight: 600; color: #92400E;">Patrimonio finale:</span>
+              <span style="font-weight: 600; color: #92400E;">Tasse pagate:</span>
+              <span style="font-weight: 700; color: #F59E0B;">-${formatCurrency(result.taxAmount)}</span>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+              <span style="font-weight: 600; color: #92400E;">Patrimonio netto:</span>
               <span style="font-weight: 700; color: #1D4ED8; font-size: 16px;">${formatCurrency(result.finalValue)}</span>
             </div>
           </div>
@@ -249,15 +256,20 @@ export const exportToPDF = async (simulation: PACSimulation, result: SimulationR
         </p>
       </div>
 
-      <!-- Disclaimer rafforzato -->
+      <!-- Disclaimer rafforzato con sezione fiscale -->
       <div style="margin-top: 35px; padding: 25px; background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: 12px; border-left: 6px solid #F59E0B; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
         <p style="color: #92400E; font-size: 12px; margin: 0; line-height: 1.7; font-weight: 500;">
-          <strong>⚠️ Avvertenza Importante:</strong> Questa simulazione è puramente educativa e non costituisce consulenza finanziaria. 
-          I rendimenti passati non garantiscono risultati futuri. Le performance degli investimenti possono variare significativamente 
-          e comportare perdite di capitale. I calcoli sono basati su assunzioni teoriche che potrebbero non riflettere le condizioni 
-          reali del mercato, inclusa la volatilità, le commissioni, le tasse e altri fattori economici. 
-          Prima di qualsiasi decisione d'investimento, consulta sempre un consulente finanziario qualificato che possa valutare 
-          la tua situazione specifica, i tuoi obiettivi e la tua tolleranza al rischio.
+          <strong>⚠️ Avvertenze Importanti:</strong><br/><br/>
+          <strong>Fiscalità:</strong> I valori mostrati includono la tassazione italiana del 26% sul capital gain. 
+          Le tasse sono calcolate sulla differenza tra valore finale e capitale investito. Questa è una stima 
+          indicativa basata sulla normativa fiscale italiana vigente.<br/><br/>
+          <strong>Simulazione:</strong> Questa simulazione è puramente educativa e non costituisce consulenza finanziaria. 
+          I rendimenti passati non garantiscono risultati futuri. Le performance degli investimenti possono variare 
+          significativamente e comportare perdite di capitale. I calcoli sono basati su assunzioni teoriche che potrebbero 
+          non riflettere le condizioni reali del mercato, inclusa la volatilità, le commissioni e altri fattori economici.<br/><br/>
+          <strong>Consulenza:</strong> Prima di qualsiasi decisione d'investimento, consulta sempre un consulente 
+          finanziario qualificato e un commercialista che possano valutare la tua situazione specifica, i tuoi obiettivi 
+          e la tua tolleranza al rischio.
         </p>
       </div>
     `;
