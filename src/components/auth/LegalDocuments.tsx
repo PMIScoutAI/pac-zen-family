@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Shield, FileText, AlertTriangle, Info, X } from 'lucide-react';
+import { Shield, FileText, AlertTriangle, Info, X, Lock, Database, Server } from 'lucide-react';
 
 interface LegalDocumentsProps {
   isOpen: boolean;
@@ -59,9 +59,57 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
             </div>
 
             <div>
+              <h4 className="font-semibold text-slate-800 mb-2">Modalità di conservazione dei dati:</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                  <div className="flex items-start space-x-2">
+                    <Server className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-emerald-900 mb-1">Server sicuri</p>
+                      <p className="text-xs text-emerald-700">
+                        Credenziali di accesso salvate su server Supabase (infrastruttura certificata, localizzata in UE)
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <div className="flex items-start space-x-2">
+                    <Database className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-blue-900 mb-1">Archiviazione locale</p>
+                      <p className="text-xs text-blue-700">
+                        Le simulazioni e i dati di lavoro rimangono esclusivamente nel browser dell'utente
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-slate-800 mb-2">Sicurezza e Privacy:</h4>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="space-y-2 text-sm text-green-800">
+                  <p className="flex items-center">
+                    <Lock className="w-4 h-4 mr-2 flex-shrink-0" />
+                    <strong>Crittografia:</strong>&nbsp;Le password sono crittografate con algoritmi standard di sicurezza
+                  </p>
+                  <p className="flex items-center">
+                    <Shield className="w-4 h-4 mr-2 flex-shrink-0" />
+                    <strong>Nessuna cessione a terzi:</strong>&nbsp;I dati non vengono venduti, ceduti o condivisi con terze parti
+                  </p>
+                  <p className="flex items-center">
+                    <Info className="w-4 h-4 mr-2 flex-shrink-0" />
+                    <strong>Uso esclusivo:</strong>&nbsp;I dati sono utilizzati solo per il funzionamento della piattaforma
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div>
               <h4 className="font-semibold text-slate-800 mb-2">Conservazione:</h4>
               <p className="text-sm text-slate-600">
-                I dati saranno conservati per 3 anni dalla cessazione del servizio o fino a richiesta di cancellazione
+                I dati di autenticazione saranno conservati per 3 anni dalla cessazione del servizio o fino a richiesta di cancellazione
               </p>
             </div>
 
@@ -116,19 +164,32 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
                 <li>Decisioni di investimento basate sulle simulazioni</li>
                 <li>Perdite economiche derivanti dall'uso del servizio</li>
                 <li>Interruzioni tecniche del servizio</li>
+                <li>Perdita di dati delle simulazioni causata dalla cancellazione della cache del browser</li>
               </ul>
             </div>
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h4 className="font-semibold text-blue-900 mb-2 flex items-center">
+            <h4 className="font-semibold text-blue-900 mb-3 flex items-center">
               <Info className="w-5 h-5 mr-2" />
-              Nota Tecnica Importante
+              Gestione dei Dati
             </h4>
-            <p className="text-sm text-blue-800">
-              <strong>ATTENZIONE:</strong> Le simulazioni sono memorizzate esclusivamente nel browser locale. 
-              La cancellazione della cache/dati del browser o l'uso di dispositivi diversi comporterà la perdita dei dati salvati.
-            </p>
+            <div className="space-y-3">
+              <div className="bg-white/50 rounded p-3">
+                <p className="text-sm text-blue-900 mb-1"><strong>🔒 Credenziali di accesso</strong></p>
+                <p className="text-sm text-blue-800">
+                  Salvate in modo sicuro e crittografato su server dedicati. Non vengono cedute a terzi.
+                </p>
+              </div>
+              <div className="bg-white/50 rounded p-3">
+                <p className="text-sm text-blue-900 mb-1"><strong>💾 Simulazioni</strong></p>
+                <p className="text-sm text-blue-800">
+                  <strong>ATTENZIONE:</strong> Le simulazioni sono memorizzate esclusivamente nel browser locale. 
+                  La cancellazione della cache/dati del browser comporterà la perdita dei dati salvati. 
+                  Per accedere alle simulazioni da dispositivi diversi sarà necessario ricrearle.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )
