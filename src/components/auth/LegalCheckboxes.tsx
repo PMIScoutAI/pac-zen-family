@@ -44,7 +44,7 @@ export const LegalCheckboxes: React.FC<LegalCheckboxesProps> = ({ values, onChan
     {
       key: 'localData' as const,
       icon: Database,
-      text: 'Sono consapevole che i dati delle simulazioni sono salvati solo nel mio browser',
+      text: 'Sono consapevole che le mie simulazioni vengono salvate sul mio account',
       required: true,
       color: 'text-purple-600'
     }
@@ -141,31 +141,30 @@ export const LegalCheckboxes: React.FC<LegalCheckboxesProps> = ({ values, onChan
               Privacy e Sicurezza dei Dati
             </h4>
             <div className="space-y-1.5 text-sm text-blue-800">
-              <p>✓ <strong>I tuoi dati rimangono nel tuo browser</strong> - Le simulazioni sono salvate localmente sul tuo dispositivo</p>
-              <p>✓ <strong>Solo le credenziali di accesso sono salvate in modo sicuro sui nostri server</strong> (crittografate)</p>
+              <p>✓ <strong>I tuoi dati sono protetti e crittografati</strong> - Utilizziamo server sicuri certificati</p>
+              <p>✓ <strong>Accesso multi-dispositivo</strong> - Le tue simulazioni sono sincronizzate sul tuo account</p>
               <p>✓ <strong>Nessun dato viene ceduto a terzi</strong> - I tuoi dati non vengono venduti o condivisi</p>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* Local Data Warning */}
+      {/* Sync Info */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
-        className="bg-amber-50 border border-amber-200 rounded-lg p-4"
+        className="bg-emerald-50 border border-emerald-200 rounded-lg p-4"
       >
         <div className="flex items-start space-x-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+          <Database className="w-5 h-5 text-emerald-600 mt-0.5 flex-shrink-0" />
           <div>
-            <h4 className="font-semibold text-amber-900 mb-1">
-              Importante: Archiviazione Locale delle Simulazioni
+            <h4 className="font-semibold text-emerald-900 mb-1">
+              Sincronizzazione dei Dati
             </h4>
-            <p className="text-sm text-amber-800">
-              <strong>ATTENZIONE:</strong> Le simulazioni sono memorizzate esclusivamente nel browser locale. 
-              La cancellazione della cache/dati del browser comporterà la perdita delle simulazioni salvate. 
-              Per accedere ai tuoi dati da un altro dispositivo sarà necessario ricreare le simulazioni.
+            <p className="text-sm text-emerald-800">
+              Le simulazioni vengono salvate sul tuo account e sincronizzate quando sei online. 
+              Puoi accedervi da qualsiasi dispositivo effettuando il login.
             </p>
           </div>
         </div>
