@@ -30,9 +30,8 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
             <div>
               <h4 className="font-semibold text-slate-800 mb-2">Titolare del trattamento:</h4>
               <div className="bg-slate-50 p-3 rounded-lg text-sm">
-                <p><strong>Antonio Zennaro</strong></p>
-                <p>Via Enzo Ferrari, 51 - 64018 Tortoreto (TE)</p>
-                <p>Email: info@antoniozennaro.it</p>
+                <p>{import.meta.env.VITE_CONTACT_ADDRESS || 'Company Name, Address'}</p>
+                <p>Email: {import.meta.env.VITE_CONTACT_EMAIL || 'support@example.com'}</p>
               </div>
             </div>
 
@@ -116,7 +115,7 @@ export const LegalDocuments: React.FC<LegalDocumentsProps> = ({ isOpen, onClose,
             <div>
               <h4 className="font-semibold text-slate-800 mb-2">Diritti dell'interessato:</h4>
               <p className="text-sm text-slate-600">
-                Accesso, rettifica, cancellazione, limitazione del trattamento (contattare: info@antoniozennaro.it)
+                Accesso, rettifica, cancellazione, limitazione del trattamento (contattare: {import.meta.env.VITE_CONTACT_EMAIL || 'support@example.com'})
               </p>
             </div>
           </div>
