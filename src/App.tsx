@@ -181,20 +181,22 @@ const LandingPage: React.FC = () => {
                 controls
                 style={{ aspectRatio: '16/9' }}
               >
-                <source 
-                  src="https://antoniozennaro.it/wp-content/uploads/2025/09/video-output-92406EE8-DCC7-4329-AA7E-9D230F6BFBC0.mp4" 
-                  type="video/mp4" 
+                <source
+                  src={import.meta.env.VITE_VIDEO_DEMO_URL || ''}
+                  type="video/mp4"
                 />
                 <p className="text-slate-600 text-center py-8">
-                  Il tuo browser non supporta il video. 
-                  <a 
-                    href="https://antoniozennaro.it/wp-content/uploads/2025/09/video-output-92406EE8-DCC7-4329-AA7E-9D230F6BFBC0.mp4" 
-                    className="text-emerald-600 hover:text-emerald-700 underline ml-1"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Clicca qui per guardarlo
-                  </a>
+                  Il tuo browser non supporta il video.
+                  {import.meta.env.VITE_VIDEO_DEMO_URL && (
+                    <a
+                      href={import.meta.env.VITE_VIDEO_DEMO_URL}
+                      className="text-emerald-600 hover:text-emerald-700 underline ml-1"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Clicca qui per guardarlo
+                    </a>
+                  )}
                 </p>
               </video>
             </div>
